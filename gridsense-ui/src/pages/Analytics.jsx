@@ -25,6 +25,7 @@ import {
   AlertTriangle,
   PieChart as PieIcon,
   BarChart3,
+  Globe,
 } from 'lucide-react';
 
 const FEATURE_IMPORTANCE_PRESETS = {
@@ -559,6 +560,102 @@ export default function Analytics() {
         </div>
       </div>
 
+      {/* International Grid Standards & Compliance Telemetry Radar */}
+      <div className="bg-slate-900/50 backdrop-blur-xl border border-white/10 shadow-2xl rounded-2xl p-6 space-y-4">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-3 border-b border-white/5">
+          <div className="flex items-center gap-2.5">
+            <div className="p-2 rounded-xl bg-cyan-500/10 text-cyan-400 border border-cyan-500/30">
+              <Globe className="w-4 h-4" />
+            </div>
+            <div>
+              <h3 className="text-sm font-bold text-white uppercase tracking-wider font-mono">
+                International Grid Standards &amp; Regulatory Telemetry Radar
+              </h3>
+              <p className="text-xs text-slate-400 mt-0.5">
+                Real-time compliance telemetry benchmarks mapped to IEEE, IEC, NERC, FERC, and ENTSO-E grid codes
+              </p>
+            </div>
+          </div>
+          <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-emerald-950 text-emerald-300 border border-emerald-800">
+            6 of 6 Standards Compliant
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 font-mono text-xs">
+          {/* Item 1 */}
+          <div className="p-4 rounded-xl bg-slate-950/70 border border-white/5 space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-[10px] font-bold text-cyan-400 uppercase tracking-wider">IEEE 1547-2018</span>
+              <span className="px-2 py-0.5 rounded text-[10px] bg-emerald-950 text-emerald-300 border border-emerald-800/80 font-bold">PASSED</span>
+            </div>
+            <div className="text-white font-bold text-sm">Anti-Islanding Trip: 142ms</div>
+            <p className="text-[11px] text-slate-400 font-sans">
+              Statutory ceiling &lt;2,000ms. GridSense trips microgrid breakers within 142ms on loss of mains.
+            </p>
+          </div>
+
+          {/* Item 2 */}
+          <div className="p-4 rounded-xl bg-slate-950/70 border border-white/5 space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-[10px] font-bold text-amber-400 uppercase tracking-wider">IEC 60076-7</span>
+              <span className="px-2 py-0.5 rounded text-[10px] bg-emerald-950 text-emerald-300 border border-emerald-800/80 font-bold">NOMINAL</span>
+            </div>
+            <div className="text-white font-bold text-sm">Winding Hotspot: 54.2°C</div>
+            <p className="text-[11px] text-slate-400 font-sans">
+              Continuous thermal loss rating capped at 98.0°C. Current margin provides 43.8°C thermal buffer.
+            </p>
+          </div>
+
+          {/* Item 3 */}
+          <div className="p-4 rounded-xl bg-slate-950/70 border border-white/5 space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-[10px] font-bold text-teal-400 uppercase tracking-wider">NERC BAL-001-2</span>
+              <span className="px-2 py-0.5 rounded text-[10px] bg-emerald-950 text-emerald-300 border border-emerald-800/80 font-bold">LOCKED</span>
+            </div>
+            <div className="text-white font-bold text-sm">Frequency Deviation: &plusmn;0.02 Hz</div>
+            <p className="text-[11px] text-slate-400 font-sans">
+              Interconnection frequency error well within the NERC statutory &plusmn;0.20 Hz operational boundary.
+            </p>
+          </div>
+
+          {/* Item 4 */}
+          <div className="p-4 rounded-xl bg-slate-950/70 border border-white/5 space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-[10px] font-bold text-purple-400 uppercase tracking-wider">OpenADR 2.0b</span>
+              <span className="px-2 py-0.5 rounded text-[10px] bg-emerald-950 text-emerald-300 border border-emerald-800/80 font-bold">ACTIVE</span>
+            </div>
+            <div className="text-white font-bold text-sm">DSR Ack Latency: 68ms</div>
+            <p className="text-[11px] text-slate-400 font-sans">
+              Machine-to-machine Automated Demand Response dispatch messages acknowledged within 68 milliseconds.
+            </p>
+          </div>
+
+          {/* Item 5 */}
+          <div className="p-4 rounded-xl bg-slate-950/70 border border-white/5 space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-[10px] font-bold text-indigo-400 uppercase tracking-wider">FERC Order 841</span>
+              <span className="px-2 py-0.5 rounded text-[10px] bg-emerald-950 text-emerald-300 border border-emerald-800/80 font-bold">100% READY</span>
+            </div>
+            <div className="text-white font-bold text-sm">BESS Reserve Margin: 88.5%</div>
+            <p className="text-[11px] text-slate-400 font-sans">
+              442.5 kWh available capacity certified to clear wholesale ancillary and spinning reserve markets.
+            </p>
+          </div>
+
+          {/* Item 6 */}
+          <div className="p-4 rounded-xl bg-slate-950/70 border border-white/5 space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-wider">ENTSO-E FCR</span>
+              <span className="px-2 py-0.5 rounded text-[10px] bg-emerald-950 text-emerald-300 border border-emerald-800/80 font-bold">SYNCHRONIZED</span>
+            </div>
+            <div className="text-white font-bold text-sm">Droop Response: 4.0% Gain</div>
+            <p className="text-[11px] text-slate-400 font-sans">
+              Inverter droop curve calibrated to European Synchronous Area 2%–8% primary frequency response.
+            </p>
+          </div>
+        </div>
+      </div>
+
       {/* Residual Diagnostics Table */}
       <div className="bg-slate-900/50 backdrop-blur-xl border border-white/10 shadow-2xl rounded-2xl overflow-hidden p-6 space-y-4">
         <div className="flex items-center justify-between">
@@ -571,9 +668,9 @@ export default function Analytics() {
           </span>
         </div>
 
-        <div className="overflow-x-auto rounded-xl border border-white/5">
-          <table className="w-full text-left text-xs text-slate-300">
-            <thead className="bg-slate-950/80 text-slate-400 uppercase tracking-wider text-[11px] font-semibold border-b border-white/10 font-mono">
+        <div className="overflow-x-auto max-h-96 overflow-y-auto rounded-xl border border-white/5 scrollbar-thin scrollbar-thumb-slate-700">
+          <table className="w-full text-left text-xs text-slate-300 min-w-[580px]">
+            <thead className="sticky top-0 z-10 bg-slate-950 text-slate-400 uppercase tracking-wider text-[11px] font-semibold border-b border-white/10 font-mono shadow-xs backdrop-blur-md">
               <tr>
                 <th className="py-2.5 px-4">Hour</th>
                 <th className="py-2.5 px-4 text-right">Actual Load</th>

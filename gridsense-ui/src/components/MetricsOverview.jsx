@@ -85,24 +85,26 @@ export default function MetricsOverview({ forecastData = [] }) {
         return (
           <div
             key={idx}
-            className="bg-slate-900/50 backdrop-blur-xl border border-white/10 shadow-2xl rounded-2xl p-4 flex flex-col justify-between transition-all hover:border-white/20"
+            className="bg-slate-900/50 backdrop-blur-xl border border-white/10 shadow-2xl rounded-2xl p-4 flex flex-col justify-between transition-all hover:border-white/20 min-w-0"
           >
-            <div className="flex items-center justify-between gap-2 mb-2">
-              <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-400 flex items-center gap-1.5">
-                <Icon className={`w-3.5 h-3.5 ${card.iconColor}`} />
-                {card.title}
+            <div className="flex items-center justify-between gap-2 mb-2 min-w-0">
+              <span className="text-[11px] uppercase tracking-wider font-semibold text-slate-400 flex items-center gap-1.5 truncate">
+                <Icon className={`w-3.5 h-3.5 shrink-0 ${card.iconColor}`} />
+                <span className="truncate">{card.title}</span>
               </span>
               <span
-                className={`text-[9px] px-2 py-0.5 rounded-full font-semibold border ${card.badgeClass}`}
+                className={`text-[9px] px-2 py-0.5 rounded-full font-semibold border shrink-0 whitespace-nowrap ${card.badgeClass}`}
               >
                 {card.badge}
               </span>
             </div>
-            <div>
-              <span className="text-xl font-extrabold text-white font-mono">
+            <div className="min-w-0">
+              <span className="text-xl sm:text-2xl font-black text-white font-mono tabular-nums tracking-tight whitespace-nowrap block">
                 {card.value}
               </span>
-              <p className="text-[11px] text-slate-400 mt-1">{card.subtext}</p>
+              <p className="text-[11px] text-slate-400 mt-1 truncate" title={card.subtext}>
+                {card.subtext}
+              </p>
             </div>
           </div>
         );

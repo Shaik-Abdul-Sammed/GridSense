@@ -48,12 +48,12 @@ export default function BatteryGauge({ latestDemand, soc: propSoc }) {
 
   return (
     <div className="bg-slate-900/50 backdrop-blur-xl border border-white/10 shadow-2xl rounded-2xl p-5 flex flex-col justify-between relative overflow-hidden">
-      <div className="flex items-center justify-between gap-2 mb-2">
-        <span className="text-xs uppercase tracking-wider font-semibold text-slate-400">
+      <div className="flex items-center justify-between gap-2 mb-2 min-w-0">
+        <span className="text-xs uppercase tracking-wider font-semibold text-slate-400 truncate">
           Battery Storage SOC
         </span>
         <span
-          className={`text-[11px] px-2.5 py-0.5 rounded-full font-medium border ${colorTheme.badge}`}
+          className={`text-[11px] px-2.5 py-0.5 rounded-full font-medium border shrink-0 ${colorTheme.badge}`}
         >
           {colorTheme.status}
         </span>
@@ -113,18 +113,18 @@ export default function BatteryGauge({ latestDemand, soc: propSoc }) {
             </svg>
             <span className="text-[10px] tracking-widest uppercase font-semibold">SOC</span>
           </div>
-          <span className={`text-3xl font-extrabold tracking-tight ${colorTheme.text}`}>
+          <span className={`text-3xl font-extrabold tracking-tight tabular-nums ${colorTheme.text}`}>
             {socStr}%
           </span>
-          <span className="text-[11px] text-slate-400 mt-0.5">
+          <span className="text-[11px] text-slate-400 mt-0.5 tabular-nums">
             {hasDemand ? `${(socVal * 2.5).toFixed(0)} / 250 kWh` : 'Standing By'}
           </span>
         </div>
       </div>
 
-      <div className="mt-2 pt-3 border-t border-slate-700/50 flex items-center justify-between text-xs text-slate-400">
-        <span>Formula: 100 - (Demand / 3)</span>
-        <span className="font-mono text-slate-300">
+      <div className="mt-2 pt-3 border-t border-slate-700/50 flex items-center justify-between text-xs text-slate-400 min-w-0">
+        <span className="truncate">Formula: 100 - (Demand / 3)</span>
+        <span className="font-mono text-slate-300 tabular-nums shrink-0 ml-2">
           Load: {hasDemand ? `${demandNum.toFixed(1)} kW` : '--'}
         </span>
       </div>

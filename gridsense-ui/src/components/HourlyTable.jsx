@@ -159,9 +159,9 @@ export default function HourlyTable({
             </div>
           </div>
 
-          <div className="overflow-x-auto rounded-xl border border-white/5">
-            <table className="w-full text-left text-xs text-slate-300 min-w-[680px]">
-              <thead className="bg-slate-950/90 text-slate-400 uppercase tracking-wider text-[11px] font-semibold border-b border-slate-700">
+          <div className="overflow-x-auto max-h-[500px] overflow-y-auto rounded-xl border border-white/10 scrollbar-thin scrollbar-thumb-cyan-900/40">
+            <table className="w-full text-left text-xs text-slate-300 min-w-[720px]">
+              <thead className="sticky top-0 z-10 bg-slate-950 text-slate-400 uppercase tracking-wider text-[11px] font-semibold border-b border-slate-700 shadow-sm backdrop-blur-md">
                 <tr>
                   <th className="py-2.5 px-3">Hour</th>
                   <th className="py-2.5 px-3">Timestamp</th>
@@ -174,7 +174,7 @@ export default function HourlyTable({
                   <th className="py-2.5 px-3 text-center">Anomaly Flag</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-700/50 font-mono">
+              <tbody className="divide-y divide-slate-700/50 font-mono tabular-nums">
                 {filteredData.map((row, idx) => {
                   const hourInt = parseInt(String(row.hour || '').split(':')[0], 10);
                   const safeDemand = Number(row.predicted_demand_kw ?? row.demand ?? 0);

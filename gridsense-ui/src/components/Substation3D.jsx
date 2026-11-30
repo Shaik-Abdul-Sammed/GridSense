@@ -414,7 +414,8 @@ export default function Substation3D({
       <div className="w-full h-80 sm:h-96 rounded-xl bg-gradient-to-b from-slate-950 via-slate-900 to-black relative overflow-hidden border border-white/5">
         <Canvas
           camera={{ position: [7, 6, 8], fov: 42 }}
-          gl={{ antialias: true, alpha: true }}
+          dpr={[1, 1.5]}
+          gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
           className="cursor-grab active:cursor-grabbing"
         >
           <MicrogridScene
@@ -435,37 +436,37 @@ export default function Substation3D({
         </Canvas>
 
         {/* Sci-Fi HUD Legend Overlay */}
-        <div className="absolute bottom-3 left-3 bg-slate-950/80 backdrop-blur-md px-3 py-2 rounded-xl border border-white/10 text-[10px] space-y-1 font-mono pointer-events-none">
-          <div className="flex items-center gap-2 text-slate-300">
-            <span className="w-2 h-2 rounded-full bg-amber-400 shadow-sm" />
-            <span>Main Transmission Grid &bull; 66 kV</span>
+        <div className="absolute bottom-3 left-3 bg-slate-950/85 backdrop-blur-md px-3 py-2 rounded-xl border border-white/10 text-[10px] space-y-1 font-mono pointer-events-none max-w-[190px] sm:max-w-none">
+          <div className="flex items-center gap-2 text-slate-300 truncate">
+            <span className="w-2 h-2 rounded-full bg-amber-400 shadow-xs shrink-0" />
+            <span className="truncate">Main Transmission Grid &bull; 66 kV</span>
           </div>
-          <div className="flex items-center gap-2 text-slate-300">
-            <span className="w-2 h-2 rounded-full bg-cyan-400 shadow-sm" />
-            <span>BESS Container &bull; 500 kWh Li-ion</span>
+          <div className="flex items-center gap-2 text-slate-300 truncate">
+            <span className="w-2 h-2 rounded-full bg-cyan-400 shadow-xs shrink-0" />
+            <span className="truncate">BESS Container &bull; 500 kWh Li-ion</span>
           </div>
-          <div className="flex items-center gap-2 text-slate-300">
-            <span className="w-2 h-2 rounded-full bg-blue-400 shadow-sm" />
-            <span>Smart Microgrid Load &amp; Solar PV</span>
+          <div className="flex items-center gap-2 text-slate-300 truncate">
+            <span className="w-2 h-2 rounded-full bg-blue-400 shadow-xs shrink-0" />
+            <span className="truncate">Smart Microgrid Load &amp; Solar PV</span>
           </div>
         </div>
 
         {/* Status Callout Badge */}
-        <div className="absolute top-3 right-3 bg-slate-950/80 backdrop-blur-md px-3 py-1.5 rounded-xl border border-white/10 text-xs font-mono pointer-events-none flex items-center gap-2">
+        <div className="absolute top-3 right-3 bg-slate-950/85 backdrop-blur-md px-2.5 sm:px-3 py-1.5 rounded-xl border border-white/10 text-[10px] sm:text-xs font-mono pointer-events-none flex items-center gap-1.5 sm:gap-2 max-w-[210px] sm:max-w-none">
           {gridMode === 'ISLANDED_MODE' ? (
             <>
-              <ShieldAlert className="w-4 h-4 text-rose-400 animate-pulse" />
-              <span className="text-rose-300 font-bold">GRID DISCONNECTED: ISLANDED</span>
+              <ShieldAlert className="w-4 h-4 text-rose-400 animate-pulse shrink-0" />
+              <span className="text-rose-300 font-bold truncate">GRID DISCONNECTED: ISLANDED</span>
             </>
           ) : gridMode === 'RENEWABLE_STORAGE_MODE' ? (
             <>
-              <BatteryCharging className="w-4 h-4 text-cyan-400" />
-              <span className="text-cyan-300 font-bold">STORAGE DISPATCH ACTIVE</span>
+              <BatteryCharging className="w-4 h-4 text-cyan-400 shrink-0" />
+              <span className="text-cyan-300 font-bold truncate">STORAGE DISPATCH ACTIVE</span>
             </>
           ) : (
             <>
-              <Zap className="w-4 h-4 text-amber-400" />
-              <span className="text-amber-300 font-bold">UTILITY FEED ACTIVE</span>
+              <Zap className="w-4 h-4 text-amber-400 shrink-0" />
+              <span className="text-amber-300 font-bold truncate">UTILITY FEED ACTIVE</span>
             </>
           )}
         </div>

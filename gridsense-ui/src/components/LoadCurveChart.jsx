@@ -17,7 +17,7 @@ function CustomTooltip({ active, payload, label }) {
     const isOverload = data.alert === 'CRITICAL_OVERLOAD' || data.predicted_demand_kw > 200;
 
     return (
-      <div className="bg-slate-900/95 border border-slate-700/80 p-3.5 rounded-xl shadow-2xl backdrop-blur-md text-xs font-sans min-w-[200px]">
+      <div className="bg-slate-900/95 border border-slate-700/80 p-3.5 rounded-xl shadow-2xl backdrop-blur-md text-xs font-sans min-w-[200px] max-w-xs z-50 pointer-events-none select-none">
         <div className="flex items-center justify-between pb-2 border-b border-slate-800 mb-2">
           <span className="font-bold text-slate-200">Hour {label}</span>
           {isOverload ? (
@@ -134,7 +134,7 @@ export default function LoadCurveChart({
       </div>
 
       {/* Chart Canvas */}
-      <div className="w-full h-[360px] relative">
+      <div className="w-full min-w-0 h-[360px] relative">
         {isLoading && (
           <div className="absolute inset-0 z-10 bg-slate-900/60 backdrop-blur-xs flex flex-col items-center justify-center gap-3 rounded-xl">
             <div className="w-10 h-10 border-4 border-cyan-500/20 border-t-cyan-400 rounded-full animate-spin" />
@@ -145,7 +145,7 @@ export default function LoadCurveChart({
         )}
 
         {hasData ? (
-          <ResponsiveContainer width="100%" height="100%">
+          <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={300}>
             <LineChart
               data={sortedData}
               margin={{ top: 20, right: 30, left: 10, bottom: 20 }}

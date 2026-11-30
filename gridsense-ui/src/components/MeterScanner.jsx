@@ -181,11 +181,11 @@ export default function MeterScanner({ onOverrideLoad, currentLoad }) {
         </div>
 
         {/* Quick Sample Meter Presets */}
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => handleSelectPreset(238.5)}
-            className="px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-300 bg-rose-950/60 hover:bg-rose-900/80 border border-rose-800/60 transition-colors cursor-pointer flex items-center gap-1.5"
+            className="px-3 py-1.5 rounded-lg text-xs font-semibold text-rose-300 bg-rose-950/60 hover:bg-rose-900/80 border border-rose-800/60 transition-colors cursor-pointer flex items-center gap-1.5 shrink-0"
           >
             <Sparkles className="w-3.5 h-3.5" />
             <span>Test Overload (238.5 kW)</span>
@@ -193,7 +193,7 @@ export default function MeterScanner({ onOverrideLoad, currentLoad }) {
           <button
             type="button"
             onClick={() => handleSelectPreset(145.2)}
-            className="px-3 py-1.5 rounded-lg text-xs font-semibold text-cyan-300 bg-cyan-950/60 hover:bg-cyan-900/80 border border-cyan-800/60 transition-colors cursor-pointer flex items-center gap-1.5"
+            className="px-3 py-1.5 rounded-lg text-xs font-semibold text-cyan-300 bg-cyan-950/60 hover:bg-cyan-900/80 border border-cyan-800/60 transition-colors cursor-pointer flex items-center gap-1.5 shrink-0"
           >
             <span>Normal (145.2 kW)</span>
           </button>
@@ -235,8 +235,8 @@ export default function MeterScanner({ onOverrideLoad, currentLoad }) {
           </div>
         )}
 
-        <div className="flex flex-col md:flex-row items-center justify-between gap-5 relative z-10">
-          <div className="flex items-center gap-4 text-left">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-5 relative z-10 min-w-0">
+          <div className="flex items-center gap-4 text-left min-w-0 flex-1">
             {previewUrl ? (
               <div className="w-20 h-16 rounded-xl border border-cyan-500/40 overflow-hidden shrink-0 relative bg-black">
                 <img
@@ -252,9 +252,9 @@ export default function MeterScanner({ onOverrideLoad, currentLoad }) {
               </div>
             )}
 
-            <div>
+            <div className="min-w-0 flex-1">
               <p className="text-sm font-bold text-white flex items-center gap-2">
-                <span>
+                <span className="truncate">
                   {isScanning
                     ? 'Scanning meter via OCR...'
                     : detectedDemand != null
@@ -262,11 +262,11 @@ export default function MeterScanner({ onOverrideLoad, currentLoad }) {
                     : 'Drop physical meter photo (.png, .jpg) or click to browse'}
                 </span>
                 {detectedDemand != null && !isScanning && (
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
                 )}
               </p>
 
-              <p className="text-xs text-slate-400 mt-1">
+              <p className="text-xs text-slate-400 mt-1 break-words">
                 {statusMessage ||
                   'Extracts LCD/digital meter values via client-side computer vision.'}
               </p>
@@ -285,7 +285,7 @@ export default function MeterScanner({ onOverrideLoad, currentLoad }) {
 
           {/* Override Action Button */}
           {detectedDemand != null && !isScanning && (
-            <div className="flex items-center gap-3 w-full md:w-auto justify-end">
+            <div className="flex items-center gap-3 w-full md:w-auto justify-end shrink-0">
               <button
                 type="button"
                 onClick={(e) => {
@@ -294,8 +294,8 @@ export default function MeterScanner({ onOverrideLoad, currentLoad }) {
                 }}
                 className="w-full md:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-bold text-xs tracking-wider uppercase text-white bg-gradient-to-r from-emerald-500 to-cyan-600 hover:from-emerald-400 hover:to-cyan-500 shadow-xl shadow-cyan-500/25 transition-all cursor-pointer active:scale-95"
               >
-                <Zap className="w-4 h-4 fill-white" />
-                <span>Override Current Load with Meter Reading ({detectedDemand} kW)</span>
+                <Zap className="w-4 h-4 fill-white shrink-0" />
+                <span className="truncate">Override Load: {detectedDemand} kW</span>
               </button>
             </div>
           )}

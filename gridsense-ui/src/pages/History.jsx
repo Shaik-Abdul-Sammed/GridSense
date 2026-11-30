@@ -643,9 +643,9 @@ export default function History() {
 
           {/* Event Logs Table */}
           <div className="bg-slate-900/50 backdrop-blur-xl border border-white/10 shadow-2xl rounded-2xl overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs text-slate-300">
-                <thead className="bg-slate-950/90 text-slate-400 uppercase tracking-wider text-[11px] font-bold border-b border-white/10">
+            <div className="overflow-x-auto max-h-[540px] overflow-y-auto scrollbar-thin scrollbar-thumb-slate-700">
+              <table className="w-full text-left text-xs text-slate-300 min-w-[720px]">
+                <thead className="sticky top-0 z-10 bg-slate-950 text-slate-400 uppercase tracking-wider text-[11px] font-bold border-b border-white/10 shadow-xs backdrop-blur-md">
                   <tr>
                     <th className="py-3.5 px-4">Timestamp</th>
                     <th className="py-3.5 px-4">Shift</th>
@@ -653,7 +653,7 @@ export default function History() {
                     <th className="py-3.5 px-4 text-center">Grid Mode</th>
                     <th className="py-3.5 px-4 text-center">Severity</th>
                     <th className="py-3.5 px-4 text-center">Alert Status</th>
-                    <th className="py-3.5 px-4">Action Taken</th>
+                    <th className="py-3.5 px-4 min-w-[220px]">Action Taken</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-white/5 font-sans">

@@ -27,6 +27,10 @@ export default function ControlPanel({
   loadedCsvName,
   forecastData = [],
   onPlayDemoScenario,
+  onPlayScenario,
+  activeScenarioKey = 'HACKATHON',
+  onSelectScenarioKey,
+  scenarios = {},
   onExportPDF,
   isExportingPdf,
   onExportJSON,
@@ -237,9 +241,41 @@ export default function ControlPanel({
         <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5 w-full xl:w-auto justify-start xl:justify-end">
           {/* Tier 1: Simulation Run & Scenario Controls */}
           <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-            {/* Feature 3: 1-Click Demo Scenario Generator */}
-            {onPlayDemoScenario && (
+            {/* Feature 3: International Benchmark Scenarios Selector */}
+            {scenarios && Object.keys(scenarios).length > 0 && onPlayScenario ? (
+              <div className="flex flex-wrap items-center gap-1.5 flex-1 sm:flex-initial">
+                <select
+                  value={activeScenarioKey}
+                  onChange={(e) => onSelectScenarioKey && onSelectScenarioKey(e.target.value)}
+                  disabled={isStreaming}
+                  className="min-h-[44px] px-3 py-2 rounded-xl font-bold text-xs bg-slate-900 text-amber-200 border border-amber-500/40 hover:border-amber-400 focus:outline-none focus:ring-1 focus:ring-amber-400 font-mono transition-all cursor-pointer shadow-md shadow-amber-950/40 truncate max-w-[220px]"
+                  title="Select Real-World International Grid Benchmark Scenario"
+                >
+                  {Object.entries(scenarios).map(([k, s]) => (
+                    <option key={k} value={k} className="bg-slate-950 text-white font-mono py-1">
+                      {s.flag} {s.name} ({s.standard.split('/')[0].trim()})
+                    </option>
+                  ))}
+                </select>
+
+                <button
+                  type="button"
+                  onClick={() => onPlayScenario(activeScenarioKey)}
+                  disabled={isStreaming}
+                  title={`Run ${scenarios[activeScenarioKey]?.name || 'Benchmark'} scenario with international standards`}
+                  className={`flex-1 sm:flex-initial min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl font-bold text-xs tracking-wider uppercase text-amber-100 bg-gradient-to-r from-amber-600 via-orange-600 to-amber-500 hover:from-amber-500 hover:to-orange-500 shadow-xl shadow-amber-950/60 transition-all select-none cursor-pointer border border-amber-400/40 active:scale-95 ${
+                    isStreaming ? 'opacity-50 cursor-not-allowed' : ''
+                  }`}
+                >
+                  <Sparkles className="w-4 h-4 fill-amber-200 shrink-0" />
+                  <span className="whitespace-nowrap">
+                    ▶ Run {scenarios[activeScenarioKey]?.name ? scenarios[activeScenarioKey].name.split(' ')[0] : 'Demo'}
+                  </span>
+                </button>
+              </div>
+            ) : onPlayDemoScenario ? (
               <button
+                type="button"
                 onClick={onPlayDemoScenario}
                 disabled={isStreaming}
                 title="Inject hardcoded 19:00 spike (>220 kW) triggering CRITICAL_OVERLOAD and storage dispatch"
@@ -248,13 +284,14 @@ export default function ControlPanel({
                 }`}
               >
                 <Sparkles className="w-4 h-4 fill-amber-200 shrink-0" />
-                <span className="whitespace-nowrap">▶ Play Hackathon Demo Scenario</span>
+                <span className="whitespace-nowrap">▶ Play Hackathon Demo</span>
               </button>
-            )}
+            ) : null}
 
             {/* Main Simulation / Stop Button */}
             <button
               id="tour-forecast-btn"
+              type="button"
               onClick={isStreaming ? onStopSimulation : onStartSimulation}
               className={`flex-1 sm:flex-initial min-h-[44px] inline-flex items-center justify-center gap-2.5 px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm tracking-wide text-white transition-all shadow-xl cursor-pointer select-none ${
                 isStreaming
@@ -293,7 +330,9 @@ export default function ControlPanel({
               ) : (
                 <>
                   <Play className="w-4 h-4 text-cyan-200 fill-cyan-200 shrink-0" />
-                  <span className="whitespace-nowrap">{loadedCsvName ? `Stream ${loadedCsvName}` : 'Generate 24-Hour Forecast'}</span>
+                  <span className="whitespace-nowrap truncate max-w-[150px] sm:max-w-[200px]">
+                    {loadedCsvName ? `Stream ${loadedCsvName}` : 'Generate 24-Hour Forecast'}
+                  </span>
                 </>
               )}
             </button>

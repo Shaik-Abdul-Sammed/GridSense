@@ -291,9 +291,9 @@ export default function Marketplace() {
         </div>
 
         {/* Transaction Table / Feed */}
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs text-slate-300">
-            <thead className="bg-slate-950/60 text-slate-400 uppercase tracking-wider text-[10px] font-semibold border-b border-white/10">
+        <div className="overflow-x-auto max-h-[520px] overflow-y-auto scrollbar-thin scrollbar-thumb-slate-700">
+          <table className="w-full text-left text-xs text-slate-300 min-w-[720px]">
+            <thead className="sticky top-0 z-10 bg-slate-950 text-slate-400 uppercase tracking-wider text-[10px] font-semibold border-b border-white/10 shadow-xs backdrop-blur-md">
               <tr>
                 <th className="py-2.5 px-3">Tx ID &amp; Hash</th>
                 <th className="py-2.5 px-3">Energy Seller (Prosumer)</th>

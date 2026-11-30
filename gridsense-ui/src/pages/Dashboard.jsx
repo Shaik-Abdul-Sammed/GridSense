@@ -31,7 +31,7 @@ import { useSettings } from '../context/SettingsContext';
 import { useVoiceCommands } from '../hooks/useVoiceCommands';
 import { useVoiceAlerts } from '../hooks/useVoiceAlerts';
 import { calculateTransformerHealth } from '../utils/failurePredictor';
-import { HACKATHON_DEMO_DATA } from '../utils/demoData';
+import { INTERNATIONAL_REAL_WORLD_SCENARIOS } from '../utils/demoData';
 
 // Resilient dynamic import helper to auto-recover if chunk hashes change on deployment
 function lazyWithRetry(componentImport) {
@@ -659,14 +659,23 @@ export default function Dashboard() {
     runStreamingSimulation(standardItems, null, false);
   }, [csvData, isStreaming, loadedCsvName, runStreamingSimulation, todayStr, unlockAudio]);
 
-  const handlePlayDemoScenario = useCallback(() => {
+  const [activeScenarioKey, setActiveScenarioKey] = useState('HACKATHON');
+
+  const handleRunScenario = useCallback((scenarioKey) => {
     if (isStreaming || isRunningRef.current) return;
+    const key = scenarioKey || activeScenarioKey || 'HACKATHON';
+    setActiveScenarioKey(key);
+    const scenario = INTERNATIONAL_REAL_WORLD_SCENARIOS[key] || INTERNATIONAL_REAL_WORLD_SCENARIOS.HACKATHON;
     setIsBannerDismissed(false);
     setSelectedHour(null);
     unlockAudio();
-    speakAlert('GridSense voice telemetry online. Monitoring active grid.', true, 0);
-    runStreamingSimulation(HACKATHON_DEMO_DATA, 'Hackathon Demo Scenario', true);
-  }, [isStreaming, unlockAudio, speakAlert, runStreamingSimulation]);
+    speakAlert(`Initiating ${scenario.name} benchmark telemetry under ${scenario.standard} standards.`, true, 0);
+    runStreamingSimulation(scenario.data, `${scenario.flag} ${scenario.name}`, true);
+  }, [activeScenarioKey, isStreaming, unlockAudio, speakAlert, runStreamingSimulation]);
+
+  const handlePlayDemoScenario = useCallback(() => {
+    handleRunScenario('HACKATHON');
+  }, [handleRunScenario]);
 
   const handleStopSimulation = useCallback(() => {
     stopRequestedRef.current = true;
@@ -1411,6 +1420,10 @@ export default function Dashboard() {
             loadedCsvName={loadedCsvName}
             forecastData={forecastData}
             onPlayDemoScenario={handlePlayDemoScenario}
+            onPlayScenario={handleRunScenario}
+            activeScenarioKey={activeScenarioKey}
+            onSelectScenarioKey={setActiveScenarioKey}
+            scenarios={INTERNATIONAL_REAL_WORLD_SCENARIOS}
             onExportPDF={handleExportPDF}
             isExportingPdf={isExportingPdf}
             onExportJSON={handleExportJSON}

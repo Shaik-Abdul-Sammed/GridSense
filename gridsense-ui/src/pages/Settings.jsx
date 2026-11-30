@@ -345,84 +345,150 @@ export default function Settings() {
         </div>
       </div>
 
-      {/* Preset Buttons */}
-      <div className="bg-slate-900/50 backdrop-blur-xl border border-white/10 shadow-2xl rounded-2xl p-5">
-        <span className="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-3">
-          Quick Operational Presets
-        </span>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      {/* Preset Buttons & International Grid Profiles */}
+      <div className="bg-slate-900/50 backdrop-blur-xl border border-white/10 shadow-2xl rounded-2xl p-5 space-y-4">
+        <div>
+          <span className="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-1">
+            International Grid Code Operational Profiles
+          </span>
+          <p className="text-[11px] text-slate-400">
+            One-click calibration configuring threshold rules to comply with international transmission codes.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          {/* US IEEE / FERC */}
           <button
             type="button"
-            onClick={() =>
+            onClick={() => {
               applyPreset({
                 maxDemandThreshold: 160,
                 criticalThreshold: 200,
                 peakWindowStart: '18:00',
                 peakWindowEnd: '22:00',
-              })
-            }
-            className="p-3.5 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 border border-white/5 hover:border-cyan-500/40 text-left transition-all cursor-pointer group"
+              });
+              showInjectMessage('Configured for US IEEE 1547 / FERC Order 2222');
+            }}
+            className="p-3 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 border border-white/5 hover:border-cyan-500/40 text-left transition-all cursor-pointer group"
           >
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-white group-hover:text-cyan-300">
-                Standard Production
+                🇺🇸 US IEEE 1547
               </span>
-              <span className="text-[10px] px-1.5 py-0.5 rounded bg-cyan-950 text-cyan-400 font-mono">
-                Default
+              <span className="text-[9px] px-1.5 py-0.5 rounded bg-cyan-950 text-cyan-400 font-mono">
+                FERC 2222
               </span>
             </div>
-            <p className="text-[11px] text-slate-400 mt-1">
-              Max: 160 kW &bull; Overload: 200 kW &bull; Peak: 18-22
+            <p className="text-[10px] text-slate-400 mt-1 font-mono">
+              Max: 160kW &bull; Crit: 200kW &bull; 18-22h
             </p>
           </button>
 
+          {/* EU ENTSO-E */}
           <button
             type="button"
-            onClick={() =>
+            onClick={() => {
               applyPreset({
-                maxDemandThreshold: 140,
-                criticalThreshold: 180,
+                maxDemandThreshold: 150,
+                criticalThreshold: 190,
                 peakWindowStart: '17:00',
-                peakWindowEnd: '23:00',
-              })
-            }
-            className="p-3.5 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 border border-white/5 hover:border-cyan-500/40 text-left transition-all cursor-pointer group"
+                peakWindowEnd: '21:00',
+              });
+              showInjectMessage('Configured for EU ENTSO-E Synchronous Code');
+            }}
+            className="p-3 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 border border-white/5 hover:border-amber-500/40 text-left transition-all cursor-pointer group"
           >
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-white group-hover:text-cyan-300">
-                Aggressive Peak Shaving
+              <span className="text-xs font-bold text-white group-hover:text-amber-300">
+                🇪🇺 EU ENTSO-E
               </span>
-              <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-950 text-amber-400 font-mono">
-                High Battery
+              <span className="text-[9px] px-1.5 py-0.5 rounded bg-amber-950 text-amber-400 font-mono">
+                FCR Code
               </span>
             </div>
-            <p className="text-[11px] text-slate-400 mt-1">
-              Max: 140 kW &bull; Overload: 180 kW &bull; Peak: 17-23
+            <p className="text-[10px] text-slate-400 mt-1 font-mono">
+              Max: 150kW &bull; Crit: 190kW &bull; 17-21h
             </p>
           </button>
 
+          {/* UK ESO */}
           <button
             type="button"
-            onClick={() =>
+            onClick={() => {
               applyPreset({
-                maxDemandThreshold: 220,
-                criticalThreshold: 260,
-                peakWindowStart: '19:00',
-                peakWindowEnd: '21:00',
-              })
-            }
-            className="p-3.5 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 border border-white/5 hover:border-cyan-500/40 text-left transition-all cursor-pointer group"
+                maxDemandThreshold: 145,
+                criticalThreshold: 185,
+                peakWindowStart: '16:30',
+                peakWindowEnd: '20:30',
+              });
+              showInjectMessage('Configured for UK National Grid ESO Dynamic Containment');
+            }}
+            className="p-3 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 border border-white/5 hover:border-teal-500/40 text-left transition-all cursor-pointer group"
           >
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-white group-hover:text-cyan-300">
-                High-Capacity Grid
+              <span className="text-xs font-bold text-white group-hover:text-teal-300">
+                🇬🇧 UK ESO
               </span>
-              <span className="text-[10px] px-1.5 py-0.5 rounded bg-blue-950 text-blue-400 font-mono">
-                Substation
+              <span className="text-[9px] px-1.5 py-0.5 rounded bg-teal-950 text-teal-400 font-mono">
+                Dyn. Contain
               </span>
             </div>
-            <p className="text-[11px] text-slate-400 mt-1">
-              Max: 220 kW &bull; Overload: 260 kW &bull; Peak: 19-21
+            <p className="text-[10px] text-slate-400 mt-1 font-mono">
+              Max: 145kW &bull; Crit: 185kW &bull; 16:30-20:30
+            </p>
+          </button>
+
+          {/* Australia AEMO */}
+          <button
+            type="button"
+            onClick={() => {
+              applyPreset({
+                maxDemandThreshold: 170,
+                criticalThreshold: 215,
+                peakWindowStart: '17:30',
+                peakWindowEnd: '21:30',
+              });
+              showInjectMessage('Configured for Australia AEMO Fast Frequency Response');
+            }}
+            className="p-3 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 border border-white/5 hover:border-indigo-500/40 text-left transition-all cursor-pointer group"
+          >
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-white group-hover:text-indigo-300">
+                🇦🇺 AEMO NEM
+              </span>
+              <span className="text-[9px] px-1.5 py-0.5 rounded bg-indigo-950 text-indigo-400 font-mono">
+                FCAS FFR
+              </span>
+            </div>
+            <p className="text-[10px] text-slate-400 mt-1 font-mono">
+              Max: 170kW &bull; Crit: 215kW &bull; 17:30-21:30
+            </p>
+          </button>
+
+          {/* India CEA */}
+          <button
+            type="button"
+            onClick={() => {
+              applyPreset({
+                maxDemandThreshold: 165,
+                criticalThreshold: 200,
+                peakWindowStart: '18:00',
+                peakWindowEnd: '22:30',
+              });
+              showInjectMessage('Configured for India CEA / SRLDC Agricultural ToD');
+            }}
+            className="p-3 rounded-xl bg-slate-800/80 hover:bg-slate-700/80 border border-white/5 hover:border-emerald-500/40 text-left transition-all cursor-pointer group"
+          >
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-white group-hover:text-emerald-300">
+                🇮🇳 India CEA
+              </span>
+              <span className="text-[9px] px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-400 font-mono">
+                SRLDC ToD
+              </span>
+            </div>
+            <p className="text-[10px] text-slate-400 mt-1 font-mono">
+              Max: 165kW &bull; Crit: 200kW &bull; 18-22:30
             </p>
           </button>
         </div>

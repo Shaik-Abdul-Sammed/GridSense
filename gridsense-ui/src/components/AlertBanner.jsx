@@ -35,11 +35,11 @@ export default function AlertBanner({
 
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
-                <h2 className="text-base sm:text-xl md:text-2xl font-black tracking-wider uppercase text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)] leading-snug">
+                <h2 className="text-base sm:text-xl md:text-2xl font-black tracking-wider uppercase text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)] leading-snug break-words">
                   🚨 CRITICAL OVERLOAD: Active load of {displayCurrentKw} kW at {displayPeakHour}.
                 </h2>
               </div>
-              <p className="text-xs sm:text-sm text-red-100 font-semibold mt-1 leading-relaxed">
+              <p className="text-xs sm:text-sm text-red-100 font-semibold mt-1 leading-relaxed break-words">
                 Active feeder demand ({displayCurrentKw} kW) exceeds continuous safe threshold. Emergency battery storage dispatch engaged to prevent transformer burnout.
               </p>
             </div>
@@ -81,7 +81,7 @@ export default function AlertBanner({
               ⚠️
             </span>
           </div>
-          <div className="text-xs sm:text-sm font-medium leading-relaxed min-w-0">
+          <div className="text-xs sm:text-sm font-medium leading-relaxed min-w-0 break-words">
             <span className="font-bold text-amber-300">Notice:</span> Peak demand of{' '}
             <span className="font-mono font-black text-amber-100">
               {displayPeakKw} kW

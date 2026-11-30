@@ -304,10 +304,10 @@ export default function PowerFlowDiagram({
       </div>
 
       {/* Mode Status Pill & Explanation */}
-      <div className="mt-2 pt-3 border-t border-white/10 flex items-center justify-between z-10">
-        <div className="flex items-center gap-2">
+      <div className="mt-2 pt-3 border-t border-white/10 flex items-center justify-between gap-2 z-10 min-w-0">
+        <div className="flex items-center gap-2 min-w-0">
           <span
-            className={`w-2.5 h-2.5 rounded-full ${
+            className={`w-2.5 h-2.5 rounded-full shrink-0 ${
               isRenewable
                 ? 'bg-cyan-400 animate-pulse ring-4 ring-cyan-500/30'
                 : isMainGrid
@@ -315,7 +315,7 @@ export default function PowerFlowDiagram({
                 : 'bg-slate-500'
             }`}
           />
-          <span className="text-xs font-bold text-white tracking-wide">
+          <span className="text-xs font-bold text-white tracking-wide truncate">
             {isRenewable
               ? 'RENEWABLE_STORAGE_MODE'
               : isMainGrid
@@ -325,7 +325,7 @@ export default function PowerFlowDiagram({
         </div>
 
         <span
-          className={`text-[11px] px-2.5 py-0.5 rounded-full font-mono font-semibold border ${
+          className={`text-[11px] px-2.5 py-0.5 rounded-full font-mono font-semibold border shrink-0 ${
             isRenewable
               ? 'bg-cyan-500/20 text-cyan-300 border-cyan-400/40'
               : isMainGrid

@@ -829,8 +829,8 @@ export default function DroneFleet({
         </div>
 
         {/* Right: Drone Selected Telemetry Feed */}
-        <div className="space-y-3 flex flex-col justify-between">
-          <div className="space-y-2">
+        <div className="space-y-3 flex flex-col justify-between min-w-0">
+          <div className="space-y-2 min-w-0">
             <span className="text-xs uppercase font-bold text-slate-400 tracking-wider">
               Select Aerial Unit:
             </span>
@@ -842,7 +842,7 @@ export default function DroneFleet({
                     key={d.id}
                     type="button"
                     onClick={() => setSelectedDroneId(d.id)}
-                    className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
+                    className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer min-w-0 ${
                       isSelected
                         ? 'bg-slate-800 shadow-md ring-2'
                         : 'bg-slate-950/70 border-white/5 hover:border-white/20 text-slate-400'
@@ -852,14 +852,14 @@ export default function DroneFleet({
                       boxShadow: isSelected ? `0 0 12px ${d.color}40` : undefined,
                     }}
                   >
-                    <div className="flex items-center justify-between text-[11px] font-bold text-white font-mono">
-                      <span>{d.callsign.split(' ')[0]}</span>
+                    <div className="flex items-center justify-between text-[11px] font-bold text-white font-mono min-w-0">
+                      <span className="truncate">{d.callsign.split(' ')[0]}</span>
                       <span
-                        className="w-2.5 h-2.5 rounded-full"
+                        className="w-2.5 h-2.5 rounded-full shrink-0 ml-1"
                         style={{ backgroundColor: d.color }}
                       />
                     </div>
-                    <span className="text-[10px] text-slate-400 font-mono block mt-0.5">
+                    <span className="text-[10px] text-slate-400 font-mono block mt-0.5 truncate">
                       {d.battery} Batt
                     </span>
                   </button>
@@ -869,14 +869,14 @@ export default function DroneFleet({
           </div>
 
           {/* Detailed Telemetry Card */}
-          <div className="p-4 rounded-xl bg-slate-950/80 border border-white/10 space-y-2.5 font-mono text-xs">
-            <div className="flex items-center justify-between pb-2 border-b border-white/5">
-              <span className="font-bold text-white flex items-center gap-1.5">
-                <Navigation className="w-3.5 h-3.5" style={{ color: activeDrone.color }} />
-                <span>{activeDrone.callsign}</span>
+          <div className="p-4 rounded-xl bg-slate-950/80 border border-white/10 space-y-2.5 font-mono text-xs min-w-0">
+            <div className="flex items-center justify-between pb-2 border-b border-white/5 gap-2 min-w-0">
+              <span className="font-bold text-white flex items-center gap-1.5 min-w-0 truncate">
+                <Navigation className="w-3.5 h-3.5 shrink-0" style={{ color: activeDrone.color }} />
+                <span className="truncate">{activeDrone.callsign}</span>
               </span>
               <span
-                className={`text-[9px] px-2 py-0.5 rounded font-bold ${
+                className={`text-[9px] px-2 py-0.5 rounded font-bold shrink-0 ${
                   isOverloadedOrIslanded ||
                   activeDrone.status.includes('HOTSPOT') ||
                   activeDrone.status.includes('CRITICAL')

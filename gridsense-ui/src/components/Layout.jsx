@@ -114,22 +114,22 @@ export default function Layout() {
               <Menu className="w-5 h-5" />
             </button>
 
-            <div className="flex items-center gap-2">
-              <span className="p-1.5 rounded-lg bg-cyan-500/20 text-cyan-400 border border-cyan-500/30">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="p-1.5 rounded-lg bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 shrink-0">
                 <Zap className="w-4 h-4" />
               </span>
-              <div>
-                <h1 className="text-sm md:text-base font-bold text-white tracking-tight">
+              <div className="min-w-0">
+                <h1 className="text-xs sm:text-sm md:text-base font-bold text-white tracking-tight truncate max-w-[150px] sm:max-w-xs md:max-w-md lg:max-w-xl" title={currentTitle}>
                   {currentTitle}
                 </h1>
-                <p className="text-[11px] text-slate-400 hidden sm:block">
+                <p className="text-[11px] text-slate-400 hidden sm:block truncate">
                   Zoho Catalyst Appsail + Slate Hybrid Topology
                 </p>
               </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
             {/* Theme Toggle Button in Global Top Bar */}
             <button
               type="button"

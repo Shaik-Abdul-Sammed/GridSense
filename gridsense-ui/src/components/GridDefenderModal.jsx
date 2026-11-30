@@ -135,7 +135,7 @@ export default function GridDefenderModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md animate-fadeIn">
       {/* Blackout Full Screen Overlay Mode */}
       {gameState === 'BLACKOUT' && (
-        <div className="absolute inset-0 bg-black/95 z-50 flex flex-col items-center justify-center p-6 text-center animate-pulse">
+        <div className="absolute inset-0 bg-black/95 z-50 flex flex-col items-center justify-center p-6 text-center animate-pulse overflow-y-auto max-h-screen">
           <div className="w-20 h-20 rounded-full bg-rose-600/20 border-2 border-rose-500 flex items-center justify-center text-rose-500 mb-6 animate-bounce">
             <PowerOff className="w-10 h-10" />
           </div>
@@ -169,7 +169,7 @@ export default function GridDefenderModal({
       )}
 
       {/* Main Tactical Defender Modal */}
-      <div className="relative w-full max-w-xl bg-slate-950 border-2 border-rose-500/80 rounded-2xl p-6 sm:p-8 shadow-2xl shadow-rose-950/90 text-white overflow-hidden">
+      <div className="relative w-full max-w-xl max-h-[90vh] overflow-y-auto bg-slate-950 border-2 border-rose-500/80 rounded-2xl p-6 sm:p-8 shadow-2xl shadow-rose-950/90 text-white">
         {/* Glowing Ambient Danger Orb */}
         <div className="absolute -top-20 -right-20 w-60 h-60 bg-rose-600/20 rounded-full blur-3xl pointer-events-none" />
 

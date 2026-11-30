@@ -84,7 +84,7 @@ export default function Header({
         </div>
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-lg sm:text-xl md:text-2xl font-black tracking-tight text-white font-mono">
+            <h1 className="text-base sm:text-xl md:text-2xl font-black tracking-tight text-white font-mono truncate">
               GridSense Command Center
             </h1>
             <span className="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-cyan-950/90 text-cyan-300 border border-cyan-400/50 shadow-xs shrink-0">
@@ -92,7 +92,7 @@ export default function Header({
               v3.0 DIGITAL TWIN
             </span>
           </div>
-          <p className="text-xs text-slate-400 mt-0.5 truncate">
+          <p className="text-xs text-slate-400 mt-0.5 truncate hidden sm:block">
             Autonomous Digital Twin &bull; P2P Energy Marketplace &bull; Neural SCADA Controller
           </p>
         </div>
