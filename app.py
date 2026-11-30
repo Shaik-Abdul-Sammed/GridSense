@@ -267,32 +267,44 @@ def compute_fortescue_symmetrical_components(ia_mag, ib_mag, ic_mag):
     }
 
 
-def compute_ac_electrical_physics(active_power_kw, ambient_temp_c, hour):
+def compute_ac_electrical_physics(active_power_kw, ambient_temp_c, hour, voltage_ll=415.0):
     """
     Computes complete 3-Phase AC power metrics, apparent power S, reactive power Q,
     Fortescue symmetrical components, IEC 60076-7 thermal hotspot, and insulation aging.
-    Assumes standard 250 kVA, 11kV/415V secondary substation transformer.
+    Hardened against:
+      - Reverse Power Flow (P < 0 from solar PV backfeeding)
+      - Voltage sags and swells (300V - 520V dynamic V_LL)
+      - Zero-crossing division errors during blackout/idle conditions.
     """
-    P = max(0.0, float(active_power_kw))
+    raw_p = float(active_power_kw)
+    is_reverse_flow = (raw_p < 0.0)
+    P = abs(raw_p)
 
-    # Dynamic Inductive Power Factor
+    # Dynamic Inductive Power Factor (0.88 peak, 0.95 off-peak, 0.98 reverse flow)
     is_peak = (18 <= hour <= 22)
-    if P > 190.0 or is_peak:
+    if is_reverse_flow:
+        power_factor = 0.98  # Inverter grid-tied capacitive/near-unity backfeed
+    elif P > 190.0 or is_peak:
         power_factor = 0.88  # Inductive peak
     elif P > 140.0:
         power_factor = 0.92
     else:
         power_factor = 0.95
 
-    # Apparent Power S (kVA) = P / PF
-    apparent_power_kva = round(P / power_factor, 1)
+    # Apparent Power S (kVA) = P / PF (Guarded against P = 0)
+    apparent_power_kva = round(P / power_factor, 1) if P > 0.01 else 0.0
 
-    # Reactive Power Q (kVAR) = sqrt(S^2 - P^2)
+    # Reactive Power Q (kVAR) = sqrt(max(0, S^2 - P^2))
     reactive_power_kvar = round(math.sqrt(max(0.0, (apparent_power_kva ** 2) - (P ** 2))), 1)
 
-    # Secondary Line-to-Line Voltage = 415 V (3-Phase)
-    v_ll = 415.0
-    nominal_current_a = (apparent_power_kva * 1000.0) / (math.sqrt(3) * v_ll)
+    # Secondary Line-to-Line Voltage clamped between 280V and 550V (Nominal 415V)
+    try:
+        v_ll = max(280.0, min(550.0, float(voltage_ll)))
+    except (ValueError, TypeError):
+        v_ll = 415.0
+
+    # Nominal 3-Phase Current: I = S * 1000 / (sqrt(3) * V_LL)
+    nominal_current_a = (apparent_power_kva * 1000.0) / (math.sqrt(3) * v_ll) if apparent_power_kva > 0.01 else 0.0
 
     # Realistic 3-Phase asymmetric loading
     phase_a_current = round(nominal_current_a * 1.03, 1)
@@ -310,7 +322,6 @@ def compute_ac_electrical_physics(active_power_kw, ambient_temp_c, hour):
     hotspot_temp_c = round(ambient_temp_c + delta_to + delta_h, 1)
 
     # IEC 60076-7 Relative Aging Acceleration Rate V = 2^((theta_h - 98) / 6)
-    # Reference temperature is 98°C for non-thermally upgraded paper insulation
     aging_rate_v = round(2.0 ** ((hotspot_temp_c - 98.0) / 6.0), 3)
 
     # Thermal Health Evaluation
@@ -325,6 +336,9 @@ def compute_ac_electrical_physics(active_power_kw, ambient_temp_c, hour):
         "apparent_power_kva": apparent_power_kva,
         "reactive_power_kvar": reactive_power_kvar,
         "power_factor": power_factor,
+        "voltage_ll_v": v_ll,
+        "is_reverse_flow": is_reverse_flow,
+        "power_flow_direction": "REVERSE_EXPORT" if is_reverse_flow else "FORWARD_IMPORT",
         "phase_currents_a": {
             "phase_a": phase_a_current,
             "phase_b": phase_b_current,
@@ -484,8 +498,12 @@ def execute_forecast_pipeline(raw_data):
     predicted_kw = call_quickml_api(clean_data)
     predicted_kw = round(float(predicted_kw), 1)
 
+    # Critical Case Fix 4: Solar Surplus & Reverse Power Flow (< -5.0 kW)
+    if predicted_kw < -5.0:
+        grid_mode = "RENEWABLE_STORAGE_MODE"
+        alert_state = "REVERSE_POWER_SURPLUS"
     # State Machine: Peak-shaving & Islanding triggers
-    if predicted_kw >= 200.0:
+    elif predicted_kw >= 200.0:
         grid_mode = "RENEWABLE_STORAGE_MODE"
         alert_state = "CRITICAL_OVERLOAD"
     elif predicted_kw > 160.0 or (18 <= hour <= 22):
@@ -495,21 +513,29 @@ def execute_forecast_pipeline(raw_data):
         grid_mode = "MAIN_GRID_MODE"
         alert_state = "NONE"
 
-    # Battery State of Charge Dynamics
+    # Critical Case Fix 3: Dead-Band Battery Protection (Floor <= 12.0%)
     client_soc = raw_data.get("battery_soc")
     if client_soc is not None:
         try:
             current_soc = float(client_soc)
-            if grid_mode == "RENEWABLE_STORAGE_MODE":
-                battery_soc = max(10.0, round(current_soc - 4.2, 1))
+            if predicted_kw < -5.0:
+                # Absorb excess solar backfeed into BESS
+                battery_soc = min(98.0, round(current_soc + 6.0, 1))
+            elif current_soc <= 12.0:
+                battery_soc = 12.0
+                if alert_state == "CRITICAL_OVERLOAD":
+                    alert_state = "CRITICAL_OVERLOAD_BESS_DEPLETED"
+            elif grid_mode == "RENEWABLE_STORAGE_MODE":
+                battery_soc = max(12.0, round(current_soc - 4.2, 1))
             else:
                 battery_soc = min(100.0, round(current_soc + 3.5, 1))
         except (ValueError, TypeError):
-            battery_soc = max(10.0, min(100.0, round(100.0 - (predicted_kw / 3.0), 1)))
+            battery_soc = max(12.0, min(100.0, round(100.0 - (predicted_kw / 3.0), 1)))
     else:
-        battery_soc = max(10.0, min(100.0, round(100.0 - (predicted_kw / 3.0), 1)))
+        battery_soc = max(12.0, min(100.0, round(100.0 - (predicted_kw / 3.0), 1)))
 
-    electrical_metrics = compute_ac_electrical_physics(predicted_kw, clean_data["ambient_temp_c"], hour)
+    voltage_ll = raw_data.get("voltage_ll", raw_data.get("voltage", 415.0))
+    electrical_metrics = compute_ac_electrical_physics(predicted_kw, clean_data["ambient_temp_c"], hour, voltage_ll)
 
     # Cryptographic integrity signature
     sig_payload = f"{timestamp_str}|{predicted_kw}|{electrical_metrics['apparent_power_kva']}|{grid_mode}|{alert_state}|{battery_soc}"
