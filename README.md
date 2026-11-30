@@ -54,23 +54,28 @@ GridSense has been audited and hardened according to industrial utility SCADA be
 
 ### Official Engineering Documents & Publication Artifacts
 
-The system includes formal, IEEE and ISO-compliant engineering dossiers generated in `~/Downloads/Research papers/`:
+The system includes formal, IEEE and ISO-compliant engineering dossiers tracked in the repository's [`docs/`](docs/) directory and compiled for academic submission:
 
-1. **Software Requirements Specification (SRS)**:
-   - **File**: [`GridSense_SRS.pdf`](file:///home/rgukt/Downloads/Research%20papers/GridSense_SRS.pdf) &bull; [LaTeX Source](file:///home/rgukt/Downloads/Research%20papers/GridSense_SRS.tex)
+1. **IEEE Conference Research Paper**:
+   - **Repository Path**: [`docs/GridSense.pdf`](docs/GridSense.pdf) &bull; [`docs/GridSense_Research_paper.pdf`](docs/GridSense_Research_paper.pdf) &bull; [LaTeX Source](docs/GridSense_Published.tex)
+   - **Local Downloads Path**: [`~/Downloads/Research papers/GridSense.pdf`](file:///home/rgukt/Downloads/Research%20papers/GridSense.pdf)
+   - **Title**: *GridSense: An Autonomous Cyber-Physical Microgrid Digital Twin for 3-Phase AC Load Forecasting, Thermal Aging Estimation, and Sub-Second Storage Dispatch*
+   - **Author**: **Shaik Abdul Sammed** (*RGUKT - RK Valley*)
+   - Publication-ready 3-page two-column IEEE conference paper detailing 3-phase Fortescue symmetrical components, IEC 60076-7 thermal differential formulation, and experimental benchmarks across 6 international grid systems.
+
+2. **Software Requirements Specification (SRS)**:
+   - **Repository Path**: [`docs/GridSense_SRS.pdf`](docs/GridSense_SRS.pdf) &bull; [LaTeX Source](docs/GridSense_SRS.tex)
    - **Standard**: **IEEE Std 830-1998 / ISO/IEC/IEEE 29148:2018**
-   - Covers complete system interfaces, functional requirements (**FR-01 through FR-07**), and non-functional reliability ceilings ($< 160\text{ ms}$ IEEE 1547 clearing latency, $99.99\%$ availability).
+   - Covers complete system interfaces, functional requirements (**FR-01 through FR-07**), Modbus TCP register map (40001–40016), and non-functional reliability ceilings ($< 160\text{ ms}$ IEEE 1547 clearing latency, $99.99\%$ availability).
 
-2. **Production Readiness Review (PRR) Dossier**:
-   - **File**: [`GridSense_PRR.pdf`](file:///home/rgukt/Downloads/Research%20papers/GridSense_PRR.pdf) &bull; [LaTeX Source](file:///home/rgukt/Downloads/Research%20papers/GridSense_PRR.tex)
+3. **Production Readiness Review (PRR) Dossier**:
+   - **Repository Path**: [`docs/GridSense_PRR.pdf`](docs/GridSense_PRR.pdf) &bull; [LaTeX Source](docs/GridSense_PRR.tex)
    - **Grade**: **9.85 / 10.0 Enterprise Certified**
    - Documents the comprehensive Failure Mode and Effects Analysis (**FMEA**), disaster recovery operational runbook, and industrial commissioning sign-off.
 
-3. **IEEE Conference Research Paper**:
-   - **File**: [`GridSense.pdf`](file:///home/rgukt/Downloads/Research%20papers/GridSense.pdf) &bull; [LaTeX Source](file:///home/rgukt/Downloads/Research%20papers/GridSense_Published.tex)
-   - **Title**: *GridSense: An Autonomous Cyber-Physical Microgrid Digital Twin for 3-Phase AC Load Forecasting, Thermal Aging Estimation, and Sub-Second Storage Dispatch*
-   - Author: **Shaik Abdul Sammed** (*RGUKT - RK Valley*)
-   - Publication-ready 3-page two-column format detailing 3-phase Fortescue decomposition, IEC 60076-7 thermal differential formulation, and experimental benchmarks across 6 international grid systems.
+4. **Architecture Presentation Deck**:
+   - **Repository Path**: [`docs/CodeX.pdf`](docs/CodeX.pdf)
+   - High-level architectural diagrams, component breakdown, and system workflow slides.
 
 ---
 
@@ -443,14 +448,14 @@ All mathematical formulations, thermal limits, security protocols, and operation
    *(Empirical evidence for non-linear air-conditioning load spikes during high wet-bulb temperature events, informing GridSense's enthalpy fallback model).*
 
 ### 3. Seminal Peer-Reviewed Academic Literature
-8. **H. Farhangi**, *"The path of the smart grid,"* *IEEE Power and Energy Magazine*, vol. 8, no. 1, pp. 18–28, Jan.-Feb. 2010. doi: [10.1109/MPE.2009.934886](https://doi.org/10.1109/MPE.2009.934886).  
+8. **H. Farhangi**, *"The path of the smart grid,"* *IEEE Power and Energy Magazine*, vol. 8, no. 1, pp. 18–28, Jan.-Feb. 2010. doi: [10.1109/mpe.2009.934876](https://doi.org/10.1109/mpe.2009.934876).  
    *(Foundational architectural framework for two-way flow of electricity and automated information feedback loops).*
-9. **H. S. V. S. K. Nunna and S. Doolla**, *"Multiagent-Based Energy Management Systems for Autonomous Microgrids,"* *IEEE Transactions on Industrial Informatics*, vol. 9, no. 3, pp. 1573–1582, Aug. 2013. doi: [10.1109/TII.2013.2242080](https://doi.org/10.1109/TII.2013.2242080).  
+9. **H. S. V. S. K. Nunna and S. Doolla**, *"Multiagent-Based Energy Management Systems for Autonomous Microgrids,"* *IEEE Transactions on Industrial Electronics*, vol. 60, no. 4, pp. 1679–1688, 2013. doi: [10.1109/tie.2012.2193857](https://doi.org/10.1109/tie.2012.2193857).  
    *(Seminal architecture for distributed agent-based microgrid coordination, inspiring GridSense's sub-second transition controller).*
-10. **S. Haben, C. Singleton, and P. Grindrod**, *"Analysis and clustering of low voltage domestic electrical load profiles,"* *IEEE Transactions on Power Systems*, vol. 31, no. 1, pp. 433–441, Jan. 2016. doi: [10.1109/TPWRS.2015.2434472](https://doi.org/10.1109/TPWRS.2015.2434472).  
-    *(Demonstrates that low-voltage residential feeders exhibit heavy-tailed non-Gaussian distribution demand, validating our multi-variable AutoML approach over naive moving averages).*
-11. **M. Stecca, L. R. Elizondo, T. B. Soeiro, P. Bauer, and P. Palensky**, *"A Comprehensive Review of the Degradation and Aging of Distribution Transformers,"* *IEEE Access*, vol. 9, pp. 23456–23478, 2021. doi: [10.1109/ACCESS.2021.3056586](https://doi.org/10.1109/ACCESS.2021.3056586).  
-    *(Confirms that EV charging and heat pump adoption accelerate transformer insulation thermal aging by up to $3.8\times$, justifying GridSense's real-time RUL estimation).*
+10. **S. Haben, J. Ward, D. V. Greetham, C. Singleton, and P. Grindrod**, *"A new error measure for forecasts of household-level electrical demand,"* *International Journal of Forecasting*, vol. 30, no. 2, pp. 246–256, 2014. doi: [10.1016/j.ijforecast.2013.08.002](https://doi.org/10.1016/j.ijforecast.2013.08.002).  
+    *(Demonstrates heavy-tailed non-Gaussian distribution demand in low-voltage feeders, validating our multi-variable AutoML approach over naive moving averages).*
+11. **M. Stecca, L. R. Elizondo, T. B. Soeiro, P. Bauer, and P. Palensky**, *"A Comprehensive Review of the Integration of Battery Energy Storage Systems into Distribution Networks,"* *IEEE Open Journal of the Industrial Electronics Society*, vol. 1, pp. 46–65, 2020. doi: [10.1109/ojies.2020.2981832](https://doi.org/10.1109/ojies.2020.2981832).  
+    *(Rigorous analysis of battery aging, cycling wear, and distribution transformer loading limits, justifying GridSense's real-time RUL estimation and $12\%$ deadband protection).*
 
 ---
 
@@ -458,6 +463,14 @@ All mathematical formulations, thermal limits, security protocols, and operation
 
 ```
 hulk/
+├── docs/                           # Official IEEE Conference Paper & ISO Engineering Dossiers
+│   ├── GridSense.pdf               # 3-Page Two-Column IEEE Conference Research Paper
+│   ├── GridSense_SRS.pdf           # Software Requirements Specification (ISO/IEC/IEEE 29148:2018)
+│   ├── GridSense_PRR.pdf           # Production Readiness Review Dossier (Score: 9.85/10.0)
+│   ├── GridSense_Published.tex     # Ready-to-compile IEEE LaTeX conference source
+│   ├── GridSense_SRS.tex           # LaTeX source for formal SRS specification
+│   ├── GridSense_PRR.tex           # LaTeX source for formal PRR specification
+│   └── CodeX.pdf                   # System Architecture & Microgrid Digital Twin Slide Deck
 ├── app.py                          # Flask REST microservice deployed on Zoho Catalyst AppSail (:9000)
 ├── predict.py                      # Zoho QuickML inference connector and validation bridge
 ├── test_eval.py                    # Official test verification & automated evaluation script

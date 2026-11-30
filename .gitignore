@@ -1,7 +1,36 @@
+# Dependencies & Libraries
 lib/
+node_modules/
+
+# Python cache & artifacts
 __pycache__/
 *.pyc
-.catalystrc
+*.pyo
+*.pyd
+*.db
+*.sqlite
+
+# Environment variables & secrets
 .env
+.env.*
+.catalystrc
+data
+
+# Build output
+dist/
+dist-ssr/
+*.local
+
+# Logs
+*.log
+logs/
+
+# Development / test scripts
 check_rmse.py
 train_v2.csv
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
