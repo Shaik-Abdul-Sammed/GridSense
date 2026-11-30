@@ -36,7 +36,7 @@ export default function PowerFlowDiagram({
         </div>
         {timestamp && (
           <span className="text-xs font-mono px-2 py-0.5 rounded bg-slate-800/80 border border-slate-700/60 text-slate-400">
-            {timestamp.split(' ')[1]?.slice(0, 5) || timestamp}
+            {String(timestamp).replace('T', ' ').split(' ')[1]?.slice(0, 5) || timestamp}
           </span>
         )}
       </div>

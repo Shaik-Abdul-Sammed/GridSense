@@ -186,7 +186,7 @@ export default function WeatherSyncPage() {
           {/* Hourly Timeline Cards */}
           <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-12 gap-2.5">
             {syncedData.map((item, idx) => {
-              const hourOnly = item.timestamp.split(' ')[1]?.slice(0, 5) || `${idx}:00`;
+              const hourOnly = String(item.timestamp).replace('T', ' ').split(' ')[1]?.slice(0, 5) || `${idx}:00`;
               const hourInt = parseInt(hourOnly.split(':')[0], 10);
               const isDayTime = hourInt >= 6 && hourInt <= 18;
               const cond = getWeatherInterpretation(item.weather_code, isDayTime ? 1 : 0);

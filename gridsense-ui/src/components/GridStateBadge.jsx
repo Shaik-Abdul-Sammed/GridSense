@@ -18,7 +18,7 @@ export default function GridStateBadge({ mode, timestamp, demand }) {
         </span>
         {timestamp && (
           <span className="text-xs font-mono text-slate-500">
-            Hour: {timestamp.split(' ')[1]?.slice(0, 5) || timestamp}
+            Hour: {String(timestamp).replace('T', ' ').split(' ')[1]?.slice(0, 5) || timestamp}
           </span>
         )}
       </div>
