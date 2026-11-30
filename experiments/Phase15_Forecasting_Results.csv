@@ -1,0 +1,8 @@
+model,mae_kw,rmse_kw,mape_pct,r2_score,median_us,p95_us,mean_us,std_us
+Persistence (Naive),25.69,34.65,15.53,0.6787,0.05,0.1,0.06,0.02
+Moving Average (MA-4),38.25,50.77,25.48,0.31,1.2,2.5,1.4,0.5
+OLS Linear Regression,24.23,29.68,13.87,0.7642,298.4,566.75,333.81,257.57
+Ridge Regression (alpha=10.0),24.23,29.7,13.89,0.7639,314.78,722.19,411.55,495.86
+Random Forest (n=100),10.85,14.44,6.33,0.9442,25450.27,60187.76,30002.63,15701.52
+Multi-Layer Perceptron (MLP),18.82,23.95,11.06,0.8465,426.11,619.37,427.26,192.91
+Gradient Boosted Trees (GBDT),11.27,14.88,6.58,0.9408,591.44,897.92,633.5,127.65

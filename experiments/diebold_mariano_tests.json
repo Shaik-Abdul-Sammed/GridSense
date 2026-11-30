@@ -1,0 +1,32 @@
+{
+  "Moving Average (MA-4)": {
+    "dm_stat": -13.006,
+    "p_value": "0.00e+00",
+    "significant_99pct": true
+  },
+  "OLS Linear Regression": {
+    "dm_stat": 4.876,
+    "p_value": "1.08e-06",
+    "significant_99pct": true
+  },
+  "Ridge Regression (alpha=10.0)": {
+    "dm_stat": 4.914,
+    "p_value": "8.93e-07",
+    "significant_99pct": true
+  },
+  "Random Forest (n=100)": {
+    "dm_stat": 12.368,
+    "p_value": "0.00e+00",
+    "significant_99pct": true
+  },
+  "Multi-Layer Perceptron (MLP)": {
+    "dm_stat": 7.688,
+    "p_value": "1.49e-14",
+    "significant_99pct": true
+  },
+  "Gradient Boosted Trees (GBDT)": {
+    "dm_stat": 12.412,
+    "p_value": "0.00e+00",
+    "significant_99pct": true
+  }
+}

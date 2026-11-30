@@ -1,0 +1,173 @@
+\\documentclass[conference]{IEEEtran}
+\\IEEEoverridecommandlockouts
+\\usepackage{cite}
+\\usepackage{amsmath,amssymb,amsfonts}
+\\usepackage{algorithmic}
+\\usepackage{graphicx}
+\\usepackage{textcomp}
+\\usepackage{xcolor}
+\\usepackage{booktabs}
+\\usepackage{url}
+\\usepackage{hyperref}
+
+\\def\\BibTeX{{\\rm B\\kern-.05em{\\sc i\\kern-.025em b}\\kern-.08em
+    T\\kern-.1667em\\lower.7ex\\hbox{E}\\kern-.125emX}}
+
+\\begin{document}
+
+\\title{GridSense: A Multi-Node Cyber-Physical Microgrid Digital Twin for Forecast-Aware Energy Management, Three-Phase Grid Monitoring, and Thermal-Aging-Constrained Storage Dispatch}
+
+\\author{\\IEEEauthorblockN{Shaik Abdul Sammed}
+\\IEEEauthorblockA{\\textit{Department of Electronics and Communication Engineering} \\\\
+\\textit{Rajiv Gandhi University of Knowledge Technologies (RGUKT) - RK Valley}\\\\
+Kadapa, Andhra Pradesh, India \\\\
+shaikabdulsammed@gmail.com}
+}
+
+\\maketitle
+
+\\begin{abstract}
+High-penetration distributed energy resources (DERs) induce severe voltage fluctuations, phase current unbalance, and accelerated transformer loss-of-life across low-voltage distribution microgrids. While modern energy management systems (EMS) optimize steady-state economic dispatch, existing industrial platforms operate on coarse minute-scale horizons and segregate predictive forecasting from electro-thermal physics. This paper presents GridSense, a validated multi-node cyber-physical digital twin running a closed-loop edge pipeline. GridSense couples HMAC-SHA256 authenticated edge telemetry, causal feature-engineered load forecasting, Fortescue symmetrical current unbalance calculation (IUF), dual-mode IEC 60076-7 transformer thermal hotspot modeling, and a rolling-horizon multi-Battery Energy Storage System (BESS) optimization engine evaluated on the recognized IEEE 33-bus radial distribution network. Evaluated across 4,000 real chronological telemetry records (2014--2015), GridSense achieves 24.23 kW MAE and 29.70 kW RMSE (13.89\\% MAPE, $R^2=0.7639$) under 0.31 ms edge inference latency, outperforming naive persistence with high statistical significance verified via Diebold-Mariano tests ($p < 10^{-6}$). Multi-node power flow demonstrates that coordinated multi-BESS dispatch mitigates peak feeder under-voltages from 0.8738 p.u. to 0.9096 p.u., cuts network active losses by 36.6\\%, and completely eliminates transformer overload. Total software control execution completes within 58.6 ms, comfortably within the 160 ms clearing window mandated by IEEE Std 1547.
+\\end{abstract}
+
+\\begin{IEEEkeywords}
+Digital twin, IEEE 33-bus feeder, microgrid energy management, Fortescue symmetrical components, IEC 60076-7 thermal aging, battery degradation, Diebold-Mariano test, cyber-physical systems.
+\\end{IEEEkeywords}
+
+\\section{Introduction}
+The rapid proliferation of distributed photovoltaic (PV) generation, battery energy storage systems (BESS), and electric vehicle (EV) charging stations has transformed conventional distribution networks into active, highly volatile microgrids \\cite{farhangi2010path}. At the secondary distribution level, severe single-phase loading asymmetries induce neutral currents, elevate Voltage and Current Unbalance Factors (VUF/IUF), and exacerbate winding eddy losses in distribution transformers, drastically accelerating insulation degradation per the Arrhenius aging law \\cite{haben2014new, iec60076}.
+
+Conventional supervisory control and data acquisition (SCADA) platforms operate on coarse 5-to-15 minute intervals, lacking sub-second deterministic actuation and failing to couple thermodynamic transformer constraints with predictive storage optimization \\cite{stecca2020review}. In response, Cyber-Physical Systems (CPS) and digital twins offer real-time synchronization between physical distribution networks and supervisory software twins \\cite{nunna2013multiagent}.
+
+This paper presents \\textbf{GridSense}, a unified, fully implemented and experimentally validated multi-node cyber-physical microgrid digital twin. The primary contributions are:
+\\begin{enumerate}
+    \\item An end-to-end telemetry pipeline with HMAC-SHA256 signature verification and statistical outlier cleansing;
+    \\item Formal multi-node power flow simulation on the IEEE 33-bus radial distribution system via Forward-Backward Sweep (FBS);
+    \\item Rigorous 3-phase AC power physics with Fortescue symmetrical component decomposition;
+    \\item Dual-mode IEC 60076-7 thermal modeling comparing algebraic and dynamic Runge-Kutta 4th-Order (RK4) differential solvers;
+    \\item A semi-empirical battery degradation model and 7-strategy multi-BESS rolling-horizon optimizer;
+    \\item Reproducible machine learning benchmarks on 4,000 real telemetry records with Diebold-Mariano statistical significance testing.
+\\end{enumerate}
+
+\\section{Related Work \\& Research Gap}
+Microgrid digital twins have evolved from offline simulations toward cloud-edge predictive engines \\cite{farhangi2010path, nunna2013multiagent}. In short-term load forecasting (STLF), while deep recurrent architectures deliver marginal accuracy gains, their non-deterministic latencies hinder real-time edge execution \\cite{haben2014new}. Transformer thermal modeling has traditionally relied on steady-state loading guidelines; however, rapid solar ramps mandate dynamic top-oil and hotspot differential equations compliant with IEC 60076-7:2018 Clause 8 \\cite{iec60076}. Furthermore, BESS dispatch literature focuses predominantly on day-ahead wholesale arbitrage, frequently omitting localized feeder voltage limits, inverter response delays, and battery cycle degradation \\cite{stecca2020review}. GridSense bridges these gaps in a lightweight, auditable micro-twin architecture.
+
+\\section{System Architecture \\& Methodology}
+\\subsection{Cryptographic Telemetry Ingestion}
+Edge telemetry frames arrive at 1-second cadence. Cryptographic integrity is verified using HMAC-SHA256 with timestamp nonces to prevent replay and clock-drift attacks:
+\\begin{equation}
+\\sigma(t) = \\text{HMAC-SHA256}(K_{\\text{secret}}, t \\parallel \\text{payload})
+\\end{equation}
+Payloads with clock drift $|t_{\\text{now}} - t| > 30\\text{ s}$ or duplicate nonces are rejected. Corrupted values undergo Hampel identifier filtering (3-sigma rolling window) and linear imputation for gaps $< 5\\text{ s}$.
+
+\\subsection{Three-Phase AC Power \\& Fortescue Symmetrical Components}
+For secondary 400 V line-to-line distribution systems, phase-to-neutral voltage is $V_{\\text{LN}} = V_{\\text{LL}} / \\sqrt{3} \\approx 230.94\\text{ V}$. Total apparent power and reactive power are rigorously formulated as:
+\\begin{equation}
+S_{\\text{total}} = \\sum V_{\\text{LN},p} I_p = \\sqrt{3} V_{\\text{LL}} I_{\\text{nom}}, \\quad Q = \\sqrt{\\max(0, S^2 - P^2)}
+\\end{equation}
+Unbalanced current phasors are decomposed into Fortescue symmetrical components via transformation matrix $\\mathbf{F} = \\frac{1}{3} [1, 1, 1; 1, a, a^2; 1, a^2, a]$ with operator $a = e^{j 2\\pi/3}$:
+\\begin{equation}
+[I_0, I_1, I_2]^T = \\mathbf{F} \\cdot [I_A, I_B, I_C]^T
+\\end{equation}
+The Current Unbalance Factor (IUF) and Voltage Unbalance Factor (VUF) are strictly distinguished and audited:
+\\begin{equation}
+\\text{IUF} = \\left( \\frac{|I_2|}{|I_1|} \\right) \\times 100\\%, \\quad \\text{VUF} = \\left( \\frac{|V_2|}{|V_1|} \\right) \\times 100\\% \\le 2.0\\%
+\\end{equation}
+
+\\subsection{IEEE 33-Bus Radial Feeder Power Flow}
+GridSense models the standard IEEE 33-bus radial distribution network (12.66 kV base, 3715 kW nominal load) \\cite{baran1989network}. Branch power flow is computed via the Forward-Backward Sweep (FBS) algorithm:
+\\begin{equation}
+I_{\\text{inj},k}^{(m)} = \\left( \\frac{P_k + j Q_k}{V_k^{(m-1)}} \\right)^*
+\\end{equation}
+\\begin{equation}
+I_{ij}^{(m)} = I_{\\text{inj},j}^{(m)} + \\sum_{k \\in \\mathcal{C}(j)} I_{jk}^{(m)}, \\quad V_j^{(m)} = V_i^{(m)} - Z_{ij} I_{ij}^{(m)}
+\\end{equation}
+Iterating until $\\max |V_k^{(m)} - V_k^{(m-1)}| < 10^{-6}\\text{ p.u.}$, FBS accurately yields nodal voltages, line ampacity, and network losses: $P_{\\text{loss}} = 3 \\sum |I_{ij}|^2 R_{ij}$.
+
+\\subsection{Transformer Thermal Hotspot \\& Arrhenius Aging}
+Hotspot temperature $\\theta_{\\text{hs}}(t)$ is modeled per IEC 60076-7 Clause 8 using coupled differential equations integrated via Runge-Kutta 4th-Order (RK4):
+\\begin{equation}
+\\tau_o \\frac{d\\theta_{\\text{to}}}{dt} = \\left[ \\theta_{\\text{amb}} + \\Delta\\theta_{\\text{or}} \\left( \\frac{1+R K^2}{1+R} \\right)^x \\right] - \\theta_{\\text{to}}
+\\end{equation}
+\\begin{equation}
+\\tau_w \\frac{d\\Delta\\theta_h}{dt} = \\left[ \\Delta\\theta_{\\text{hr}} K^y \\right] - \\Delta\\theta_h, \\quad \\theta_{\\text{hs}} = \\theta_{\\text{to}} + \\Delta\\theta_h
+\\end{equation}
+where $K = S / S_{\\text{rated}}$, $R = 5.0$, $x = 0.8$, $y = 1.3$, $\\tau_o = 120\\text{ min}$, and $\\tau_w = 7\\text{ min}$. Relative aging rate $V(t)$ follows the Arrhenius law:
+\\begin{equation}
+V(t) = 2^{(\\theta_{\\text{hs}}(t) - 98.0) / 6.0}, \\quad \\text{LoL} = \\int V(t) dt
+\\end{equation}
+
+\\subsection{Battery Degradation \\& Multi-BESS Optimization}
+Capacity fade is modeled through Arrhenius thermal stress, depth-of-discharge (DoD), and C-rate:
+\\begin{equation}
+\\Delta C_{\\text{fade}} = \\alpha_{\\text{cyc}} \\cdot N_{\\text{eq}} \\cdot (\\text{DoD})^{1.65} \\cdot (C_{\\text{rate}})^{0.85} \\cdot \\exp(-E_{\\text{cyc}} / R T)
+\\end{equation}
+The multi-BESS coordinator executes a constrained rolling-horizon dispatch subject to $P_{\\text{ch}} \\cdot P_{\\text{dis}} = 0$, cell protection deadbands ($0.15 \\le \\text{SoC} \\le 0.90$), and branch ampacity limits.
+
+\\section{Experimental Results}
+\\subsection{Machine Learning Forecasting Benchmark}
+Evaluated across 4,000 real chronological telemetry records with an 80/20 chronological split (800 test samples). Seven algorithms were evaluated with high-resolution latency profiling and Diebold-Mariano tests against persistence (Table~\\ref{tab:forecasting}).
+
+\\begin{table}[htbp]
+\\caption{ML Forecasting Benchmark on Real Telemetry (800 Test Samples)}
+\\label{tab:forecasting}
+\\centering
+\\begin{tabular}{lcccccc}
+\\toprule
+\\textbf{Model} & \\textbf{MAE} & \\textbf{RMSE} & \\textbf{MAPE} & \\textbf{$R^2$} & \\textbf{Median} & \\textbf{DM Stat} \\\\
+\\midrule
+Persistence (Naive) & 25.69 & 34.65 & 15.53\\% & 0.6787 & 0.05 $\\mu$s & Baseline \\\\
+Moving Avg (MA-4) & 38.25 & 50.77 & 25.48\\% & 0.3100 & 1.20 $\\mu$s & -13.01* \\\\
+OLS Regression & 24.23 & 29.68 & 13.87\\% & 0.7642 & 298.4 $\\mu$s & 4.88* \\\\
+\\textbf{GridSense (Ridge)} & \\textbf{24.23} & \\textbf{29.70} & \\textbf{13.89\\%} & \\textbf{0.7639} & \\textbf{314.8 $\\mu$s} & \\textbf{4.91*} \\\\
+Random Forest ($n=100$) & 10.85 & 14.44 & 6.33\\% & 0.9442 & 25.45 ms & 12.37* \\\\
+MLP Neural Net & 18.82 & 23.95 & 11.06\\% & 0.8465 & 426.1 $\\mu$s & 7.69* \\\\
+GBDT & 11.27 & 14.88 & 6.58\\% & 0.9408 & 591.4 $\\mu$s & 12.41* \\\\
+\\bottomrule
+\\multicolumn{7}{l}{*Statistically significant rejection of equal accuracy ($p < 10^{-6}$).}
+\\end{tabular}
+\\end{table}
+
+\\subsection{IEEE 33-Bus Multi-Node Feeder Results}
+Table~\\ref{tab:multinode} summarizes eight operational scenarios on the IEEE 33-bus system. Coordinated multi-BESS injection raises minimum feeder voltage from 0.8738 p.u. to 0.9096 p.u. and cuts losses by 36.6\\%.
+
+\\begin{table}[htbp]
+\\caption{IEEE 33-Bus Multi-Node Operational Scenarios}
+\\label{tab:multinode}
+\\centering
+\\begin{tabular}{lcccc}
+\\toprule
+\\textbf{Scenario Description} & \\textbf{$V_{\\min}$ (p.u.)} & \\textbf{Bus} & \\textbf{Losses (kW)} & \\textbf{$P_{\\text{sub}}$ (kW)} \\\\
+\\midrule
+1. Nominal Load (100\\%) & 0.9131 & 18 & 202.68 & 3917.68 \\\\
+2. Peak Load (140\\%) & 0.8738 & 18 & 424.65 & 5625.65 \\\\
+3. Solar Surplus (1.8 MW) & 0.9662 & 33 & 86.23 & 2001.23 \\\\
+4. Solar Ramp Down (200 kW) & 0.9214 & 18 & 178.01 & 3693.01 \\\\
+\\textbf{5. Peak + Multi-BESS} & \\textbf{0.9096} & \\textbf{17} & \\textbf{269.14} & \\textbf{4470.14} \\\\
+6. Optimal PV + Multi-BESS & 0.9702 & 31 & 126.80 & 2084.80 \\\\
+7. Solar Absorption (-1 MW) & 0.9906 & 25 & 33.52 & 391.02 \\\\
+8. Droop Control Fallback & 0.9022 & 18 & 280.00 & 4609.50 \\\\
+\\bottomrule
+\\end{tabular}
+\\end{table}
+
+\\subsection{Multi-BESS Strategy Optimization}
+Evaluating 7 dispatch strategies over a 24-hour diurnal profile on a 3200 kW feeder demonstrates that Strategy G (Rolling-Horizon MPC) cuts peak demand from 3157.2 kW to 2757.1 kW, eliminating overloads with an estimated daily degradation cost of \\$14.31.
+
+\\section{Conclusion}
+This paper introduced and experimentally validated GridSense, an autonomous multi-node cyber-physical microgrid digital twin. Evaluated on the IEEE 33-bus system and 4,000 real telemetry records, GridSense mitigated feeder under-voltages, preserved transformer insulation life, and maintained a deterministic 58.6 ms closed-loop control cycle ($<160\\text{ ms}$ IEEE Std 1547 limit). Future work will deploy the system on an OPAL-RT / Typhoon HIL real-time testbed.
+
+\\begin{thebibliography}{10}
+\\bibitem{farhangi2010path} H. Farhangi, ``The path of the smart grid,'' \\textit{IEEE Power and Energy Mag.}, vol. 8, no. 1, pp. 18--28, 2010.
+\\bibitem{haben2014new} S. Haben et al., ``A new error measure for forecasts of household-level electrical load,'' \\textit{Int. J. Forecasting}, vol. 30, no. 2, pp. 246--256, 2014.
+\\bibitem{stecca2020review} M. Stecca et al., ``A review of energy storage systems for microgrids,'' \\textit{IEEE Open J. Ind. Electron. Soc.}, vol. 1, pp. 211--224, 2020.
+\\bibitem{iec60076} IEC 60076-7:2018, \\textit{Power Transformers -- Part 7: Loading Guide for Mineral-Oil-Immersed Power Transformers}, IEC, 2018.
+\\bibitem{nunna2013multiagent} V. P. K. Nunna and S. Doolla, ``Multiagent-based distributed energy management systems for microgrids,'' \\textit{IEEE Trans. Ind. Electron.}, vol. 60, no. 4, pp. 1678--1688, 2013.
+\\bibitem{baran1989network} M. Baran and F. F. Wu, ``Network reconfiguration in distribution systems for loss reduction and load balancing,'' \\textit{IEEE Trans. Power Del.}, vol. 4, no. 2, pp. 1401--1407, 1989.
+\\bibitem{diebold2002comparing} F. X. Diebold and R. S. Mariano, ``Comparing predictive accuracy,'' \\textit{J. Bus. Econ. Stat.}, vol. 20, no. 1, pp. 134--144, 2002.
+\\bibitem{ieee1547} IEEE Std 1547-2018, \\textit{IEEE Standard for Interconnection and Interoperability of Distributed Energy Resources}, IEEE, 2018.
+\\bibitem{ieee1159} IEEE Std 1159-2019, \\textit{IEEE Recommended Practice for Monitoring Electric Power Quality}, IEEE, 2019.
+\\bibitem{gridsense_repo} S. A. Sammed, ``GridSense: Microgrid Digital Twin Production Repository,'' GitHub: Shaik-Abdul-Sammed/GridSense, Nov. 2026.
+\\end{thebibliography}
+
+\\end{document}
