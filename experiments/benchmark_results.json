@@ -1,0 +1,58 @@
+[
+  {
+    "model": "Persistence (Naive)",
+    "mae_kw": 25.69,
+    "rmse_kw": 34.65,
+    "mape_pct": 15.53,
+    "r2_score": 0.6787,
+    "latency_ms": 0.0
+  },
+  {
+    "model": "Moving Average (MA-4)",
+    "mae_kw": 38.25,
+    "rmse_kw": 50.77,
+    "mape_pct": 25.48,
+    "r2_score": 0.31,
+    "latency_ms": 0.0268
+  },
+  {
+    "model": "OLS Linear Regression",
+    "mae_kw": 24.23,
+    "rmse_kw": 29.68,
+    "mape_pct": 13.87,
+    "r2_score": 0.7642,
+    "latency_ms": 0.0007
+  },
+  {
+    "model": "Ridge Regression (alpha=10.0)",
+    "mae_kw": 24.23,
+    "rmse_kw": 29.7,
+    "mape_pct": 13.89,
+    "r2_score": 0.7639,
+    "latency_ms": 0.0006
+  },
+  {
+    "model": "Random Forest (n=100)",
+    "mae_kw": 10.85,
+    "rmse_kw": 14.44,
+    "mape_pct": 6.33,
+    "r2_score": 0.9442,
+    "latency_ms": 0.0756
+  },
+  {
+    "model": "Multi-Layer Perceptron (MLP)",
+    "mae_kw": 17.82,
+    "rmse_kw": 22.54,
+    "mape_pct": 10.56,
+    "r2_score": 0.864,
+    "latency_ms": 0.0063
+  },
+  {
+    "model": "Gradient Boosted Trees (GBDT)",
+    "mae_kw": 11.27,
+    "rmse_kw": 14.88,
+    "mape_pct": 6.58,
+    "r2_score": 0.9408,
+    "latency_ms": 0.0066
+  }
+]
