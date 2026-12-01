@@ -215,8 +215,8 @@ class IEEE33BusFeeder:
                 i_br = branch_currents[(p_node, b)]
                 v_bus[b] = v_bus[p_node] - (z_br * i_br)
 
-            # 4. Check convergence
-            max_diff = np.max(np.abs(np.abs(v_bus) - np.abs(v_old)))
+            # 4. Check strict complex voltage convergence
+            max_diff = np.max(np.abs(v_bus - v_old))
             if max_diff < tolerance:
                 converged = True
 
@@ -224,12 +224,19 @@ class IEEE33BusFeeder:
         total_p_loss_kw = 0.0
         total_q_loss_kvar = 0.0
         branch_current_a = {}
+        ampacity_violations = []
 
         for (u, v), i_br in branch_currents.items():
-            r_ohm = self.BRANCH_DATA[[b[1] for b in self.BRANCH_DATA].index(v)][2]
-            x_ohm = self.BRANCH_DATA[[b[1] for b in self.BRANCH_DATA].index(v)][3]
-            i_mag_a = np.abs(i_br) * self.i_base_a
-            branch_current_a[(u, v)] = float(i_mag_a)
+            br_info = self.branch_map[(u, v)]
+            r_ohm = br_info["r_ohm"]
+            x_ohm = br_info["x_ohm"]
+            i_mag_a = float(np.abs(i_br) * self.i_base_a)
+            branch_current_a[(u, v)] = i_mag_a
+
+            # Standard feeder thermal ampacity rating: 400 A main trunk (u<=6), 200 A laterals
+            i_limit_a = 400.0 if u <= 6 and v <= 7 else 200.0
+            if i_mag_a > i_limit_a:
+                ampacity_violations.append({"branch": (u, v), "current_a": round(i_mag_a, 2), "limit_a": i_limit_a})
 
             # 3-Phase Losses: 3 * |I|^2 * R (kW)
             p_loss_w = 3.0 * (i_mag_a ** 2) * r_ohm
@@ -242,6 +249,7 @@ class IEEE33BusFeeder:
         v_min_bus = int(np.argmin(v_mag_pu) + 1)
         v_max_pu = float(np.max(v_mag_pu))
         v_max_bus = int(np.argmax(v_mag_pu) + 1)
+        v_violations = int(np.sum((v_mag_pu < 0.95) | (v_mag_pu > 1.05)))
 
         # Total Substation Feeder Input: S_sub = sum(S_net) + Losses
         p_substation_kw = float(np.sum(p_net_pu) * self.s_base_mva * 1e3 + total_p_loss_kw)
@@ -256,6 +264,9 @@ class IEEE33BusFeeder:
             "v_min_bus": v_min_bus,
             "v_max_pu": v_max_pu,
             "v_max_bus": v_max_bus,
+            "v_violations_count": v_violations,
+            "max_branch_current_a": float(max(branch_current_a.values())) if branch_current_a else 0.0,
+            "ampacity_violations": ampacity_violations,
             "total_p_loss_kw": float(total_p_loss_kw),
             "total_q_loss_kvar": float(total_q_loss_kvar),
             "p_substation_kw": p_substation_kw,

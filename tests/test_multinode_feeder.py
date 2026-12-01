@@ -4,6 +4,7 @@ Unit tests for the IEEE 33-Bus Multi-Node Distribution Feeder Engine.
 
 import unittest
 import numpy as np
+from scipy.optimize import root
 from core.multinode_feeder import IEEE33BusFeeder
 
 
@@ -47,6 +48,47 @@ class TestIEEE33BusFeeder(unittest.TestCase):
         res_bess_dis = self.feeder.solve_power_flow(load_scaling=1.3, bess_injections_kw={18: 300.0, 30: 300.0})
         self.assertGreater(res_bess_dis["v_min_pu"], res_peak["v_min_pu"])
         self.assertLess(res_bess_dis["p_substation_kw"], res_peak["p_substation_kw"])
+
+    def test_independent_newton_raphson_agreement(self):
+        # Cross-validate FBS against an independent Y_bus polar Newton-Raphson solver
+        fbs_res = self.feeder.solve_power_flow(load_scaling=1.0, tolerance=1e-9)
+        N = 33
+        Y = np.zeros((N, N), dtype=np.complex128)
+        for u, v, r, x in self.feeder.BRANCH_DATA:
+            z_pu = complex(r, x) / self.feeder.z_base_ohm
+            y_pu = 1.0 / z_pu
+            i, j = u - 1, v - 1
+            Y[i, i] += y_pu
+            Y[j, j] += y_pu
+            Y[i, j] -= y_pu
+            Y[j, i] -= y_pu
+
+        P_spec = -self.feeder.p_load_kw[1:] * 1e3 / (self.feeder.s_base_mva * 1e6)
+        Q_spec = -self.feeder.q_load_kvar[1:] * 1e3 / (self.feeder.s_base_mva * 1e6)
+
+        def mismatch(x_vec):
+            theta = np.zeros(N)
+            V = np.ones(N)
+            theta[1:] = x_vec[:N - 1]
+            V[1:] = x_vec[N - 1:]
+            V_c = V * np.exp(1j * theta)
+            S_calc = V_c * np.conj(Y @ V_c)
+            return np.concatenate([S_calc.real[1:] - P_spec[1:], S_calc.imag[1:] - Q_spec[1:]])
+
+        sol = root(mismatch, np.concatenate([np.zeros(N - 1), np.ones(N - 1)]), method='hybr', tol=1e-12)
+        self.assertTrue(sol.success)
+        V_nr = np.ones(N)
+        V_nr[1:] = sol.x[N - 1:]
+        theta_nr = np.zeros(N)
+        theta_nr[1:] = sol.x[:N - 1]
+        V_c_nr = V_nr * np.exp(1j * theta_nr)
+        S_sub_nr = (V_c_nr[0] * np.conj((Y @ V_c_nr)[0])) * self.feeder.s_base_mva * 1e3
+        p_loss_nr = S_sub_nr.real - np.sum(self.feeder.p_load_kw)
+        q_loss_nr = S_sub_nr.imag - np.sum(self.feeder.q_load_kvar)
+
+        self.assertLess(np.max(np.abs(np.array(fbs_res["v_bus_pu"]) - V_nr)), 1e-6)
+        self.assertAlmostEqual(fbs_res["total_p_loss_kw"], p_loss_nr, places=3)
+        self.assertAlmostEqual(fbs_res["total_q_loss_kvar"], q_loss_nr, places=3)
 
 
 if __name__ == "__main__":

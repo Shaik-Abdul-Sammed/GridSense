@@ -195,6 +195,46 @@ class TestModbusSecurity(unittest.TestCase):
         self.assertFalse(valid_stale)
         self.assertIn("clock drift", msg_stale)
 
+    def test_mbap_framing_and_security_vectors(self):
+        data = {
+            "p_grid_kw": 410.2, "p_bess_net_kw": 85.0, "soc": 0.72,
+            "theta_hs": 82.4, "iuf_pct": 1.45, "theta_to": 58.1,
+            "s_total_kva": 430.0, "power_factor": 0.954
+        }
+        adu = ModbusTCPCodec.build_mbap_write_frame(101, 1, 40001, data, func_code=0x10)
+        tid, uid, addr, dec = ModbusTCPCodec.parse_mbap_write_frame(adu)
+        self.assertEqual(tid, 101)
+        self.assertEqual(uid, 1)
+        self.assertEqual(addr, 40001)
+        self.assertAlmostEqual(dec["soc"], 0.72, places=3)
+        self.assertAlmostEqual(dec["power_factor"], 0.954, places=3)
+
+        # Unauthorized Unit ID
+        with self.assertRaises(PermissionError):
+            ModbusTCPCodec.build_mbap_write_frame(102, 99, 40001, data)
+
+        # Unauthorized Function Code
+        with self.assertRaises(PermissionError):
+            ModbusTCPCodec.build_mbap_write_frame(103, 1, 40001, data, func_code=0x06)
+
+        # Malformed ADU truncation
+        with self.assertRaises(ValueError):
+            ModbusTCPCodec.parse_mbap_write_frame(adu[:-3])
+
+        # Out-of-range SoC register
+        bad_data = dict(data, soc=1.25)
+        with self.assertRaises(ValueError):
+            ModbusTCPCodec.encode_registers(bad_data, validate_ranges=True)
+
+        # Dual-key rotation acceptance during grace window
+        k_old = b"old-key-2026"
+        k_new = b"new-key-2026"
+        rot_auth = HMACAuthenticator(secret_key=k_old)
+        sig_old, ts_old = rot_auth.sign_payload(adu)
+        rot_auth.rotate_key(k_new)
+        ok_rot, _ = rot_auth.verify_payload(adu, sig_old, ts_old, current_time=ts_old + 0.5)
+        self.assertTrue(ok_rot)
+
 
 if __name__ == "__main__":
     unittest.main()
