@@ -1,0 +1,8 @@
+test_vector,expected,observed,latency_ms,passed
+1. TLS 1.3 + Valid HMAC + MBAP,ACCEPT,"TLSv1.3 (TLS_AES_256_GCM_SHA384), Valid",12.351,True
+2. Replay / Duplicate Packet,REJECT,Replay attack detected: duplicate cryptographic nonce,<0.01,True
+3. Bit-Flip Message Tampering,REJECT,Cryptographic integrity failure: invalid HMAC signature,<0.01,True
+4. Expired / Delayed (>30s),REJECT,Timestamp rejected: clock drift (124.0s) exceeds window (30.0s),<0.01,True
+5. Unauthorized FC / UID / Reg,REJECT,"FC=True, UID=True, Reg=True",<0.01,True
+6. Key Rotation Mismatch Failure,REJECT,Cryptographic integrity failure: invalid HMAC signature,<0.01,True
+7. OpenADR SIL Packet Drop Recovery,RECOVER,Recovered in 3 attempts (Mock VTN),0.106,True

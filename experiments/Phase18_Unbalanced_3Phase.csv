@@ -1,0 +1,7 @@
+scenario,converged,iters,runtime_ms,v_min_pu,v_max_pu,max_vuf_pct,p_loss_kw,q_loss_kvar,max_neutral_a,p_balance_err_kw,ampacity_violations
+1. IEEE 13-Node Nominal Base,True,11,10.76,0.9556,1.0446,1.634,117.41,338.72,307.3,3e-05,1
+2. Balanced Positive-Seq Proxy (Uniform Load),True,11,15.13,0.865,0.9288,0.657,231.79,673.56,42.2,0.0002,1
+3. 135% Peak Overload Unbalanced,True,15,14.83,0.8839,1.0419,2.93,246.13,716.81,476.9,4e-05,5
+4. Single-Phase PV Assymmetry (+400 kW Ph-A),True,11,12.36,0.9697,1.0458,2.037,95.01,278.1,234.4,4e-05,1
+5. Phase-Specific BESS Mitigation (Ph-C/A Bias),True,11,12.37,0.9476,1.0406,0.948,169.55,484.04,359.5,2e-05,2
+6. Optimal 3-Ph PV + Phase-Targeted BESS,True,9,11.64,0.9837,1.05,0.52,72.19,183.25,303.0,1e-05,2

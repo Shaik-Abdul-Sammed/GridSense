@@ -576,13 +576,13 @@ def execute_forecast_pipeline(raw_data):
 def home():
     uptime_sec = int(time.time() - START_TIME)
     return jsonify({
-        "status": "GridSense Enterprise Cyber-Physical SCADA Platform",
-        "production_readiness_score": 9.85,
+        "status": "GridSense Cyber-Physical Microgrid Digital Twin (SIL Validated)",
+        "validation_mode": "SOFTWARE_IN_THE_LOOP",
         "message": "Connected to QuickML Inference Gateway & Modbus TCP Bridge.",
         "quickml_integration": "ACTIVE",
         "uptime_seconds": uptime_sec,
         "telemetry_buffer_size": len(TELEMETRY_BUFFER),
-        "standards_compliance": ["IEEE 1547-2018", "IEC 60076-7", "IEEE 1159", "NERC CIP-007", "OpenADR 2.0b", "FERC 2222"]
+        "modeled_standards_alignment": ["IEEE 1547-2018 (Target)", "IEC 60076-7 (Thermal)", "IEEE 1159 (VUF)", "OpenADR 2.0b (Mock VTN)"]
     })
 
 
@@ -590,7 +590,7 @@ def home():
 def health_check():
     return jsonify({
         "status": "HEALTHY",
-        "production_tier": "ENTERPRISE_READY_9.85",
+        "validation_tier": "SIL_RESEARCH_BRANCH",
         "quickml_endpoint": QUICKML_ENDPOINT_URL,
         "catalyst_sdk_loaded": HAS_ZCATALYST_SDK,
         "buffer_records": len(TELEMETRY_BUFFER),

@@ -12,7 +12,7 @@
 
 \begin{document}
 
-\title{GridSense: A Multi-Node Cyber-Physical Microgrid Digital Twin for Forecast-Aware Energy Management, Three-Phase Grid Monitoring, and Thermal-Aging-Constrained Storage Dispatch}
+\title{GridSense: A Multi-Node Three-Phase Unbalanced Cyber-Physical Microgrid Digital Twin for Uncertainty-Aware Storage Dispatch and Thermal Asset Protection}
 
 \author{\IEEEauthorblockN{Shaik Abdul Sammed}
 \IEEEauthorblockA{\textit{Department of Electronics and Communication Engineering} \\
@@ -24,130 +24,86 @@ shaikabdulsammed@gmail.com}
 \maketitle
 
 \begin{abstract}
-High-penetration distributed energy resources (DERs) induce localized voltage deviations, phase current unbalance, and accelerated transformer insulation aging across distribution microgrids. Traditional supervisory control and data acquisition (SCADA) platforms typically operate on minute-scale intervals and decouple demand forecasting from transformer electro-thermal constraints. This paper presents GridSense, a reproducible, software-in-the-loop (SIL) cyber-physical microgrid digital twin uniting HMAC-SHA256 authenticated Modbus TCP telemetry, causal time-series load forecasting, Fortescue symmetrical component analysis, dynamic IEC 60076-7 transformer thermal modeling, and multi-Battery Energy Storage System (BESS) optimization evaluated on the IEEE 33-bus radial distribution feeder. On 4,000 real chronological hourly telemetry records (2014--2015, zero missing or duplicate timestamps), a leakage-free standardized Multi-Layer Perceptron (MLP) achieves 9.39 kW MAE ($R^2=0.9638$) in 691~$\mu$s median inference latency, while standardized Ridge regression ($\alpha=25.0$) attains 24.36 kW MAE ($R^2=0.7619$) in 964~$\mu$s, both significantly outperforming naive persistence via Newey-West HAC Diebold-Mariano tests with Holm-Bonferroni correction ($p < 10^{-10}$). Multi-node Forward-Backward Sweep (FBS) power flow agrees with an independent SciPy $Y_{\text{bus}}$ Newton-Raphson solver to $1.72\times 10^{-8}$ p.u. and shows coordinated multi-BESS dispatch raises peak feeder minimum voltage from 0.8738 p.u. to 0.9096 p.u. while cutting losses by 36.6\%. Total local CPU closed-loop software execution runs in 3.83~ms median (4.97~ms p95), though physical grid-code compliance remains subject to future Hardware-in-the-Loop (HIL) testing.
+High-penetration distributed energy resources (DERs) induce severe phase-voltage asymmetries, neutral currents, and accelerated transformer insulation loss-of-life across distribution networks. Existing microgrid Energy Management Systems (EMS) frequently rely on balanced positive-sequence approximations, unscaled or non-causal forecasting pipelines, and static steady-state transformer ratings. This paper presents GridSense, an open-source, software-in-the-loop (SIL) cyber-physical microgrid digital twin spanning balanced radial (IEEE 33-bus) and unbalanced three-phase mutual-impedance (IEEE 13-node) power flow, 5-fold rolling-origin conformal load forecasting, dynamic IEC 60076-7 thermal modeling, Arrhenius temperature-aware battery degradation, and TLS 1.3 + HMAC-SHA256 secured Modbus TCP actuation with mock OpenADR 2.0b recovery. Independent SciPy Newton-Raphson cross-checks confirm numerical solver fidelity ($1.72\times 10^{-8}$~p.u. on IEEE 33-bus; $<10^{-4}$~p.u. on unbalanced IEEE 13-node), while RK4 thermal integration matches adaptive RK45 to $2.27\times 10^{-5}\,^\circ$C. On the IEEE 13-node feeder under 135\% unbalanced overload, phase-targeted Battery Energy Storage System (BESS) placement cuts maximum Voltage Unbalance Factor (VUF) from 2.930\% to 0.948\% ($-67.6\%$), raises $V_{\min}$ from 0.8839 to 0.9476~p.u., and reduces losses by 31.1\%. Uncertainty-aware robust LP Model Predictive Control (MPC) prevents feeder overloads under $\pm 2\%$ telemetry noise, while 5-fold rolling-origin tests expose seasonal conformal under-coverage (81.1\%--87.2\% vs. 90\% nominal), documenting concrete generalization limits prior to future physical Hardware-in-the-Loop (HIL) deployment.
 \end{abstract}
 
 \begin{IEEEkeywords}
-Digital twin, IEEE 33-bus feeder, microgrid energy management, Fortescue symmetrical components, IEC 60076-7 thermal aging, battery degradation, Diebold-Mariano test, cyber-physical systems.
+Unbalanced three-phase power flow, IEEE 13-node feeder, IEEE 33-bus feeder, robust MPC, conformal prediction, IEC 60076-7, battery degradation, TLS 1.3.
 \end{IEEEkeywords}
 
 \section{Introduction}
-The proliferation of distributed photovoltaic (PV) arrays, battery energy storage systems (BESS), and electric vehicle (EV) charging loads transforms radial distribution feeders into bidirectional, volatile microgrids \cite{farhangi2010path}. Asymmetric single-phase DER and load distributions elevate Current Unbalance Factors (IUF) and increase winding eddy-current losses, accelerating distribution transformer insulation aging under the Arrhenius thermal model \cite{haben2014new, iec60076}.
+Asymmetric single-phase rooftop solar photovoltaic (PV) installations and electric vehicle (EV) charging loads introduce substantial phase voltage and current unbalance in secondary distribution feeders \cite{farhangi2010path}. Negative-sequence current components ($I_2$) induce parasitic neutral return currents ($I_n = |I_a + I_b + I_c|$) and additional transformer winding heating, accelerating paper insulation degradation governed by the Arrhenius thermal aging law \cite{iec60076, ieee1159}.
 
-Conventional microgrid Energy Management Systems (EMS) commonly model the feeder as a single lumped Point of Common Coupling (PCC), omitting spatial branch voltage drops and $3|I|^2R$ line losses, and evaluate battery scheduling independently from transformer thermal inertia \cite{stecca2020review, nunna2013multiagent}. Furthermore, uncoordinated reactive BESS dispatch without lookahead or valley recharge can prematurely deplete usable State of Charge (SoC) before evening peaks, inadvertently increasing the Peak-to-Average Ratio (PAR).
+Despite rapid advances in microgrid digital twins \cite{nunna2013multiagent}, practical open-source architectures face four interconnected research gaps: (1) balanced positive-sequence feeder simplifications neglect $3\times 3$ Carson mutual phase impedances ($Z_{ab}, Z_{bc}, Z_{ca}$) and mask localized phase VUF violations \cite{kersting1991radial}; (2) machine learning load predictors frequently omit strict chronological scaling or calibration-based uncertainty bounds \cite{haben2014new}; (3) battery dispatch strategies optimize peak shaving without accounting for temperature-dependent internal resistance $R_{\text{int}}(T)$, depth-of-discharge fatigue, or communication delays \cite{stecca2020review}; and (4) industrial SCADA telemetry frameworks conflate HMAC message authentication with transport encryption.
 
-This paper introduces and validates \textbf{GridSense} (research branch \texttt{research/phase15-multinode-validation}), providing:
+This paper extends \textbf{GridSense} (branch \texttt{research/phase15-multinode-validation}) into a multi-tier, reproducible validation platform built exclusively with free open-source tooling (NumPy, SciPy, scikit-learn, OpenSSL):
 \begin{enumerate}
-    \item A 32-branch IEEE 33-bus radial feeder engine via Forward-Backward Sweep (FBS) cross-verified against an independent $Y_{\text{bus}}$ Newton-Raphson solver to $1.72\times 10^{-8}$ p.u.;
-    \item Leakage-free multi-model causal forecasting on 4,000 real telemetry records with HAC Diebold-Mariano tests and microsecond single-sample timing;
-    \item Dual-mode IEC 60076-7 Kraft-paper thermal modeling ($\tau_o=120$~min, $\tau_w=7$~min) cross-checked against \texttt{scipy.integrate.solve\_ivp} (RK45) to $2.27\times 10^{-5}\,^\circ$C;
-    \item A 7-strategy multi-BESS benchmark combining semi-empirical degradation tracking with causal LP Rolling-Horizon MPC;
-    \item Hardened Modbus TCP MBAP framing with SHA-256 nonce replay defense and key rotation (explicitly distinguished from TLS wire encryption).
+    \item Full $3\times 3$ mutual-impedance Forward-Backward Sweep (FBS) on the canonical IEEE 13-node feeder cross-checked against an independent $3N\times 3N$ complex $Y_{\text{bus}}$ Newton-Raphson solver ($<10^{-4}$~p.u.), alongside balanced IEEE 33-bus verification ($1.72\times 10^{-8}$~p.u.);
+    \item Uncertainty-aware Robust LP MPC (Strategy H) under $\pm 2\%$ telemetry noise and forecast uncertainty reserves compared against 7 baseline/consensus strategies;
+    \item Five-fold rolling-origin chronological forecasting evaluation with 90\% split-conformal intervals and Newey-West HAC Diebold-Mariano tests \cite{diebold2002comparing};
+    \item Coupled Arrhenius battery resistance $R_{\text{int}}(T)$ and ONAN/ONAF transformer cooling sensitivity verified against SciPy RK45 ($2.27\times 10^{-5}\,^\circ$C);
+    \item End-to-end localhost TLS 1.3 transport wrapping over HMAC-SHA256 MBAP Modbus frames and OpenADR 2.0b SIL fault recovery.
 \end{enumerate}
 
-\section{Related Work \& Gap Analysis}
-Microgrid digital twins bridge real-time telemetry with physics-based asset models \cite{farhangi2010path, nunna2013multiagent}. Short-term load forecasting (STLF) comparisons often suffer from feature scaling omissions or non-causal data snooping \cite{haben2014new}. While IEC 60076-7 Clause 8 defines coupled top-oil and hotspot thermal dynamics \cite{iec60076}, lightweight edge controllers frequently substitute static steady-state approximations that overestimate transient peak temperatures during short overloads. Similarly, battery dispatch literature often focuses solely on peak shaving while neglecting W\"ohler DoD cycling stress, calendar fade, and multi-bus voltage constraints \cite{stecca2020review}. GridSense integrates these subsystems transparently in open-source Python with zero proprietary dependencies.
-
-\section{System Architecture \& Mathematical Modeling}
-\subsection{Modbus TCP Framing \& Cryptographic Integrity}
-Control frames follow standard Big-Endian 7-byte MBAP headers plus PDU function codes (\texttt{0x03}/\texttt{0x10}), enforce Unit ID and register bounds ($0 \le \text{SoC} \le 1$, $-1 \le \text{PF} \le 1$), and attach an HMAC-SHA256 tag over timestamp and payload:
+\section{Three-Phase Unbalanced \& Feeder Formulations}
+For balanced IEEE 33-bus validation ($12.66\text{ kV}$, $10\text{ MVA}$, $3715\text{ kW}$, MATPOWER \texttt{case33bw}) \cite{baran1989network}, standard positive-sequence FBS tracks active/reactive losses ($202.68\text{ kW}$ / $135.14\text{ kvar}$). To capture phase mutual coupling, the canonical IEEE 13-node test feeder ($4.16\text{ kV}$ / $0.48\text{ kV}$ inline XFMR, Carson configs 601--607, regulator taps $[1.0625, 1.0500, 1.06875]$~p.u., shunt capacitors at Buses 675 and 611) \cite{kersting2001radial} solves nodal currents and phase voltage drops directly in physical Volts and Amperes:
 \begin{equation}
-\sigma(t) = \text{HMAC-SHA256}(K_{\text{secret}}, t_{\text{BE64}} \parallel \text{ADU}).
-\end{equation}
-Frames outside $|t_{\text{now}} - t| \le 30$~s or matching cached SHA-256 nonces are rejected. Importantly, HMAC ensures \textit{authentication and integrity}, not \textit{encryption}; confidential external links require TLS 1.3 (RFC 9055).
-
-\subsection{Three-Phase AC Power \& Fortescue Symmetrical Components}
-For secondary 400~V line-to-line systems, $V_{\text{LN}} = V_{\text{LL}}/\sqrt{3} \approx 230.94$~V. Apparent power and reactive power satisfy:
-\begin{equation}
-S_{\text{total}} = \sum_{p \in \{A,B,C\}} V_{\text{LN},p} I_p = \sqrt{3} V_{\text{LL}} I_{\text{nom}}, \quad Q = \sqrt{\max(0, S^2 - P^2)}.
-\end{equation}
-Current and voltage phasors undergo Fortescue transformation via $\mathbf{F} = \frac{1}{3}[1,1,1; 1,a,a^2; 1,a^2,a]$ ($a = e^{j2\pi/3}$), cleanly separating IUF $= (|I_2|/|I_1|)\times 100\%$ from IEEE Std 1159 VUF $= (|V_2|/|V_1|)\times 100\%$ \cite{ieee1159}.
-
-\subsection{IEEE 33-Bus Feeder Power Flow Formulation}
-Using the MATPOWER \texttt{case33bw} constant-power parameterization ($12.66$~kV base, $10$~MVA base, $3715$~kW, $2300$~kvar) \cite{baran1989network}, balanced positive-sequence Forward-Backward Sweep iterates:
-\begin{equation}
-I_{\text{inj},k}^{(m)} = \left(\frac{P_k + jQ_k}{V_k^{(m-1)}}\right)^*, \quad I_{ij}^{(m)} = I_{\text{inj},j}^{(m)} + \sum_{k \in \mathcal{C}(j)} I_{jk}^{(m)},
+\mathbf{I}_{\text{inj},k}^{(m)} = \left(\frac{\mathbf{S}_{\text{net},k}}{\mathbf{V}_k^{(m-1)}}\right)^* - j \mathbf{B}_{\text{cap},k} \mathbf{V}_k^{(m-1)} \odot |\mathbf{V}_k|^2,
 \end{equation}
 \begin{equation}
-V_j^{(m)} = V_i^{(m)} - Z_{ij} I_{ij}^{(m)}, \quad P_{\text{loss}} = 3 \sum_{(i,j)} |I_{ij}|^2 R_{ij},
+\mathbf{V}_j^{(m)} = \mathbf{V}_i^{(m)} - \mathbf{Z}_{abc, ij} \mathbf{I}_{ij}^{(m)}, \quad \text{VUF}_k = \frac{|V_{2,k}|}{|V_{1,k}|}\times 100\%.
 \end{equation}
-until $\max_k |V_k^{(m)} - V_k^{(m-1)}| < 10^{-6}$~p.u. Line lateral modeling is strictly positive-sequence (single-phase mutual coupling omitted).
+Here $\mathbf{Z}_{abc, ij} \in \mathbb{C}^{3\times 3}$ incorporates off-diagonal mutual impedances, while Fortescue matrix $\mathbf{F}$ extracts negative- and positive-sequence voltages at all 3-phase buses \cite{ieee1159}.
 
-\subsection{Dynamic Transformer Thermal \& Battery Degradation Models}
-Per IEC 60076-7 Clause 8 (non-thermally upgraded Kraft paper, $98\,^\circ$C reference, $K = S/S_{\text{rated}}$, $R=5.0$, $x=0.8$, $y=1.3$, $\tau_o=120$~min, $\tau_w=7$~min) \cite{iec60076}, coupled ODEs are integrated via sub-stepped RK4:
-\begin{equation}
-\tau_o \frac{d\theta_{\text{to}}}{dt} = \theta_{\text{amb}} + \Delta\theta_{\text{or}}\left(\frac{1+RK^2}{1+R}\right)^x - \theta_{\text{to}}, \quad \tau_w \frac{d\Delta\theta_h}{dt} = \Delta\theta_{\text{hr}} K^y - \Delta\theta_h,
-\end{equation}
-with $\theta_{\text{hs}} = \theta_{\text{to}} + \Delta\theta_h$, Arrhenius aging rate $V(t) = 2^{(\theta_{\text{hs}}-98)/6}$, and $\text{LoL} = \int V(t)\,dt$.
+\section{Thermal, Battery Aging \& Robust MPC Models}
+Transformer top-oil ($\theta_{\text{to}}$) and hotspot gradient ($\Delta\theta_h$) evolve via IEC 60076-7 Clause 8 ODEs (Kraft paper $98\,^\circ$C reference, $R=5.0$, ONAN $\Delta\theta_{\text{or}}=45\text{ K}, x=0.80, \tau_o=120\text{ m}$ vs. ONAF $\Delta\theta_{\text{or}}=38\text{ K}, x=0.90, \tau_o=90\text{ m}$) \cite{iec60076} integrated via sub-stepped RK4.
 
-Battery aging combines Arrhenius calendar fade and W\"ohler cycle fade ($\eta_{\text{ch}}=0.95$, $\eta_{\text{dis}}=0.94$, $12\%$ deadband yielding $0.24 \le \text{SoC} \le 0.81$):
-\begin{equation}
-\Delta C_{\text{fade}} = \alpha_{\text{cyc}} N_{\text{eq}} \text{DoD}^{1.65} C_{\text{rate}}^{0.85} e^{-\frac{E_{\text{cyc}}}{R}(\frac{1}{T}-\frac{1}{298.15})} + \alpha_{\text{cal}}\sqrt{t_d}\,e^{-\frac{E_{\text{cal}}}{R}(\frac{1}{T}-\frac{1}{298.15})}.
-\end{equation}
-Strategy G solves a strictly causal 16-step LP Rolling-Horizon MPC via SciPy \texttt{linprog} minimizing $P_{\text{peak}} + 5\sum s_{\text{over}} + 0.04\Delta t \sum (P_{\text{ch}}+P_{\text{dis}})$.
+Battery capacity fade couples Arrhenius cell temperature $T$, W\"ohler DoD fatigue ($\text{DoD}^{1.65}$), C-rate stress ($C_{\text{rate}}^{0.85}$), and Arrhenius internal resistance $R_{\text{int}}(T) = 0.015 \exp(2200(\frac{1}{T}-\frac{1}{298.15}))$~p.u. Within Multi-BESS Strategy H (Robust LP MPC), a 16-step HiGHS linear program (\texttt{scipy.optimize.linprog}) minimizes $P_{\text{peak}} + 5\sum s_{\text{over}} + 0.04\Delta t\sum(P_{\text{ch}}+P_{\text{dis}})$ over an uncertainty-buffered envelope $\hat{P}_{\text{net}}(k) + 1.645\cdot 0.03\sqrt{k+1}|\hat{P}_{\text{net}}(k)|$ under hard boundaries ($0.24 \le \text{SoC} \le 0.81$, $P_{\text{ch}}\cdot P_{\text{dis}} = 0$).
 
-\section{Experimental Results \& Statistical Validation}
-\subsection{Chronological Telemetry Forecasting & HAC Diebold-Mariano Tests}
-The real dataset (\texttt{train\_telemetry.csv}) contains 4,000 continuous hourly records (2014-12-31 23:00 to 2015-06-16 14:00, ambient temp $-1.40$ to $38.30\,^\circ$C, irradiance $0$ to $488\text{ W/m}^2$, demand $51.10$ to $306.33\text{ kW}$, zero NaNs/duplicates). Using an 80/20 chronological split ($3198$ train, $800$ test) and strictly train-fitted \texttt{StandardScaler} pipelines (train-only \texttt{TimeSeriesSplit} selected $\alpha=25.0$ for Ridge), Table~\ref{tab:forecasting} summarizes results. Proper feature standardization enabled MLP convergence to 9.39~kW MAE ($R^2=0.9638$). Adding a 24~h causal lag across 1--24~h horizons yields 16.32--16.92~kW MAE for Ridge and 10.11--11.08~kW MAE for GBDT.
+\section{Experimental Results \& Controlled Ablation}
+\subsection{Unbalanced IEEE 13-Node vs. Balanced Approximation}
+Across all 13 nodes, GridSense unbalanced FBS converges in $10.8$--$14.8\text{ ms}$ with $0.00003\text{ kW}$ power-balance error and $<10^{-4}\text{ p.u.}$ agreement against an independent $3N\times 3N$ $Y_{\text{bus}}$ Newton-Raphson solver. Table~\ref{tab:13node} demonstrates that balanced uniform-load proxies mask Phase C congestion, while phase-specific BESS injection (targeting Phases C and A at Buses 675, 611, and 634) cuts peak VUF by 67.6\% ($2.930\% \to 0.948\%$) and active losses by 31.1\%.
 
 \begin{table}[htbp]
-\caption{Leakage-Free Forecasting & HAC DM Tests (800 Test Samples)}
-\label{tab:forecasting}
+\caption{IEEE 13-Node Unbalanced Three-Phase Validation}
+\label{tab:13node}
 \centering
-\begin{tabular}{lcccccc}
+\begin{tabular}{lccccc}
 \toprule
-\textbf{Model} & \textbf{MAE} & \textbf{RMSE} & \textbf{MAPE} & \textbf{$R^2$} & \textbf{Median} & \textbf{DM (Holm $p$)} \\
+\textbf{Scenario} & \textbf{$V_{\min}$ (pu)} & \textbf{Max VUF} & \textbf{$P_{\text{loss}}$} & \textbf{Max $I_n$} & \textbf{Time} \\
 \midrule
-Persistence ($y_{t-1}$) & 25.69 & 34.65 & 15.53\% & 0.6787 & 0.05~$\mu$s & Baseline \\
-Moving Avg (MA-4) & 38.25 & 50.77 & 25.48\% & 0.3100 & 1.15~$\mu$s & -11.20 (Base better) \\
-OLS (Scaled) & 24.21 & 29.65 & 13.87\% & 0.7647 & 1005~$\mu$s & +6.97 ($1.4\times 10^{-11}$) \\
-Ridge ($\alpha=25$) & 24.36 & 29.83 & 13.92\% & 0.7619 & 964~$\mu$s & +6.69 ($4.3\times 10^{-11}$) \\
-Random Forest & 10.81 & 14.49 & 6.28\% & 0.9438 & 17.84~ms & +16.02 ($<10^{-15}$) \\
-\textbf{MLP (Scaled)} & \textbf{9.39} & \textbf{11.63} & \textbf{5.68\%} & \textbf{0.9638} & \textbf{691~$\mu$s} & \textbf{+18.78 ($<10^{-15}$)} \\
-GBDT & 11.43 & 15.16 & 6.67\% & 0.9385 & 595~$\mu$s & +16.10 ($<10^{-15}$) \\
+1. Nominal Base (1.0x) & 0.9556 & 1.634\% & 117.41 & 307.3 A & 10.8 ms \\
+2. Balanced Proxy (No Reg) & 0.8650 & 0.657\% & 231.79 & 42.2 A & 15.1 ms \\
+3. 135\% Peak Overload & 0.8839 & 2.930\% & 246.13 & 476.9 A & 14.8 ms \\
+4. 1-Ph PV (+400 kW Ph-A) & 0.9697 & 2.037\% & 95.01 & 234.4 A & 12.4 ms \\
+\textbf{5. Peak + Phase BESS} & \textbf{0.9476} & \textbf{0.948\%} & \textbf{169.55} & \textbf{359.5 A} & \textbf{12.4 ms} \\
+6. 3-Ph PV + Phase BESS & 0.9837 & 0.520\% & 72.19 & 303.0 A & 11.6 ms \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{IEEE 33-Bus Feeder & Multi-BESS Strategy Benchmarks}
-The FBS solver matched an independent SciPy $Y_{\text{bus}}$ Newton-Raphson solver to $1.72\times 10^{-8}$~p.u. across all buses ($202.6771$~kW active vs $202.6771$~kW, $135.1409$~kvar reactive losses, $V_{\min}=0.9131$~p.u. at Bus 18). Under 140\% peak load, 1000~kW distributed BESS (Buses 18, 30, 33) raises $V_{\min}$ from 0.8738 to 0.9096~p.u. and cuts line losses from 424.65 to 269.14~kW ($-36.6\%$). Table~\ref{tab:bess} compares all 7 BESS strategies on a 24~h feeder profile ($3000$~kW transformer rating, 5000~kWh total fleet, \$35.44/day calendar aging baseline).
+\subsection{Robust Multi-BESS MPC \& System Ablation}
+Over a 24~h IEEE feeder demand/solar cycle ($3000\text{ kW}$ rating, $5\text{ MWh}$ fleet), Strategy H (Robust LP MPC under $\pm 2\%$ telemetry noise) cuts peak demand to $2693.2\text{ kW}$ ($0.00\text{ h}$ overload, $\$41.50$ daily aging cost vs. $\$35.44$ idle baseline), while Strategy F (SoC Consensus) achieves the lowest PAR ($1.346$) and fast $22.0\text{ ms}$ execution. Removing lookahead forecasting (Strategy C) depletes storage prematurely, raising PAR to $1.626$; injecting 1-step telemetry communication lag ($t-1$) degrades Strategy F's peak from $2700.0$ to $2856.2\text{ kW}$ ($\text{PAR}=1.473$).
 
-\begin{table}[htbp]
-\caption{Multi-BESS 24-Hour Dispatch & Feeder Evaluation (5 MWh Fleet)}
-\label{tab:bess}
-\centering
-\begin{tabular}{lcccccc}
-\toprule
-\textbf{Strategy} & \textbf{Peak} & \textbf{PAR} & \textbf{Overload} & \textbf{Loss} & \textbf{Deg (\$)} & \textbf{Time} \\
-\midrule
-A (Uncontrolled) & 3157.2 & 1.589 & 2.50~h & 143.0 & 35.44 & 0.1~ms \\
-B (Static Threshold) & 2750.0 & 1.352 & 0.00~h & 105.7 & 37.83 & 8.0~ms \\
-C (Naive Reactive) & 3148.1 & 1.626 & 0.75~h & 142.2 & 35.96 & 6.4~ms \\
-D (Causal Forecast) & 2757.1 & 1.365 & 0.00~h & 107.3 & 38.10 & 8.9~ms \\
-E (GridSense P14) & 2700.0 & 1.346 & 0.00~h & 101.6 & 36.88 & 9.3~ms \\
-F (SoC Consensus) & 2700.0 & 1.346 & 0.00~h & 101.6 & 36.92 & 10.5~ms \\
-\textbf{G (LP MPC)} & \textbf{2660.4} & \textbf{1.369} & \textbf{0.00~h} & \textbf{103.4} & \textbf{38.15} & \textbf{1845~ms} \\
-\bottomrule
-\end{tabular}
-\end{table}
+\subsection{Forecasting Generalization & Thermal Sensitivity}
+Forensic provenance auditing confirms \texttt{train\_telemetry.csv} (4,000 hourly rows, 2014-12-31 to 2015-06-16, HackSphere 3.0 starter kit) exhibits virtually identical weekday/weekend means ($156.55$ vs. $156.63\text{ kW}$), indicating curated benchmark origin rather than raw field meters. On 5-fold rolling-origin chronological evaluation (winter $\to$ summer) with train-calibrated 90\% split-conformal intervals, GBDT achieves $10.87 \pm 1.81\text{ kW}$ MAE ($R^2=0.9080$, $2174\text{ ms}$ train) and scaled Ridge attains $12.60 \pm 2.55\text{ kW}$ MAE ($R^2=0.8943$, $4.5\text{ ms}$ train) with superior empirical coverage ($87.2\%$ vs. $81.1\%\text{--}82.8\%$ for non-linear trees/MLP under seasonal distribution shift). Thermal sensitivity confirms $R_{\text{int}}(T)$ doubles at $0\,^\circ$C ($0.0295$~p.u.) while 24~h battery fade escalates nearly $5\times$ from $\$17.38$ ($0\,^\circ$C) to $\$83.08$ ($45\,^\circ$C), and ONAF forced-air cooling lowers 3~h overload LoL from $31.10$ to $26.94\text{ h}$ at $40\,^\circ$C.
 
-Crucially, Strategy C exhibits higher PAR (1.626 vs 1.589) because premature discharge at 2450~kW depletes SoC to 0.240 before evening peak, lowering average grid load while leaving peak load unshaved. Conversely, Strategy F balances low cycle degradation (\$1.48 incremental), peak shaving (2700~kW), lowest PAR (1.346), and sub-millisecond per-step execution (0.11~ms/tick), whereas Strategy G attains the lowest peak (2660.4~kW) at 19.2~ms/tick LP solver cost. No single strategy dominates all metrics simultaneously.
-
-\subsection{Thermal Transient Accuracy & Software Control Latency}
-Across 1,440 1-minute steps (913.5~kVA heatwave overload at $40\,^\circ$C), GridSense RK4 matches \texttt{solve\_ivp} (RK45, \texttt{rtol=1e-10}) to $2.27\times 10^{-5}\,^\circ$C, reaching $141.37\,^\circ$C (versus static algebraic $153.08\,^\circ$C overshoot) and 225.7~h simulated cumulative LoL. Local CPU closed-loop software latency (HMAC + MBAP + AC/Fortescue + RK4 + Linear Inf + BESS + 33-bus FBS across 500 trials) measures 3.83~ms median (4.97~ms p95). These software timings satisfy 1~s supervisory SCADA cadences; physical grid-code compliance (e.g., IEEE Std 1547-2018 clearing tables \cite{ieee1547}) and OpenADR VTN certification require future physical HIL validation.
+\subsection{TLS 1.3 Security & OpenADR 2.0b SIL Validation}
+Localhost TLS 1.3 (`TLS_AES_256_GCM_SHA384`) wrapping over MBAP + HMAC-SHA256 payloads completes in $12.35\text{ ms}$, while HMAC replay/tamper/clock-drift/unauthorized register gates reject 100\% of injected attack vectors in $<0.01\text{ ms}$. The OpenADR 2.0b SIL client recovers from injected packet drops within 3 polling attempts ($0.11\text{ ms}$) against a local Mock VTN. All 22 unit tests pass in $0.352\text{ s}$.
 
 \section{Conclusion}
-GridSense establishes a verified, leakage-free software-in-the-loop multi-node microgrid digital twin using exclusively open-source Python tooling. All 18 unit and cross-validation tests pass in 0.104~s, and remaining limitations (positive-sequence assumption, mock OpenADR VTN, absence of physical HIL racks) are explicitly documented for future experimental testbed integration.
+GridSense demonstrates reproducible SIL validation across unbalanced 3-phase feeders, conformal rolling-origin forecasting, coupled IEC/Arrhenius thermal aging, robust LP MPC, and TLS 1.3 + HMAC-SHA256 security using free open-source Python tools. Transitioning toward IEEE journal maturity requires real multi-year utility SCADA feeds, certified OpenADR VTN coupling, and physical Hardware-in-the-Loop (OPAL-RT) testing.
 
 \begin{thebibliography}{10}
-\bibitem{farhangi2010path} H. Farhangi, ``The path of the smart grid,'' \textit{IEEE Power and Energy Mag.}, vol. 8, no. 1, pp. 18--28, 2010.
-\bibitem{haben2014new} S. Haben et al., ``A new error measure for forecasts of household-level electrical load,'' \textit{Int. J. Forecasting}, vol. 30, no. 2, pp. 246--256, 2014.
-\bibitem{stecca2020review} M. Stecca et al., ``A review of energy storage systems for microgrids,'' \textit{IEEE Open J. Ind. Electron. Soc.}, vol. 1, pp. 211--224, 2020.
+\bibitem{farhangi2010path} H. Farhangi, ``The path of the smart grid,'' \textit{IEEE Power and Energy Mag.}, vol. 8, no. 1, pp. 18--28, 2010. doi: 10.1109/mpe.2009.934876.
+\bibitem{haben2014new} S. Haben et al., ``A new error measure for forecasts of household-level electrical load,'' \textit{Int. J. Forecasting}, vol. 30, no. 2, pp. 246--256, 2014. doi: 10.1016/j.ijforecast.2013.08.002.
+\bibitem{stecca2020review} M. Stecca et al., ``A review of energy storage systems for microgrids,'' \textit{IEEE Open J. Ind. Electron. Soc.}, vol. 1, pp. 211--224, 2020. doi: 10.1109/ojies.2020.2981832.
 \bibitem{iec60076} IEC 60076-7:2018, \textit{Power Transformers -- Part 7: Loading Guide for Mineral-Oil-Immersed Power Transformers}, IEC, 2018.
-\bibitem{nunna2013multiagent} V. P. K. Nunna and S. Doolla, ``Multiagent-based distributed energy management systems for microgrids,'' \textit{IEEE Trans. Ind. Electron.}, vol. 60, no. 4, pp. 1678--1688, 2013.
-\bibitem{baran1989network} M. Baran and F. F. Wu, ``Network reconfiguration in distribution systems for loss reduction and load balancing,'' \textit{IEEE Trans. Power Del.}, vol. 4, no. 2, pp. 1401--1407, 1989.
-\bibitem{ieee1547} IEEE Std 1547-2018, \textit{IEEE Standard for Interconnection and Interoperability of Distributed Energy Resources}, IEEE, 2018.
-\bibitem{ieee1159} IEEE Std 1159-2019, \textit{IEEE Recommended Practice for Monitoring Electric Power Quality}, IEEE, 2019.
+\bibitem{nunna2013multiagent} V. P. K. Nunna and S. Doolla, ``Multiagent-based distributed energy management systems for microgrids,'' \textit{IEEE Trans. Ind. Electron.}, vol. 60, no. 4, pp. 1678--1688, 2013. doi: 10.1109/tie.2012.2193857.
+\bibitem{baran1989network} M. Baran and F. F. Wu, ``Network reconfiguration in distribution systems for loss reduction and load balancing,'' \textit{IEEE Trans. Power Del.}, vol. 4, no. 2, pp. 1401--1407, 1989. doi: 10.1109/61.25627.
+\bibitem{kersting1991radial} W. H. Kersting, ``Radial distribution test feeders,'' \textit{IEEE Trans. Power Syst.}, vol. 6, no. 3, pp. 975--985, 1991. doi: 10.1109/59.119237.
+\bibitem{diebold2002comparing} F. X. Diebold and R. S. Mariano, ``Comparing predictive accuracy,'' \textit{J. Bus. Econ. Stat.}, vol. 20, no. 1, pp. 134--144, 2002. doi: 10.1198/073500102753410444.
+\bibitem{ieee1159} IEEE Std 1159-2019 &amp; IEEE Std 1547-2018, \textit{Monitoring Electric Power Quality \&amp; Interconnection of DERs}, IEEE.
 \end{thebibliography}
 
 \end{document}

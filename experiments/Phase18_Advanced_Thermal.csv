@@ -1,0 +1,10 @@
+subsystem,condition,r_int_pu_or_hs_c,fade_or_lol,cost_or_aging
+Battery Arrhenius R_int(T) & Aging,"Cell T = 0 C (0.30C, 3 MWh/day)",0.0295 pu R_int,0.00051% / day,$17.38 / day
+Battery Arrhenius R_int(T) & Aging,"Cell T = 25 C (0.30C, 3 MWh/day)",0.0150 pu R_int,0.00130% / day,$43.82 / day
+Battery Arrhenius R_int(T) & Aging,"Cell T = 45 C (0.30C, 3 MWh/day)",0.0094 pu R_int,0.00246% / day,$83.08 / day
+"XFMR ONAN Natural (x=0.80, 45K)","Amb 37 C, K=1.30 (3h)",124.09 C hotspot,21.99 h LoL,V=20.37x
+"XFMR ONAN Natural (x=0.80, 45K)","Amb 40 C, K=1.30 (3h)",127.09 C hotspot,31.10 h LoL,V=28.81x
+"XFMR ONAN Natural (x=0.80, 45K)","Amb 43 C, K=1.30 (3h)",130.09 C hotspot,43.98 h LoL,V=40.74x
+"XFMR ONAF Forced (x=0.90, 38K)","Amb 37 C, K=1.30 (3h)",121.51 C hotspot,19.05 h LoL,V=15.11x
+"XFMR ONAF Forced (x=0.90, 38K)","Amb 40 C, K=1.30 (3h)",124.51 C hotspot,26.94 h LoL,V=21.38x
+"XFMR ONAF Forced (x=0.90, 38K)","Amb 43 C, K=1.30 (3h)",127.51 C hotspot,38.10 h LoL,V=30.23x

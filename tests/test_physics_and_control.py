@@ -18,7 +18,7 @@ import time
 
 from core.physics_engine import ACNetworkPhysics, TransformerThermalModel
 from core.bess_controller import BESSController, AblationBenchmark
-from core.modbus_security import ModbusTCPCodec, HMACAuthenticator
+from core.modbus_security import ModbusTCPCodec, HMACAuthenticator, verify_tls13_modbus_transport
 
 
 class TestACNetworkPhysics(unittest.TestCase):
@@ -234,6 +234,11 @@ class TestModbusSecurity(unittest.TestCase):
         rot_auth.rotate_key(k_new)
         ok_rot, _ = rot_auth.verify_payload(adu, sig_old, ts_old, current_time=ts_old + 0.5)
         self.assertTrue(ok_rot)
+
+        # TLS 1.3 encrypted loopback verification
+        tls_res = verify_tls13_modbus_transport(adu + sig_old)
+        self.assertEqual(tls_res["tls_version"], "TLSv1.3")
+        self.assertTrue(tls_res["payload_match"])
 
 
 if __name__ == "__main__":

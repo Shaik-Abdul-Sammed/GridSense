@@ -20,6 +20,12 @@ import struct
 import hmac
 import hashlib
 import time
+import ssl
+import socket
+import subprocess
+import tempfile
+import threading
+import os
 from typing import Dict, Set, Tuple, Optional
 
 
@@ -202,3 +208,64 @@ class HMACAuthenticator:
 
         self.seen_nonces[nonce_hex] = now + self.tolerance_seconds
         return True, "Valid"
+
+
+def verify_tls13_modbus_transport(payload: bytes) -> Dict[str, any]:
+    """
+    Executes an isolated localhost TLS 1.3 encrypted loopback test wrapping a binary
+    Modbus TCP ADU + HMAC tag. Uses ephemeral self-signed certs in a temp dir.
+    Demonstrates genuine wire confidentiality alongside HMAC authentication/integrity.
+    """
+    with tempfile.TemporaryDirectory() as tmpdir:
+        cert_file = os.path.join(tmpdir, "cert.pem")
+        key_file = os.path.join(tmpdir, "key.pem")
+        subprocess.run(
+            [
+                "openssl", "req", "-x509", "-newkey", "ec",
+                "-pkeyopt", "ec_paramgen_curve:prime256v1",
+                "-keyout", key_file, "-out", cert_file,
+                "-days", "1", "-nodes", "-subj", "/CN=localhost"
+            ],
+            check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+        )
+
+        srv_ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        srv_ctx.minimum_version = ssl.TLSVersion.TLSv1_3
+        srv_ctx.load_cert_chain(certfile=cert_file, keyfile=key_file)
+
+        cli_ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+        cli_ctx.minimum_version = ssl.TLSVersion.TLSv1_3
+        cli_ctx.load_verify_locations(cafile=cert_file)
+        cli_ctx.check_hostname = True
+
+        received = {}
+        srv_sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        srv_sock.bind(("127.0.0.1", 0))
+        srv_sock.listen(1)
+        port = srv_sock.getsockname()[1]
+
+        def server_worker():
+            conn, _ = srv_sock.accept()
+            with srv_ctx.wrap_socket(conn, server_side=True) as tls_conn:
+                received["cipher"] = tls_conn.cipher()
+                received["version"] = tls_conn.version()
+                received["data"] = tls_conn.recv(4096)
+
+        t = threading.Thread(target=server_worker, daemon=True)
+        t.start()
+
+        t0 = time.perf_counter_ns()
+        with socket.create_connection(("127.0.0.1", port)) as raw_cli:
+            with cli_ctx.wrap_socket(raw_cli, server_hostname="localhost") as tls_cli:
+                tls_cli.sendall(payload)
+        handshake_and_send_ms = (time.perf_counter_ns() - t0) / 1e6
+
+        t.join(timeout=2.0)
+        srv_sock.close()
+
+        return {
+            "tls_version": received.get("version"),
+            "cipher_suite": received.get("cipher", (None,))[0],
+            "payload_match": received.get("data") == payload,
+            "latency_ms": round(handshake_and_send_ms, 3),
+        }

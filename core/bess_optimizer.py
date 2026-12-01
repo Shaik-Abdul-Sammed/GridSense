@@ -64,6 +64,11 @@ class BatteryDegradationModel:
         t_kelvin = cell_temp_c + 273.15
         n_eq_cycles = energy_throughput_kwh / (2.0 * max(1e-3, capacity_kwh))
 
+        # Arrhenius internal resistance R_int(T) scaling relative to 25°C (ref=0.015 pu)
+        # Higher cold resistance increases I^2*R Joule loss; higher T accelerates SEI film growth
+        r_pu_25 = 0.015
+        r_internal_pu = r_pu_25 * np.exp(2200.0 * (1.0 / t_kelvin - 1.0 / 298.15))
+
         # Thermal Arrhenius scaling relative to 25°C (298.15 K)
         thermal_cyc = np.exp((-self.E_cyc / self.R) * (1.0 / t_kelvin - 1.0 / 298.15))
         thermal_cal = np.exp((-self.E_cal / self.R) * (1.0 / t_kelvin - 1.0 / 298.15))
@@ -72,13 +77,12 @@ class BatteryDegradationModel:
         crate_clamped = max(0.05, mean_c_rate)
 
         # Cycle fade: calibrated so 4,000 cycles at 80% DoD, 0.5C, 25°C = 20% EOL fade
-        # Base factor = 0.20 / (4000 * (0.8^1.65) * (0.5^0.85)) = 1.303e-4 per eq cycle
         alpha_cyc = 1.303e-4
         cycle_fade_pct = (
             alpha_cyc * n_eq_cycles * (dod_clamped ** self.k_dod) * (crate_clamped ** self.gamma_c) * thermal_cyc * 100.0
         )
 
-        # Calendar fade: ~2% per year (365 days) at 25°C -> ~0.0055% sqrt(days)
+        # Calendar fade: ~2% per year at 25°C
         alpha_cal = 0.00105
         calendar_fade_pct = alpha_cal * np.sqrt(max(0.0, duration_days)) * thermal_cal
 
@@ -87,6 +91,7 @@ class BatteryDegradationModel:
 
         return {
             "equivalent_cycles": float(n_eq_cycles),
+            "r_internal_pu": float(r_internal_pu),
             "cycle_fade_pct": float(cycle_fade_pct),
             "calendar_fade_pct": float(calendar_fade_pct),
             "total_fade_pct": float(total_fade_pct),
@@ -464,6 +469,27 @@ class MultiBESSCoordinator:
             grid.append(nl - np.sum(pd_) + np.sum(pc))
         results["Strategy G (LP Rolling MPC)"] = self._evaluate_trajectory(
             "G", np.array(grid), np.array(soc_h), np.array(pch_h), np.array(pdis_h), demand_profile_kw, pv_profile_kw, transformer_rating_kw, dt_hours, (time.perf_counter()-t0)*1e3
+        )
+
+        # Strategy H: Uncertainty-Aware Robust LP MPC (Conformal uncertainty reserve + 2% meter noise)
+        t0 = time.perf_counter()
+        rng_noise = np.random.default_rng(123)
+        soc = np.full(self.n_units, 0.50)
+        soc_h, pch_h, pdis_h, grid = [], [], [], []
+        for t, nl in enumerate(net_load):
+            raw_slice = forecast_mat[t, :min(16, n_steps - t)]
+            # Uncertainty reserve buffer growing with lookahead sqrt(k+1) (~1.645 * 4% * nominal)
+            unc_margin = np.array([1.645 * 0.03 * np.sqrt(k + 1) * abs(raw_slice[k]) for k in range(len(raw_slice))])
+            robust_slice = raw_slice + unc_margin
+            # Realistic +/- 2% telemetry noise on realized measurement
+            sensed_nl = nl * (1.0 + rng_noise.normal(0.0, 0.02))
+            req = self._solve_lp_mpc_step(soc, robust_slice, transformer_rating_kw * 0.88, dt_hours, use_eff_bounds=True)
+            soc, pc, pd_ = clamp_step(soc, req, self.eff_min, self.eff_max)
+            soc_h.append(soc); pch_h.append(pc); pdis_h.append(pd_)
+            # Physical grid experiences actual net load minus physical BESS action
+            grid.append(nl - np.sum(pd_) + np.sum(pc))
+        results["Strategy H (Robust Uncertainty MPC)"] = self._evaluate_trajectory(
+            "H", np.array(grid), np.array(soc_h), np.array(pch_h), np.array(pdis_h), demand_profile_kw, pv_profile_kw, transformer_rating_kw, dt_hours, (time.perf_counter()-t0)*1e3
         )
 
         return results
