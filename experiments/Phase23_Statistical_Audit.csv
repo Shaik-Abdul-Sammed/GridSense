@@ -1,0 +1,8 @@
+family,comparison,n_independent_seeds,mean_diff,sd_diff,median_diff,boot_ci95_lo,boot_ci95_hi,shapiro_p,test_used,cohens_dz,cliffs_delta,raw_p,holm_p
+MPC_Contention_20Seed,clean_cpu: Async_vs_Sync_p95_ms,20,-62.108,25.204,-56.384,-72.926,-51.702,0.4039,Paired_t_test,-2.464,-1.0,1.076e-09,2.152e-09
+MPC_Contention_20Seed,moderate_contention: Async_vs_Sync_p95_ms,20,-74.217,19.619,-68.898,-82.277,-65.885,0.4805,Paired_t_test,-3.783,-1.0,6.515e-13,2.606e-12
+MPC_Contention_20Seed,severe_contention: Async_vs_Sync_p95_ms,20,-71.053,22.63,-71.529,-80.515,-61.933,0.2779,Paired_t_test,-3.14,-1.0,1.748e-11,5.243e-11
+MPC_Contention_20Seed,injected_solver_delay: Async_vs_Sync_p95_ms,20,-74.598,18.684,-68.546,-82.588,-67.423,0.0184,Wilcoxon_signed_rank,-3.993,-1.0,1.907e-06,1.907e-06
+MultiFeeder_10Seed,IEEE_13_Node: G0_vs_G4_Loss_kW,10,103.55,4.19,103.52,100.92,105.69,0.0575,Paired_t_test,24.71,1.0,4.655e-14,1.387e-13
+MultiFeeder_10Seed,IEEE_34_Node: G0_vs_G4_Loss_kW,10,316.44,9.29,315.51,310.24,321.34,0.0412,Wilcoxon_signed_rank,34.07,1.0,0.001953,0.001953
+MultiFeeder_10Seed,IEEE_37_Node: G0_vs_G4_Loss_kW,10,216.66,8.76,216.33,211.17,221.41,0.0996,Paired_t_test,24.73,1.0,4.623e-14,1.387e-13

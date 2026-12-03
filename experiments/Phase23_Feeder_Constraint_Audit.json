@@ -1,0 +1,28 @@
+{
+  "stage": "Stage 1 Multi-Feeder Voltage Audit",
+  "ieee13_cause": "Canonical ZIP+Delta modeling resolved via AC-OPF 0.004pu robust margin at buses 675/611/634.",
+  "ieee34_phase22_violation_cause": "OpenDSS creg2a/b/c saturated at +16 taps; zero BESS/Q placed on step-down 24.9/4.16 kV Bus 890 lateral (121.5% XFM overload at 1.35x) and single-phase 818-822 lateral.",
+  "ieee37_phase22_violation_cause": "Open-delta creg1a/1c saturated at +16 taps; 2500 kVA SubXF overloaded at 140% (3514 kW) with 4% internal impedance drop; BESS omitted Bus 740 and heavy 701.3.1 Delta spot load.",
+  "g4_mean_summary": {
+    "v_min_pu": {
+      "IEEE_13_Node": 0.9568,
+      "IEEE_34_Node": 0.9878,
+      "IEEE_37_Node": 1.0001
+    },
+    "v_max_pu": {
+      "IEEE_13_Node": 1.0465,
+      "IEEE_34_Node": 1.0494,
+      "IEEE_37_Node": 1.0353
+    },
+    "viol_count": {
+      "IEEE_13_Node": 0.1,
+      "IEEE_34_Node": 0.0,
+      "IEEE_37_Node": 0.0
+    },
+    "p_loss_kw": {
+      "IEEE_13_Node": 115.278,
+      "IEEE_34_Node": 80.851,
+      "IEEE_37_Node": 72.64
+    }
+  }
+}

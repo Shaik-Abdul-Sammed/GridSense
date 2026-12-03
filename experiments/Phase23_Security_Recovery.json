@@ -1,0 +1,6 @@
+{
+  "all_checks_passed": true,
+  "external_security_or_openadr_certification": false,
+  "localhost_boundary_disclosure": "All mTLS/Modbus/OpenADR checks execute on 127.0.0.1 ephemeral sockets without utility SCADA deployment.",
+  "key_management_assumption": "HMAC secret key loaded strictly via fail-closed environment variable (no embedded defaults); audit chain proves tamper detection rather than HSM hardware enclave storage."
+}

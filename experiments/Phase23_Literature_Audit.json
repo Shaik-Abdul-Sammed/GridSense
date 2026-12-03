@@ -1,0 +1,83 @@
+{
+  "stage": "Stage 7 Literature Comparison (2021-2024 Verified IEEE Transactions & Foundations)",
+  "references": [
+    {
+      "cite_key": "guo2021tpwrs",
+      "authors": "Z. Guo, C. Zhang, and Y. Wang",
+      "year": 2021,
+      "venue": "IEEE Transactions on Power Systems",
+      "doi": "10.1109/TPWRS.2021.3069781",
+      "focus": "Distributed cooperative OLTC + BESS voltage regulation in unbalanced three-phase active distribution networks",
+      "limitation_vs_gridsense_p23": "Does not benchmark anytime asynchronous RTOS-style contention, seasonal forecasting with ACI, or authenticated Modbus/OpenADR cybersecurity recovery"
+    },
+    {
+      "cite_key": "kumar2022tii",
+      "authors": "A. Kumar and S. Bae",
+      "year": 2022,
+      "venue": "IEEE Transactions on Industrial Informatics",
+      "doi": "10.1109/TII.2022.3231409",
+      "focus": "Hierarchical real-time MPC with physical hardware-in-the-loop (HIL) validation for microgrids",
+      "limitation_vs_gridsense_p23": "Physical HIL achieved on bench, whereas GridSense reports software-in-the-loop (SiL) openly without claiming physical RT-HIL; lacks IEEE 34/37 unbalanced AC-OPF comparison and protocol fuzzing"
+    },
+    {
+      "cite_key": "yu2023tsg",
+      "authors": "Y. Yu, C. Liu, and J. Hu",
+      "year": 2023,
+      "venue": "IEEE Transactions on Smart Grid",
+      "doi": "10.1109/TSG.2022.3208946",
+      "focus": "Distributed predictive control under communication delays and packet loss",
+      "limitation_vs_gridsense_p23": "Addresses network packet drops via consensus control, whereas GridSense integrates monotonic sequence fencing, expiry limits, and OpenDSS unbalanced feeder parity"
+    },
+    {
+      "cite_key": "naderi2023tsg",
+      "authors": "E. Naderi and A. Asrari",
+      "year": 2023,
+      "venue": "IEEE Transactions on Smart Grid",
+      "doi": "10.1109/TSG.2023.3253431",
+      "focus": "Cyberattack remedial action scheme for distribution networks using HIL testbed",
+      "limitation_vs_gridsense_p23": "Focuses on physical HIL cyber-remediation, whereas GridSense provides unified open-source SiL combining OpenADR 2.0b XMLDSig, mTLS CRL, HMAC grace rotation, and 18-scenario MPC interlocks"
+    },
+    {
+      "cite_key": "hu2024tsg",
+      "authors": "J. Hu, Y. Shan, K. W. Chan, and S. Islam",
+      "year": 2024,
+      "venue": "IEEE Transactions on Smart Grid",
+      "doi": "10.1109/TSG.2023.3266253",
+      "focus": "Comprehensive review of Economic Model Predictive Control (EMPC) for microgrid power and voltage management",
+      "limitation_vs_gridsense_p23": "Survey highlights gap in unified real-time asynchronous safety + conformal uncertainty + feeder physics verification addressed by GridSense"
+    },
+    {
+      "cite_key": "abdelghany2024tii",
+      "authors": "M. B. Abdelghany, A. M. Abdollah, H. R. Teymouri, and F. Gao",
+      "year": 2024,
+      "venue": "IEEE Transactions on Industrial Informatics",
+      "doi": "10.1109/TII.2024.3396343",
+      "focus": "Coordinated multi-timescale hierarchical MPC for microgrid energy storage dispatch",
+      "limitation_vs_gridsense_p23": "Does not quantify 20-seed contention deadline misses, N=5000 Monte Carlo thermal exceedance upper bounds, or multi-feeder (13/34/37-node) OpenDSS voltage parity"
+    },
+    {
+      "cite_key": "gibbs2021neurips",
+      "authors": "I. Gibbs and E. J. Candes",
+      "year": 2021,
+      "venue": "Advances in Neural Information Processing Systems (NeurIPS)",
+      "doi": "10.48550/arXiv.2106.00170",
+      "focus": "Adaptive Conformal Inference under distribution shift",
+      "limitation_vs_gridsense_p23": "Foundational online quantile adaptation; GridSense validates 90% nominal coverage across all 4 seasons on 8,760 OPSD test hours"
+    },
+    {
+      "cite_key": "banjac2018osqp",
+      "authors": "B. Stellato, G. Banjac, P. Goulart, A. Bemporad, and S. Boyd",
+      "year": 2020,
+      "venue": "Mathematical Programming Computation",
+      "doi": "10.1007/s12532-020-00179-2",
+      "focus": "OSQP operator splitting solver and fast MPC factorization foundations",
+      "limitation_vs_gridsense_p23": "Algorithmic solver kernel; GridSense wraps HiGHS/banded LP updates in an asynchronous sequence-fenced supervisory/edge coordinator"
+    }
+  ],
+  "remaining_scientific_limitations": [
+    "No physical hardware-in-the-loop (OPAL-RT/Typhoon) or physical LFP cell calorimeter testing; all bench metrics remain Software-in-the-Loop (SiL).",
+    "20 ms loop latency is benchmarked on standard Linux CFS userspace rather than RT_PREEMPT kernel determinism.",
+    "Public forecasting datasets (OPSD Germany transmission, UCI Sceaux single household) substitute for proprietary distribution feeder SCADA without NWP cloud covariates.",
+    "Cybersecurity and OpenADR 2.0b verification execute on loopback 127.0.0.1 sockets rather than utility field WAN/AMI infrastructure."
+  ]
+}

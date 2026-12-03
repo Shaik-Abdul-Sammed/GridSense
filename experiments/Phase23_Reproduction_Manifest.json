@@ -1,0 +1,326 @@
+{
+  "phase": 23,
+  "audit_stage": "Stage 0 Baseline & Claim Forensic Audit",
+  "baseline_branch": "research/phase22-realtime-robustness-validation",
+  "baseline_commit": "e48c0c33e1eefde4744eea16a29848ab18169f3d",
+  "new_branch": "research/phase23-independent-scientific-audit",
+  "python_version": "3.10.12",
+  "phase22_artifacts": {
+    "Phase22_Baseline_Manifest.json": {
+      "exists": true,
+      "bytes": 2712,
+      "sha256": "1724fdaa41035473dc6cb7bda37b6391260c4d2f76fae6d7abb6cc822a0c38c3",
+      "top_keys": [
+        "phase",
+        "branch",
+        "base_commit",
+        "baseline_tests_passed",
+        "environment",
+        "canonical_paper_sha256",
+        "phase21_artifacts",
+        "reproduced_checks"
+      ]
+    },
+    "Phase22_MPC_20Seed_Contention.csv": {
+      "exists": true,
+      "bytes": 39356,
+      "sha256": "0ab37e0e9849baaad5499374b8d67529c75a4a44bde26833cb9bcb165ca06764",
+      "rows": 320,
+      "cols": [
+        "regime",
+        "seed",
+        "algorithm",
+        "comms_auth_ms",
+        "sched_ms_mean",
+        "solver_p50_ms",
+        "solver_p95_ms",
+        "total_p50_ms",
+        "total_p90_ms",
+        "total_p95_ms",
+        "total_p99_ms",
+        "total_max_ms",
+        "deadline_misses_20ms",
+        "miss_rate_pct",
+        "fallback_count",
+        "peak_kw",
+        "soc_violations"
+      ],
+      "nan_counts": {},
+      "duplicate_rows": 0,
+      "unique_seeds": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ]
+    },
+    "Phase22_MPC_Stats_20Seed.csv": {
+      "exists": true,
+      "bytes": 815,
+      "sha256": "a9cb09f4a9a341c896a43af632e15e2d1d95db8e95d4843c6e7b948d99f48cf8",
+      "rows": 8,
+      "cols": [
+        "regime",
+        "comparator",
+        "mean_misses_per_96",
+        "total_misses_1920",
+        "base_misses_1920",
+        "p95_diff_ms_vs_hier",
+        "p95_diff_ci95_ms",
+        "cohens_dz",
+        "wilcoxon_p"
+      ],
+      "nan_counts": {},
+      "duplicate_rows": 0
+    },
+    "Phase22_Hybrid_ACOPF_10Regimes.csv": {
+      "exists": true,
+      "bytes": 3328,
+      "sha256": "d14781b18509357cf55687b5b1fb84af986f96670685d9434166d7a6e57fc4d0",
+      "rows": 30,
+      "cols": [
+        "regime",
+        "method",
+        "converged",
+        "solve_ms",
+        "v_min_pu",
+        "v_max_pu",
+        "max_vuf_pct",
+        "p_loss_kw",
+        "p_sub_kw",
+        "bal_err_kw",
+        "max_branch_a",
+        "opendss_dv_pu",
+        "ansi_compliant",
+        "infeasible_reported"
+      ],
+      "nan_counts": {},
+      "duplicate_rows": 0
+    },
+    "Phase22_LTC_BESS_MultiProfile.csv": {
+      "exists": true,
+      "bytes": 5951,
+      "sha256": "3a90a76768aa7d97e4c22e9ecb871da0638f37aff71f3c0b32b115c33460dc4b",
+      "rows": 54,
+      "cols": [
+        "profile",
+        "mode",
+        "v_min_worst_pu",
+        "v_max_peak_pu",
+        "viol_steps",
+        "viol_node_phase_count",
+        "max_viol_mag_pu",
+        "total_tap_ops",
+        "hunting_reversals",
+        "mean_loss_kw",
+        "mean_vuf_pct",
+        "peak_demand_kw",
+        "final_soc",
+        "deg_proxy_usd",
+        "recovery_steps",
+        "seed"
+      ],
+      "nan_counts": {},
+      "duplicate_rows": 0,
+      "unique_seeds": [
+        0,
+        1,
+        2
+      ]
+    },
+    "Phase22_Forecast_MultiModel.csv": {
+      "exists": true,
+      "bytes": 9826,
+      "sha256": "c472f9f4db9bd0509b25112818355fafbe7433eca8186d5626fb938df8c6fd04",
+      "rows": 105,
+      "cols": [
+        "series",
+        "horizon_h",
+        "model",
+        "mae",
+        "rmse",
+        "mape_valid_pct",
+        "smape_pct",
+        "r2",
+        "skill_vs_pers_pct",
+        "aci_cov_pct",
+        "peak_17_21_cov_pct",
+        "aci_mean_halfwidth"
+      ],
+      "nan_counts": {},
+      "duplicate_rows": 0
+    },
+    "Phase22_Forecast_Seasons_Peak.csv": {
+      "exists": true,
+      "bytes": 842,
+      "sha256": "7172dcbf98de57fd687cc373060214eda9e8172b2bb2f29ade73ff09b735ff01",
+      "rows": 18,
+      "cols": [
+        "series",
+        "horizon_h",
+        "season",
+        "n_hours",
+        "mae_mw",
+        "aci_cov_pct"
+      ],
+      "nan_counts": {},
+      "duplicate_rows": 0
+    },
+    "Phase22_SolarWind_24h_Diagnostic.csv": {
+      "exists": true,
+      "bytes": 375,
+      "sha256": "58cc7d37a94b64f0a8998bfe0a1dc497e5c28795528f502a7c5c3023d8e359de",
+      "rows": 2,
+      "cols": [
+        "series",
+        "persistence_24h_mae",
+        "basic_lags_hgbr_mae",
+        "envelope_hgbr_mae",
+        "shrinkage_ridge_mae",
+        "note"
+      ],
+      "nan_counts": {},
+      "duplicate_rows": 0
+    },
+    "Phase22_Physical_Uncertainty_Rankings.csv": {
+      "exists": true,
+      "bytes": 1145,
+      "sha256": "cb308e8c79d8ea31353228a27ca79da142050a95e6edd6ea020c877772693a89",
+      "rows": 12,
+      "cols": [
+        "ambient_c",
+        "cooling",
+        "strategy",
+        "theta_hs_p05_c",
+        "theta_hs_p50_c",
+        "theta_hs_p95_c",
+        "prob_exceed_110c_pct",
+        "fade_p05_pct",
+        "fade_p50_pct",
+        "fade_p95_pct",
+        "r_int_p50_pu",
+        "cost_p50_usd_30d"
+      ],
+      "nan_counts": {},
+      "duplicate_rows": 0
+    },
+    "Phase22_Sensitivity_Spearman.csv": {
+      "exists": true,
+      "bytes": 358,
+      "sha256": "f29e6c213f9f4eab20f94d10597ce96e9f9a3b02e1dbf34161fc135e87aefa2a",
+      "rows": 8,
+      "cols": [
+        "parameter",
+        "spearman_theta_hs",
+        "abs_rank_hs",
+        "spearman_fade_pct",
+        "abs_rank_fade"
+      ],
+      "nan_counts": {},
+      "duplicate_rows": 0
+    },
+    "Phase22_Security_Comms_Recovery.csv": {
+      "exists": true,
+      "bytes": 786,
+      "sha256": "03054be345599014030f5c7c6f85f7b8b16651efb44f91ed8ec445a4fca859d6",
+      "rows": 5,
+      "cols": [
+        "condition",
+        "soc",
+        "theta_hs_c",
+        "auth_fail_zeroed",
+        "comm_loss_safe_kw",
+        "comm_loss_safe",
+        "recovery_authenticated",
+        "truncated_adu",
+        "invalid_proto_id",
+        "unauthorized_unit_id",
+        "unauthorized_fc_0x06",
+        "stale_timestamp_rejected",
+        "audit_chain_valid",
+        "audit_tamper_detected",
+        "openadr_malformed_xml_rejected",
+        "openadr_neg_dur_rejected",
+        "openadr_external_certified"
+      ],
+      "nan_counts": {},
+      "duplicate_rows": 0
+    },
+    "Phase22_MultiFeeder_System_Ablation.csv": {
+      "exists": true,
+      "bytes": 1354,
+      "sha256": "1cd3a1cfd60c673ffe7a38caabc3415c0aee3beee950f6dbd29efeb41e7b5f67",
+      "rows": 15,
+      "cols": [
+        "feeder",
+        "tier",
+        "p_sub_mean_kw",
+        "p_sub_ci95_kw",
+        "p_loss_mean_kw",
+        "v_min_mean_pu",
+        "v_max_mean_pu",
+        "cohens_dz_vs_G0",
+        "p_holm_vs_G0"
+      ],
+      "nan_counts": {},
+      "duplicate_rows": 0
+    },
+    "Phase22_HIL_Signed_Traces.csv": {
+      "exists": true,
+      "bytes": 7529,
+      "sha256": "e9b019a75ad2fa807e5814069eae2dfc076aa899fd0993723d55779ada7fc1c9",
+      "rows": 55,
+      "cols": [
+        "scenario",
+        "step",
+        "cmd_kw",
+        "actual_kw",
+        "v_min_pu",
+        "max_vuf_pct",
+        "p_loss_kw",
+        "total_loop_ms",
+        "packet_dropped",
+        "watchdog_tripped",
+        "estop_active",
+        "fallback_used",
+        "hmac_verified",
+        "sample_period_ms",
+        "clock_s",
+        "trace_chain_sha256",
+        "trace_hmac_sha256"
+      ],
+      "nan_counts": {},
+      "duplicate_rows": 0
+    },
+    "Phase22_HIL_Stage_Matrix.json": {
+      "exists": true,
+      "bytes": 2350,
+      "sha256": "97e20fdb22f6a33f55b17679da7cfdc8f96ef355f8d5375058891ef32175504a",
+      "top_keys": [
+        "hardware_capabilities",
+        "final_chain_sha256",
+        "stages"
+      ]
+    }
+  },
+  "claim_summary_counts": {
+    "PARTIALLY_VERIFIED": 7,
+    "VERIFIED": 5
+  }
+}

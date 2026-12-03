@@ -1,0 +1,7 @@
+{
+  "stale_overwrite_prevented": true,
+  "all_18_failure_scenarios_safe": true,
+  "n_failure_scenarios": 18,
+  "hard_rtos_claim": false,
+  "latency_separation_note": "Separates software optimizer time, OS scheduling time, comms/HMAC time, and total control loop time; physical actuator latency is not included (no physical inverter connected)."
+}

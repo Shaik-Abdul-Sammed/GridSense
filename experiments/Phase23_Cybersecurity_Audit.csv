@@ -1,0 +1,11 @@
+check,passed
+valid_hmac_accept,True
+replay_nonce_rejected,True
+timestamp_rollback_rejected,True
+payload_tamper_rejected,True
+key_rotation_grace_accept,True
+audit_chain_and_tamper_det,True
+audit_secrets_redacted,True
+mtls_crl_and_expired_rejected,True
+tls_downgrade_rejected,True
+openadr_xmldsig_and_malformed,True

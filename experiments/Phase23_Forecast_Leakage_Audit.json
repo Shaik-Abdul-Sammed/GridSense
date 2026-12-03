@@ -1,0 +1,22 @@
+{
+  "datasets": {
+    "OPSD_ENTSOE": {
+      "license": "CC-BY 4.0",
+      "slice_hours": 35040,
+      "test_hours": 8760,
+      "covers_all_4_seasons": true
+    },
+    "UCI_Sceaux_Household": {
+      "license": "CC-BY 4.0",
+      "slice_hours": 34589,
+      "test_hours": 8647,
+      "covers_all_4_seasons": true,
+      "scale_note": "Single household kW, NOT feeder SCADA"
+    }
+  },
+  "strictly_causal_origin": "Features use strictly lags <= t-h and shifted rolling mean ending at t-h.",
+  "normalization_leakage_checked": true,
+  "hyperparam_tuning_on_test": false,
+  "weather_nwp_covariates_available": false,
+  "why_24h_solar_persistence_wins": "Persistence at h=24 equals y[t-24] (same solar azimuth/hour 24h earlier); without cloud-cover NWP covariates, multi-feature lag trees fit noisy previous-day fluctuations and slightly regress MAE vs same-hour 24h persistence."
+}

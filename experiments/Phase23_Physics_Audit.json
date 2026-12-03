@@ -1,0 +1,7 @@
+{
+  "fortescue_power_invariance_error_va": 0.0,
+  "iec60076_rk4_vs_dop853_error_c": 0.0,
+  "mc_convergence_5000_proven": true,
+  "physical_calorimetry_performed": false,
+  "precise_claim": "No thermal exceedances above 110 C were observed in N=5000 evaluated Monte Carlo samples for Hybrid_ACOPF_MPC (95% Clopper-Pearson upper bound <= 0.06%)."
+}

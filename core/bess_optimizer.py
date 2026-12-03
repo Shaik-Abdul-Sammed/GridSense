@@ -1094,56 +1094,147 @@ class MultiBESSCoordinator:
 
 class AnytimeSupervisoryMPC:
     """
-    Phase 22 Decoupled Non-Blocking Anytime Supervisory + Sub-ms Edge Controller.
-    Supervisory H=12 sparse HiGHS LP runs asynchronously on a dedicated worker thread;
-    the critical 20 ms RT edge path NEVER blocks on LP solver jitter and tracks the latest
-    valid peak-shaving & voltage-floor target in <0.2 ms with hard contention guard.
+    Phase 23 Hardened Decoupled Non-Blocking Anytime Supervisory + Sub-ms Edge Controller.
+    Guarantees:
+    - Monotonic sequence fencing (prevents delayed older async results overwriting newer valid targets).
+    - Explicit wall-clock and step-count expiry of supervisory targets.
+    - Exception-safe solver crash recovery & non-finite/out-of-bounds command rejection.
+    - Mandatory hardware protection interlocks (Emergency Trip, Auth Fail, Comm Loss, Low-SoC, High-Temp).
     """
 
-    def __init__(self, coordinator: MultiBESSCoordinator, transformer_rating_kw: float = 3000.0, dt_hours: float = 0.25):
+    def __init__(
+        self,
+        coordinator: MultiBESSCoordinator,
+        transformer_rating_kw: float = 3000.0,
+        dt_hours: float = 0.25,
+        max_stale_age_s: float = 0.50,
+    ):
         self.coord = coordinator
         self.tr_kw = transformer_rating_kw
         self.dt_hours = dt_hours
+        self.max_stale_age_s = max_stale_age_s
         self._lock = threading.Lock()
         self._latest_target_kw = transformer_rating_kw * 0.88
         self._last_update_step = -1
+        self._latest_seq = -1
+        self._last_update_mono = 0.0
         self._worker: Optional[threading.Thread] = None
         self.sup_updates_completed = 0
         self.sup_overruns_skipped = 0
+        self.stale_overwrites_prevented = 0
+        self.expired_commands_rejected = 0
+        self.solver_crashes_caught = 0
+        self.invalid_commands_blocked = 0
 
-    def trigger_async_update(self, step_idx: int, soc_snap: np.ndarray, f_slice: np.ndarray):
+    def _commit_supervisory_target(self, seq_id: int, est_peak: float) -> bool:
+        """Atomically commits supervisory target ONLY if strictly newer and physically valid."""
+        if not np.isfinite(est_peak) or est_peak < self.tr_kw * 0.70 or est_peak > self.tr_kw * 0.95:
+            with self._lock:
+                self.invalid_commands_blocked += 1
+            return False
+        with self._lock:
+            if seq_id <= self._latest_seq:
+                self.stale_overwrites_prevented += 1
+                return False
+            self._latest_target_kw = float(est_peak)
+            self._latest_seq = int(seq_id)
+            self._last_update_step = int(seq_id)
+            self._last_update_mono = time.monotonic()
+            self.sup_updates_completed += 1
+            return True
+
+    def trigger_async_update(
+        self,
+        step_idx: int,
+        soc_snap: np.ndarray,
+        f_slice: np.ndarray,
+        inject_crash: bool = False,
+        inject_infeasible: bool = False,
+        inject_delay_s: float = 0.0,
+    ):
         with self._lock:
             if self._worker is not None and self._worker.is_alive():
                 self.sup_overruns_skipped += 1
                 return
 
-        def _job():
-            unc = np.array([1.645 * 0.03 * np.sqrt(k + 1) * max(500.0, abs(f_slice[k])) for k in range(len(f_slice))])
-            req, fb = self.coord._solve_lp_mpc_fast(
-                np.copy(soc_snap), f_slice + unc, self.tr_kw * 0.88, self.dt_hours,
-                use_eff_bounds=True, include_voltage_constraint=True, solver_time_limit_s=0.025,
-            )
-            est_peak = max(2350.0, min(self.tr_kw * 0.90, float(f_slice[0] - np.sum(req))))
-            with self._lock:
-                if not fb:
-                    self._latest_target_kw = est_peak
-                self._last_update_step = step_idx
-                self.sup_updates_completed += 1
+        def _job(seq_id: int):
+            try:
+                if inject_delay_s > 0.0:
+                    time.sleep(inject_delay_s)
+                if inject_crash:
+                    raise RuntimeError("Simulated async solver crash")
+                unc = np.array([1.645 * 0.03 * np.sqrt(k + 1) * max(500.0, abs(f_slice[k])) for k in range(len(f_slice))])
+                req, fb = self.coord._solve_lp_mpc_fast(
+                    np.copy(soc_snap), f_slice + unc, self.tr_kw * 0.88, self.dt_hours,
+                    use_eff_bounds=True, include_voltage_constraint=True,
+                    solver_time_limit_s=0.025, force_infeasible=inject_infeasible,
+                )
+                if fb or not np.all(np.isfinite(req)):
+                    with self._lock:
+                        self.invalid_commands_blocked += 1
+                    return
+                est_peak = max(2350.0, min(self.tr_kw * 0.90, float(f_slice[0] - np.sum(req))))
+                self._commit_supervisory_target(seq_id, est_peak)
+            except Exception:
+                with self._lock:
+                    self.solver_crashes_caught += 1
 
-        t = threading.Thread(target=_job, daemon=True)
+        t = threading.Thread(target=_job, args=(int(step_idx),), daemon=True)
         with self._lock:
             self._worker = t
         t.start()
 
-    def step_realtime_edge(self, step_idx: int, soc_curr: np.ndarray, nl_0: float, f_slice: np.ndarray, refresh_period: int = 4) -> Tuple[np.ndarray, bool]:
-        if step_idx % refresh_period == 0:
-            self.trigger_async_update(step_idx, soc_curr, f_slice)
+    def step_realtime_edge(
+        self,
+        step_idx: int,
+        soc_curr: np.ndarray,
+        nl_0: float,
+        f_slice: np.ndarray,
+        refresh_period: int = 4,
+        emergency_trip: bool = False,
+        auth_ok: bool = True,
+        comm_ok: bool = True,
+        cell_temp_c: float = 25.0,
+        inject_crash: bool = False,
+        inject_infeasible: bool = False,
+        inject_delay_s: float = 0.0,
+    ) -> Tuple[np.ndarray, bool]:
+        # 1. Hard Protection & Cyber Interlocks (never bypassed by supervisory state)
+        if emergency_trip or not auth_ok:
+            return np.zeros(self.coord.n_units, dtype=np.float64), True
+
+        if step_idx % refresh_period == 0 and comm_ok:
+            self.trigger_async_update(
+                step_idx, soc_curr, f_slice,
+                inject_crash=inject_crash, inject_infeasible=inject_infeasible, inject_delay_s=inject_delay_s
+            )
+
+        now_m = time.monotonic()
         with self._lock:
-            target = self._latest_target_kw
-            stale = (step_idx - self._last_update_step) > (refresh_period * 3) if self._last_update_step >= 0 else False
-        eff_target = min(target, self.tr_kw * 0.88) if stale else target
-        req = self.coord._deterministic_safe_consensus(soc_curr, nl_0, eff_target)
-        return req, stale
+            has_upd = self._last_update_step >= 0
+            age_s = (now_m - self._last_update_mono) if has_upd else 0.0
+            step_stale = (step_idx - self._last_update_step) > (refresh_period * 3) if has_upd else False
+            time_expired = (age_s > self.max_stale_age_s) if has_upd else False
+            stale = bool(step_stale or time_expired or not comm_ok)
+            if time_expired:
+                self.expired_commands_rejected += 1
+            target = (self.tr_kw * 0.88) if (stale or not comm_ok) else self._latest_target_kw
+
+        req = self.coord._deterministic_safe_consensus(soc_curr, nl_0, target)
+
+        # 2. Mandatory Physical Battery Safety Clamps (High-Temp & Low-SoC)
+        if cell_temp_c >= 55.0:
+            # High-temperature thermal protection halts active charging/heavy discharge
+            req = np.zeros(self.coord.n_units, dtype=np.float64)
+            stale = True
+        else:
+            for i in range(self.coord.n_units):
+                if soc_curr[i] <= self.coord.eff_min + 0.002 and req[i] > 0.0:
+                    req[i] = 0.0  # Block unsafe discharge below deadband SoC
+                if soc_curr[i] >= self.coord.eff_max - 0.002 and req[i] < 0.0:
+                    req[i] = 0.0  # Block overcharging above deadband SoC
+
+        return np.clip(req, -self.coord.p_max, self.coord.p_max), stale
 
     def close(self):
         with self._lock:

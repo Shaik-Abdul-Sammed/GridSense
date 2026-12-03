@@ -1,0 +1,9 @@
+{
+  "unit_of_independence": "Random seed (N=20 MPC contention seeds; N=10 feeder load seeds). Never treats nested time steps (1,920 cycles) as independent replicates.",
+  "power_analysis_alpha_0_05_power_0_80": {
+    "N_20_min_detectable_dz": 0.626,
+    "N_10_min_detectable_dz": 0.885,
+    "interpretation": "Sufficient for large engineering effects (|dz| >= 0.63 at N=20, >= 0.89 at N=10); underpowered for subtle effects (|dz| < 0.5)."
+  },
+  "high_dz_caveat": "Large cohens_dz values in fixed-injection feeder comparisons reflect nearly uniform deterministic offset across linear load perturbations; Cliff's delta (max=1.0) is reported alongside as non-parametric dominance."
+}
