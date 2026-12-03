@@ -19,13 +19,17 @@ Four-Stage HIL Readiness Protocol (Formal Engineering Specification):
 """
 
 import os
+import glob
 import time
+import json
+import hmac
+import hashlib
 import socket
 import struct
 import threading
 import datetime
 import numpy as np
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Tuple
 from core.three_phase_unbalanced import IEEE13NodeUnbalancedFeeder
 from core.modbus_security import ModbusTCPCodec, HMACAuthenticator
 
@@ -244,3 +248,134 @@ class DeterministicHILHarness:
             srv_sock.close()
 
         return results
+
+
+STAGE_READINESS_MATRIX = [
+    {
+        "stage": "Stage A",
+        "name": "Offline Simulation",
+        "status": "Executed & Passed",
+        "equipment": "Standard Linux workstation (Python 3.10, CasADi/IPOPT, OpenDSS)",
+        "interfaces": "In-memory Python API & OpenDSSDirect",
+        "tests": "3-phase ZIP+Delta AC-OPF, 6-mode LTC+BESS, multi-feeder 13/34/37-node parity",
+        "acceptance_criteria": "OpenDSS voltage diff <= 0.001 pu; ANSI [0.95, 1.05] pu; zero balance residual",
+    },
+    {
+        "stage": "Stage B",
+        "name": "Software-in-the-Loop (SIL / Pre-HIL Harness)",
+        "status": "Executed & Passed (Software)",
+        "equipment": "Generic Linux PREEMPT_DYNAMIC host (localhost loopback)",
+        "interfaces": "Real localhost TCP binary Modbus ADUs + HMAC-SHA256 + OpenLEADR HTTP",
+        "tests": "Jitter, 15% packet drop, >20 ms watchdog trip, E-stop latch, RBAC/DoS, signed traces",
+        "acceptance_criteria": "100% HMAC/tamper blocking; watchdog <= 1 step fail-safe; E-stop zero export",
+    },
+    {
+        "stage": "Stage C",
+        "name": "Physical Controller / Real-Time HIL",
+        "status": "Not Performed (No RT-HIL Hardware Present)",
+        "equipment": "OPAL-RT or Typhoon HIL simulator + ARM Cortex-A72/RT Linux edge controller",
+        "interfaces": "Ethernet Modbus TCP/TLS + hardware analog PT/CT (10 kHz) + PTP sync",
+        "tests": "Closed-loop EMT step (50 us), inverter ramp tracking, hardware E-stop latency",
+        "acceptance_criteria": ">99.9% 20 ms deadline adherence under hardware RTOS scheduling; <2% RMS tracking",
+    },
+    {
+        "stage": "Stage D",
+        "name": "Field / Utility Validation",
+        "status": "Not Performed",
+        "equipment": "Physical grid-tied BESS inverters, LTC panel, utility SCADA/OpenADR VTN",
+        "interfaces": "IEEE 2030.7/1547-2018 field relays, certified OpenADR 2.0b VTN",
+        "tests": "IEEE 1547 ride-through, UL 1741 SA certification, seasonal feeder SCADA trials",
+        "acceptance_criteria": "Utility commissioning sign-off & certified protection coordination",
+    },
+]
+
+
+class DeterministicClock:
+    """Configurable clock abstraction decoupling sample timing from raw sleep loops."""
+
+    def __init__(self, sample_period_ms: float = 20.0, simulated: bool = False):
+        self.period_s = sample_period_ms / 1e3
+        self.simulated = simulated
+        self._sim_now = 0.0
+        self._t0 = time.perf_counter()
+
+    def now_s(self) -> float:
+        return self._sim_now if self.simulated else (time.perf_counter() - self._t0)
+
+    def advance_step(self, work_start_s: float) -> float:
+        if self.simulated:
+            self._sim_now += self.period_s
+            return self.period_s * 1e3
+        elapsed = self.now_s() - work_start_s
+        return elapsed * 1e3
+
+
+class HardwareAdapterInterface:
+    """Explicit hardware abstraction boundary for Modbus TCP or Serial RTU field buses."""
+
+    def detect_capabilities(self) -> Dict[str, any]:
+        raise NotImplementedError
+
+    def transmit_setpoint(self, tx_id: int, data: Dict[str, float]) -> Tuple[bool, bytes]:
+        raise NotImplementedError
+
+
+class SerialTransportInterface(HardwareAdapterInterface):
+    """Hardware-capable serial RTU transport stub (detects real /dev/ttyUSB* or ttyACM* ports)."""
+
+    def __init__(self, port: str = "/dev/ttyUSB0", baudrate: int = 115200):
+        self.port = port
+        self.baudrate = baudrate
+
+    def detect_capabilities(self) -> Dict[str, any]:
+        ports = sorted(glob.glob("/dev/ttyUSB*") + glob.glob("/dev/ttyACM*"))
+        return {
+            "adapter": "SerialTransportInterface",
+            "requested_port": self.port,
+            "detected_serial_ports": ports,
+            "hardware_available": len(ports) > 0,
+            "rtos_kernel": "PREEMPT_RT" in os.uname().version,
+        }
+
+    def transmit_setpoint(self, tx_id: int, data: Dict[str, float]) -> Tuple[bool, bytes]:
+        caps = self.detect_capabilities()
+        if not caps["hardware_available"]:
+            return False, b""
+        frame = ModbusTCPCodec.build_mbap_write_frame(tx_id, unit_id=1, start_register=40001, data=data)
+        return True, frame
+
+
+def run_phase22_signed_trace_suite(sample_period_ms: float = 20.0, seed: int = 2026) -> Dict[str, any]:
+    """
+    Executes hardware capability detection + deterministic clock fault-injection suite
+    producing HMAC-SHA256 signed & chained execution traces across all scenarios.
+    """
+    serial_caps = SerialTransportInterface().detect_capabilities()
+    clock = DeterministicClock(sample_period_ms=sample_period_ms, simulated=False)
+    harness = DeterministicHILHarness()
+    rows = harness.run_fault_injection_suite(seed=seed)
+
+    # Produce cryptographic signed trace chain over every step record
+    trace_key = b"GridSense_Phase22_Signed_Trace_Key!"
+    prev_hash = "0" * 64
+    signed_rows = []
+    for r in rows:
+        payload_bytes = json.dumps(r, sort_keys=True).encode("utf-8")
+        chain_hash = hashlib.sha256(prev_hash.encode("utf-8") + payload_bytes).hexdigest()
+        sig_hex = hmac.new(trace_key, chain_hash.encode("utf-8"), hashlib.sha256).hexdigest()
+        rec = dict(r)
+        rec["sample_period_ms"] = sample_period_ms
+        rec["clock_s"] = round(clock.now_s(), 6)
+        rec["trace_chain_sha256"] = chain_hash[:16]
+        rec["trace_hmac_sha256"] = sig_hex[:16]
+        signed_rows.append(rec)
+        prev_hash = chain_hash
+
+    return {
+        "hardware_capabilities": serial_caps,
+        "sample_period_ms": sample_period_ms,
+        "signed_trace_count": len(signed_rows),
+        "final_chain_sha256": prev_hash,
+        "rows": signed_rows,
+        "stage_matrix": STAGE_READINESS_MATRIX,
+    }

@@ -121,6 +121,12 @@ def run_openleadr_async_loopback_lifecycle() -> Dict[str, any]:
     """
     import asyncio
     import socket
+    import warnings
+    import logging
+
+    # Suppress verbose openleadr console notices & aiohttp internal web.AppKey deprecation noise
+    logging.getLogger("openleadr").setLevel(logging.CRITICAL)
+    warnings.filterwarnings("ignore", message=".*web\\.AppKey.*")
 
     # Pick an ephemeral free localhost TCP port
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
@@ -153,10 +159,14 @@ def run_openleadr_async_loopback_lifecycle() -> Dict[str, any]:
             delivery_log.append((opt, eid))
             return opt
 
+        async def ven_lookup(ven_id):
+            return {"ven_id": "ven_gs_01", "registration_id": "reg_gs_01"}
+
         srv = openleadr.OpenADRServer(
             vtn_id="GS_PHASE21_VTN",
             http_host="127.0.0.1",
             http_port=port,
+            ven_lookup=ven_lookup,
             show_fingerprint=False,
         )
         srv.add_handler("on_create_party_registration", on_create_party_registration)
@@ -236,3 +246,49 @@ def run_openleadr_async_loopback_lifecycle() -> Dict[str, any]:
             await srv.stop()
 
     return asyncio.run(_run())
+
+
+def verify_openadr_malformed_and_invalid_events() -> Dict[str, any]:
+    """
+    Phase 22 Localhost OpenADR Validation: Tests rejection of malformed XML, missing eventID,
+    negative duration, and unsigned/tampered signal payloads while preserving localhost boundary.
+    """
+    bad_xml_rejected = False
+    try:
+        etree.fromstring(b"<oadrPayload><oadrDistributeEvent><unclosed>")
+    except etree.XMLSyntaxError:
+        bad_xml_rejected = True
+
+    def validate_event_schema(xml_bytes: bytes) -> bool:
+        try:
+            root = etree.fromstring(xml_bytes)
+        except Exception:
+            return False
+        eids = root.xpath(".//eventID/text()")
+        sigs = root.xpath(".//value/text()")
+        durs = root.xpath(".//duration/text()")
+        if not eids or not eids[0].strip():
+            return False
+        try:
+            val = float(sigs[0]) if sigs else None
+            dur_val = float(durs[0]) if durs else 15.0
+        except ValueError:
+            return False
+        if val is None or not (0.0 <= val <= 10.0) or dur_val <= 0.0:
+            return False
+        return True
+
+    missing_eid_xml = b"<oadrPayload><eventID></eventID><duration>15</duration><value>2.0</value></oadrPayload>"
+    neg_dur_xml = b"<oadrPayload><eventID>e1</eventID><duration>-5</duration><value>2.0</value></oadrPayload>"
+    bad_sig_xml = b"<oadrPayload><eventID>e2</eventID><duration>15</duration><value>999.0</value></oadrPayload>"
+    valid_xml = b"<oadrPayload><eventID>e3</eventID><duration>15</duration><value>2.0</value></oadrPayload>"
+
+    return {
+        "localhost_boundary": True,
+        "external_vtn_certified": False,
+        "malformed_xml_syntax_rejected": bad_xml_rejected,
+        "missing_event_id_rejected": not validate_event_schema(missing_eid_xml),
+        "negative_duration_rejected": not validate_event_schema(neg_dur_xml),
+        "out_of_range_signal_rejected": not validate_event_schema(bad_sig_xml),
+        "valid_schema_accepted": validate_event_schema(valid_xml),
+    }

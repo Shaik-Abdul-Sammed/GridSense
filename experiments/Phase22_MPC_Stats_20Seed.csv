@@ -1,0 +1,9 @@
+regime,comparator,mean_misses_per_96,total_misses_1920,base_misses_1920,p95_diff_ms_vs_hier,p95_diff_ci95_ms,cohens_dz,wilcoxon_p
+clean_cpu,phase22_banded_lp_adaptive,17.75,355,103,6.285,5.433,0.507,0.05826
+clean_cpu,phase22_anytime_async_mpc,0.15,3,103,-20.442,4.917,-1.822,1.907e-06
+moderate_contention,phase22_banded_lp_adaptive,30.6,612,297,-4.176,9.416,-0.194,0.8124
+moderate_contention,phase22_anytime_async_mpc,0.3,6,297,-32.217,9.446,-1.495,3.815e-06
+severe_contention,phase22_banded_lp_adaptive,60.4,1208,388,-7.656,8.931,-0.376,0.1429
+severe_contention,phase22_anytime_async_mpc,1.05,21,388,-53.751,9.521,-2.474,1.907e-06
+injected_solver_delay,phase22_banded_lp_adaptive,52.6,1052,384,-12.638,8.502,-0.652,0.004221
+injected_solver_delay,phase22_anytime_async_mpc,0.35,7,384,-54.126,9.557,-2.482,1.907e-06

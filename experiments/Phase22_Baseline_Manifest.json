@@ -1,0 +1,84 @@
+{
+  "phase": 22,
+  "branch": "research/phase22-realtime-robustness-validation",
+  "base_commit": "a26226fc82006cf08fcf3d29dd8fb86a1ba7a6a8",
+  "baseline_tests_passed": 33,
+  "environment": {
+    "python": "3.10.12",
+    "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
+    "numpy": "2.2.6",
+    "scipy": "1.15.3",
+    "casadi": "3.8.2",
+    "openleadr": "0.5.36",
+    "cryptography": "44.0.3"
+  },
+  "canonical_paper_sha256": {
+    "pdf": "5658615538bae73d19254f647c494d938a27554a49aa58db677f70fe49107de2",
+    "tex": "ebbe881865336a103a3680d5e0e89c3e43af5bfd4d3a2264803a00a75f44a2bf"
+  },
+  "phase21_artifacts": {
+    "Phase21_ACOPF_Comparison.csv": {
+      "bytes": 2051,
+      "sha256": "5af2fa209f6926d59cbc4bc76837a3baa6930550b6449767662fae7d92a7e602",
+      "rows": 16
+    },
+    "Phase21_Baseline_Manifest.json": {
+      "bytes": 1721,
+      "sha256": "576001934d4d4a713989cb519e14903b2f5637aebb0d2e806b4afe824268e608",
+      "rows": null
+    },
+    "Phase21_Battery_Thermal_Uncertainty.csv": {
+      "bytes": 769,
+      "sha256": "8f2a83adbf1d645fffb5483182dd91207c6e8959b9d8bb6a795664fdb7ef204d",
+      "rows": 9
+    },
+    "Phase21_Dynamic_Regulator.csv": {
+      "bytes": 521,
+      "sha256": "227e20342977c0d6e58ac68f75e83c66d489c7953a773bda9b517bce8e02fd7c",
+      "rows": 4
+    },
+    "Phase21_Forecast_PV_Wind.csv": {
+      "bytes": 1063,
+      "sha256": "60fa52afe5d5a36b400f763597b9486e930a5eaf55777c603e4e095dbcdc33f8",
+      "rows": 12
+    },
+    "Phase21_Full_Ablation_Stats.csv": {
+      "bytes": 518,
+      "sha256": "e33e6a31d93c51c601a86311ba3c97625a21b017f767d810846505c4073e30ef",
+      "rows": 6
+    },
+    "Phase21_HIL_Harness.csv": {
+      "bytes": 4963,
+      "sha256": "f7f7d93109041dc2e9f6d6ce50767dae3256c5523157a04eb3f8d86de56ed163",
+      "rows": 55
+    },
+    "Phase21_HIL_Protocol_Stages.json": {
+      "bytes": 1071,
+      "sha256": "fdd1b8bd33b763cfe8c23d606d0b4211d718a2bf5e40524817b4427e650b2c0d",
+      "rows": null
+    },
+    "Phase21_MPC_Reliability_10Seed.csv": {
+      "bytes": 5109,
+      "sha256": "ddb2b4d691dddf26d338b4e4fd57ffcb87328e06fe34d6a7f2571b0a71de7fec",
+      "rows": 60
+    },
+    "Phase21_MultiFeeder_OpenDSS.csv": {
+      "bytes": 1423,
+      "sha256": "cb037a4f05fab9b482cea4a8de16245306c3e4ddcb847b20b84bf5e333d536c8",
+      "rows": 15
+    },
+    "Phase21_Security_OpenADR.csv": {
+      "bytes": 756,
+      "sha256": "939316bc8d6815c5aae353fb03cab97e2a7360f1281928b2dd64efd7c522efc6",
+      "rows": 5
+    }
+  },
+  "reproduced_checks": {
+    "acopf_135_converged": true,
+    "acopf_135_vmin_pu": 0.9511,
+    "acopf_135_opendss_dv_pu": 0.00037,
+    "hil_suite_rows": 55,
+    "sec_matrix_verified": true,
+    "openadr_http_ok": true
+  }
+}

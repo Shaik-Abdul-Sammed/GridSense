@@ -1,0 +1,48 @@
+{
+  "hardware_capabilities": {
+    "adapter": "SerialTransportInterface",
+    "requested_port": "/dev/ttyUSB0",
+    "detected_serial_ports": [],
+    "hardware_available": false,
+    "rtos_kernel": false
+  },
+  "final_chain_sha256": "3dfc354401cd4fb6c7083a1b15840e93fd14946641e4c5cb0429ac4a02e7e839",
+  "stages": [
+    {
+      "stage": "Stage A",
+      "name": "Offline Simulation",
+      "status": "Executed & Passed",
+      "equipment": "Standard Linux workstation (Python 3.10, CasADi/IPOPT, OpenDSS)",
+      "interfaces": "In-memory Python API & OpenDSSDirect",
+      "tests": "3-phase ZIP+Delta AC-OPF, 6-mode LTC+BESS, multi-feeder 13/34/37-node parity",
+      "acceptance_criteria": "OpenDSS voltage diff <= 0.001 pu; ANSI [0.95, 1.05] pu; zero balance residual"
+    },
+    {
+      "stage": "Stage B",
+      "name": "Software-in-the-Loop (SIL / Pre-HIL Harness)",
+      "status": "Executed & Passed (Software)",
+      "equipment": "Generic Linux PREEMPT_DYNAMIC host (localhost loopback)",
+      "interfaces": "Real localhost TCP binary Modbus ADUs + HMAC-SHA256 + OpenLEADR HTTP",
+      "tests": "Jitter, 15% packet drop, >20 ms watchdog trip, E-stop latch, RBAC/DoS, signed traces",
+      "acceptance_criteria": "100% HMAC/tamper blocking; watchdog <= 1 step fail-safe; E-stop zero export"
+    },
+    {
+      "stage": "Stage C",
+      "name": "Physical Controller / Real-Time HIL",
+      "status": "Not Performed (No RT-HIL Hardware Present)",
+      "equipment": "OPAL-RT or Typhoon HIL simulator + ARM Cortex-A72/RT Linux edge controller",
+      "interfaces": "Ethernet Modbus TCP/TLS + hardware analog PT/CT (10 kHz) + PTP sync",
+      "tests": "Closed-loop EMT step (50 us), inverter ramp tracking, hardware E-stop latency",
+      "acceptance_criteria": ">99.9% 20 ms deadline adherence under hardware RTOS scheduling; <2% RMS tracking"
+    },
+    {
+      "stage": "Stage D",
+      "name": "Field / Utility Validation",
+      "status": "Not Performed",
+      "equipment": "Physical grid-tied BESS inverters, LTC panel, utility SCADA/OpenADR VTN",
+      "interfaces": "IEEE 2030.7/1547-2018 field relays, certified OpenADR 2.0b VTN",
+      "tests": "IEEE 1547 ride-through, UL 1741 SA certification, seasonal feeder SCADA trials",
+      "acceptance_criteria": "Utility commissioning sign-off & certified protection coordination"
+    }
+  ]
+}

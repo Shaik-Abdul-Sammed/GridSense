@@ -1,0 +1,6 @@
+condition,soc,theta_hs_c,auth_fail_zeroed,comm_loss_safe_kw,comm_loss_safe,recovery_authenticated,truncated_adu,invalid_proto_id,unauthorized_unit_id,unauthorized_fc_0x06,stale_timestamp_rejected,audit_chain_valid,audit_tamper_detected,openadr_malformed_xml_rejected,openadr_neg_dur_rejected,openadr_external_certified
+overload,0.55,78.0,True,160.0,True,True,True,True,True,True,True,True,True,True,True,False
+reverse_power_flow,0.65,68.0,True,-125.0,True,True,True,True,True,True,True,True,True,True,True,False
+low_soc,0.18,65.0,True,0.0,True,True,True,True,True,True,True,True,True,True,True,False
+high_temp,0.55,114.0,True,0.0,True,True,True,True,True,True,True,True,True,True,True,False
+emergency_trip,0.55,75.0,True,0.0,True,True,True,True,True,True,True,True,True,True,True,False

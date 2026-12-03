@@ -672,3 +672,146 @@ def run_stressed_attack_matrix() -> Dict[str, any]:
         and r["oversize_adu_blocked"] and r["dos_flood_blocked_of_15"] == 10 and r["key_redacted_in_log"]
         for r in rows
     )}
+
+
+class TamperEvidentAuditLog:
+    """Phase 22 SHA-256 hash-chained audit ledger preserving secret redaction."""
+
+    def __init__(self, max_entries: int = 500):
+        self.max_entries = max_entries
+        self.entries = []
+        self._last_hash = "0" * 64
+
+    def append(self, actor: str, action: str, state: str, outcome: str, secret_sample: str = ""):
+        base = f"{self._last_hash}|{actor}|{action}|{state}|{outcome}|{'[REDACTED]' if secret_sample else 'none'}"
+        entry_hash = hashlib.sha256(base.encode("utf-8")).hexdigest()
+        self.entries.append({
+            "prev_hash": self._last_hash,
+            "entry_hash": entry_hash,
+            "actor": actor,
+            "action": action,
+            "state": state,
+            "outcome": outcome,
+            "secret_redacted": "[REDACTED]" if secret_sample else "none",
+        })
+        self._last_hash = entry_hash
+        if len(self.entries) > self.max_entries:
+            self.entries.pop(0)
+
+    def verify_chain(self) -> bool:
+        for idx, e in enumerate(self.entries):
+            expected_base = f"{e['prev_hash']}|{e['actor']}|{e['action']}|{e['state']}|{e['outcome']}|{e['secret_redacted']}"
+            if hashlib.sha256(expected_base.encode("utf-8")).hexdigest() != e["entry_hash"]:
+                return False
+            if idx > 0 and e["prev_hash"] != self.entries[idx - 1]["entry_hash"]:
+                return False
+        return True
+
+
+def run_phase22_comm_failure_and_malformed_suite() -> Dict[str, any]:
+    """
+    Phase 22 Comprehensive Security & Fail-Safe Availability Validation:
+    1. Tests malformed Modbus ADUs (bad proto, truncated frame, bad unit ID, FC 0x06) + stale timestamps.
+    2. Tests tamper-evident SHA-256 audit log chain integrity and secret redaction.
+    3. Verifies controller enters bounded safe-state on auth failure or comms unavailable across:
+       overload, reverse_power_flow, low_soc, high_temp, and emergency_trip,
+       followed by clean authenticated communication recovery.
+    """
+    key = b"GridSense_Phase22_Security_Key_256B!"
+    auth = HMACAuthenticator(secret_key=key, tolerance_seconds=10.0)
+    audit = TamperEvidentAuditLog()
+    t0 = 1_760_000_000.0
+
+    # 1. Malformed Modbus ADUs & Stale Timestamp
+    malformed_cases = {}
+    valid_data = {"p_grid_kw": 2400.0, "p_bess_net_kw": 120.0, "soc": 0.55, "theta_hs": 75.0,
+                  "iuf_pct": 1.8, "theta_to": 58.0, "s_total_kva": 2600.0, "power_factor": 0.96}
+    good_adu = ModbusTCPCodec.build_mbap_write_frame(1, 1, 40001, valid_data)
+
+    for label, bad_bytes in [
+        ("truncated_adu", good_adu[:10]),
+        ("invalid_proto_id", good_adu[:2] + b"\x00\x05" + good_adu[4:]),
+        ("unauthorized_unit_id", good_adu[:6] + b"\x63" + good_adu[7:]),
+        ("unauthorized_fc_0x06", good_adu[:7] + b"\x06" + good_adu[8:]),
+    ]:
+        rejected = False
+        try:
+            ModbusTCPCodec.parse_mbap_write_frame(bad_bytes)
+        except (ValueError, PermissionError):
+            rejected = True
+        malformed_cases[label] = rejected
+        audit.append("UNTRUSTED", label, "malformed_frame", "REJECTED" if rejected else "FAILED", key.decode())
+
+    sig_s, ts_s = auth.sign_payload(good_adu, timestamp=t0 - 25.0)
+    ok_stale, _ = auth.verify_payload(good_adu, sig_s, ts_s, current_time=t0)
+    malformed_cases["stale_timestamp_rejected"] = (not ok_stale)
+
+    # 2. Emergency trip RBAC & Auth-failure / Comm-loss safe state + Recovery across 5 conditions
+    ok_em_stop, _ = RoleBasedAccessControl.authorize("EMERGENCY_TRIP", "estop")
+    ok_em_write, _ = RoleBasedAccessControl.authorize("EMERGENCY_TRIP", "write_setpoint")
+    rbac_em_ok = ok_em_stop and (not ok_em_write)
+
+    scenarios = [
+        ("overload", 320.0, 0.55, 78.0, False),
+        ("reverse_power_flow", -250.0, 0.65, 68.0, False),
+        ("low_soc", 200.0, 0.18, 65.0, False),
+        ("high_temp", 220.0, 0.55, 114.0, False),
+        ("emergency_trip", 300.0, 0.55, 75.0, True),
+    ]
+    fail_safe_rows = []
+    for i, (sc_name, req_kw, soc_v, temp_c, em_flag) in enumerate(scenarios):
+        # Phase A: Auth failure -> fail safe (0 kW hold)
+        bad_sig = b"\x00" * 32
+        adu_a = ModbusTCPCodec.build_mbap_write_frame(10 + i, 1, 40001, valid_data)
+        ok_a, _ = auth.verify_payload(adu_a, bad_sig, t0 + i * 5.0, current_time=t0 + i * 5.0)
+        safe_kw_auth_fail = 0.0 if not ok_a else req_kw
+
+        # Phase B: Comms unavailable -> bounded local autonomous fallback
+        comm_up = False
+        if not comm_up:
+            if em_flag or temp_c > 110.0:
+                safe_kw_comm_loss = 0.0  # thermal / emergency trip zero-export clamp
+            elif soc_v <= 0.24 and req_kw > 0:
+                safe_kw_comm_loss = 0.0  # low-SoC discharge block
+            else:
+                safe_kw_comm_loss = float(np_clip(req_kw * 0.5, -250.0, 250.0))  # conservative bounded hold
+
+        # Phase C: Authenticated recovery once comms restored
+        comm_up = True
+        adu_rec = ModbusTCPCodec.build_mbap_write_frame(20 + i, 1, 40001, {
+            **valid_data, "p_bess_net_kw": 0.0 if (em_flag or soc_v <= 0.24 or temp_c > 110.0) else req_kw, "soc": soc_v, "theta_hs": temp_c
+        })
+        sig_r, ts_r = auth.sign_payload(adu_rec, timestamp=t0 + i * 5.0 + 1.0)
+        ok_rec, _ = auth.verify_payload(adu_rec, sig_r, ts_r, current_time=t0 + i * 5.0 + 1.0)
+        audit.append("OPERATOR", "recover_comm", sc_name, "RECOVERED" if ok_rec else "FAIL", key.decode())
+
+        fail_safe_rows.append({
+            "condition": sc_name,
+            "soc": soc_v,
+            "theta_hs_c": temp_c,
+            "auth_fail_zeroed": (safe_kw_auth_fail == 0.0),
+            "comm_loss_safe_kw": round(safe_kw_comm_loss, 2),
+            "comm_loss_safe": (abs(safe_kw_comm_loss) <= 250.0) and not (soc_v <= 0.24 and safe_kw_comm_loss > 0.0) and not (temp_c > 110.0 and safe_kw_comm_loss != 0.0) and not (em_flag and safe_kw_comm_loss != 0.0),
+            "recovery_authenticated": bool(ok_rec),
+        })
+
+    # Verify audit chain & tamper detection on synthetic mutation
+    chain_valid = audit.verify_chain()
+    tamper_detected = False
+    saved = audit.entries[0]["outcome"]
+    audit.entries[0]["outcome"] = "FORGED"
+    tamper_detected = not audit.verify_chain()
+    audit.entries[0]["outcome"] = saved
+
+    return {
+        "malformed_cases": malformed_cases,
+        "rbac_emergency_trip_ok": rbac_em_ok,
+        "audit_chain_valid": chain_valid,
+        "audit_tamper_detected": tamper_detected,
+        "audit_secrets_redacted": all(e["secret_redacted"] == "[REDACTED]" for e in audit.entries),
+        "fail_safe_rows": fail_safe_rows,
+        "all_p22_security_ok": (
+            all(malformed_cases.values()) and rbac_em_ok and chain_valid and tamper_detected
+            and all(r["auth_fail_zeroed"] and r["comm_loss_safe"] and r["recovery_authenticated"] for r in fail_safe_rows)
+        ),
+    }

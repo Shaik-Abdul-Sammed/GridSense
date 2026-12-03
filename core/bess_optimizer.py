@@ -23,6 +23,7 @@ Provides:
 """
 
 import time
+import threading
 import numpy as np
 from scipy import sparse
 from scipy.optimize import linprog
@@ -951,3 +952,201 @@ class MultiBESSCoordinator:
         out["G. Fault-Injected Safe Fallback"] = summarize("FallbackTest", np.array(grid_h), np.array(soc_h), np.array(pch_h), np.array(pdis_h), step_ms, fb_cnt)
 
         return out
+
+    # ------------------------------------------------------------------
+    # Phase 22: Deadline-Hardened Banded O(H) Markov LP & Anytime Async
+    # ------------------------------------------------------------------
+
+    def _get_banded_markov_template(self, H: int, dt_hours: float):
+        """
+        Precomputes O(H)-nonzero banded Markov sparse LP structures using explicit SoC
+        state variables s[0..H-1] and equality dynamics (eliminating O(H^2) fill-in).
+        Variables: p_ch (H), p_dis (H), slk (H), soc_s (H), p_peak (1) -> 4H + 1 total.
+        """
+        key = ("markov_banded", H, round(dt_hours, 6))
+        if key in self._lp_template_cache:
+            return self._lp_template_cache[key]
+
+        n_vars = 4 * H + 1
+        c = np.zeros(n_vars, dtype=np.float64)
+        c[4 * H] = 1.0  # Minimize P_peak
+
+        # Inequality rows (2H): peak_epigraph + soft transformer cap
+        r_ub, c_ub, v_ub = [], [], []
+        # Equality rows (H): s[k] - s[k-1] - c_ch * p_ch[k] - c_dis * p_dis[k] = 0 (s[-1] = soc_agg)
+        r_eq, c_eq, v_eq = [], [], []
+
+        c_ch = (self.eta_ch * dt_hours) / self.total_cap
+        c_dis = -(dt_hours / self.eta_dis) / self.total_cap
+
+        for k in range(H):
+            c[k] = 0.04 * dt_hours
+            c[H + k] = 0.04 * dt_hours
+            c[2 * H + k] = 5.0
+            # Row 2k: p_ch[k] - p_dis[k] - P_peak <= -forecast[k]
+            ru0 = 2 * k
+            r_ub.extend([ru0, ru0, ru0]); c_ub.extend([k, H + k, 4 * H]); v_ub.extend([1.0, -1.0, -1.0])
+            # Row 2k+1: p_ch[k] - p_dis[k] - slk[k] <= rating - forecast[k]
+            ru1 = 2 * k + 1
+            r_ub.extend([ru1, ru1, ru1]); c_ub.extend([k, H + k, 2 * H + k]); v_ub.extend([1.0, -1.0, -1.0])
+
+            # Equality row k: s[k] - c_ch*p_ch[k] - c_dis*p_dis[k] (- s[k-1] if k>0) = soc_init if k==0 else 0
+            r_eq.extend([k, k, k])
+            c_eq.extend([3 * H + k, k, H + k])
+            v_eq.extend([1.0, -c_ch, -c_dis])
+            if k > 0:
+                r_eq.append(k); c_eq.append(3 * H + k - 1); v_eq.append(-1.0)
+
+        p_tot_max = float(np.sum(self.p_max))
+        bounds = (
+            [(0.0, p_tot_max)] * (2 * H)
+            + [(0.0, None)] * H
+            + [(self.eff_min, self.eff_max)] * H
+            + [(0.0, None)]
+        )
+        A_ub = sparse.csc_matrix((v_ub, (r_ub, c_ub)), shape=(2 * H, n_vars))
+        A_eq = sparse.csc_matrix((v_eq, (r_eq, c_eq)), shape=(H, n_vars))
+        self._lp_template_cache[key] = (c, A_ub, A_eq, bounds, 2 * H, H)
+        return self._lp_template_cache[key]
+
+    def _solve_banded_adaptive_lp_step(
+        self,
+        soc_curr: np.ndarray,
+        forecast_horizon_kw: np.ndarray,
+        transformer_rating_kw: float,
+        dt_hours: float,
+        warm_peak_hint_kw: Optional[float] = None,
+        remaining_budget_ms: float = 15.0,
+        inject_delay_ms: float = 0.0,
+    ) -> Tuple[np.ndarray, bool, str]:
+        """
+        Deadline-guarded Phase 22 Banded O(H) Markov LP with remaining-budget solver timeout,
+        adaptive presolve=False, and instant deterministic consensus fallback.
+        Returns (p_net_alloc, fallback_used, solver_path_tag).
+        """
+        t0 = time.perf_counter()
+        if inject_delay_ms > 0.0:
+            time.sleep(inject_delay_ms / 1e3)
+
+        elapsed_ms = (time.perf_counter() - t0) * 1e3
+        eff_rem_ms = remaining_budget_ms - elapsed_ms
+
+        # Guard: if remaining slack < 5.5 ms, switch immediately to O(N) deterministic fallback
+        nl_0 = float(forecast_horizon_kw[0])
+        if eff_rem_ms < 5.5:
+            return self._deterministic_safe_consensus(soc_curr, nl_0, transformer_rating_kw), True, "budget_guard_fallback"
+
+        H = min(8, len(forecast_horizon_kw))
+        f_sl = forecast_horizon_kw[:H]
+        c, A_ub, A_eq, base_bounds, n_ub, n_eq = self._get_banded_markov_template(H, dt_hours)
+
+        soc_agg = float(np.sum(soc_curr * self.capacities) / self.total_cap)
+        b_ub = np.empty(n_ub, dtype=np.float64)
+        for k in range(H):
+            fk = float(f_sl[k])
+            b_ub[2 * k] = -fk
+            b_ub[2 * k + 1] = transformer_rating_kw - fk
+        b_eq = np.zeros(n_eq, dtype=np.float64)
+        b_eq[0] = float(np.clip(soc_agg, self.eff_min, self.eff_max))
+
+        bounds = list(base_bounds)
+        if warm_peak_hint_kw is not None:
+            bounds[-1] = (max(0.0, warm_peak_hint_kw * 0.55), None)
+
+        time_lim_s = max(0.0025, min(0.008, (eff_rem_ms - 2.5) / 1e3))
+        try:
+            res = linprog(
+                c, A_ub=A_ub, b_ub=b_ub, A_eq=A_eq, b_eq=b_eq,
+                bounds=bounds, method="highs-ds",
+                options={"presolve": False, "time_limit": time_lim_s},
+            )
+            if res.success:
+                p_agg = float(res.x[H] - res.x[0])
+                w = (np.maximum(0.0, soc_curr - self.eff_min) if p_agg >= 0 else np.maximum(0.0, self.eff_max - soc_curr)) * self.capacities
+                w_sum = float(np.sum(w))
+                w = (w / w_sum) if w_sum > 1e-6 else np.ones(self.n_units) / self.n_units
+                return np.clip(p_agg * w, -self.p_max, self.p_max), False, "banded_markov_lp"
+        except Exception:
+            pass
+
+        return self._deterministic_safe_consensus(soc_curr, nl_0, transformer_rating_kw), True, "solver_timeout_fallback"
+
+    def _deterministic_safe_consensus(
+        self,
+        soc_curr: np.ndarray,
+        nl_0: float,
+        target_cap_kw: float,
+    ) -> np.ndarray:
+        """Bounded O(N) deterministic SoC-proportional consensus safe within hardware ratings."""
+        req = np.zeros(self.n_units, dtype=np.float64)
+        if nl_0 > target_cap_kw:
+            head = np.maximum(0.0, soc_curr - self.eff_min) * self.capacities
+            hs = float(np.sum(head))
+            if hs > 1e-6:
+                req = (nl_0 - target_cap_kw) * (head / hs)
+        elif nl_0 < 1650.0:
+            space = np.maximum(0.0, self.eff_max - soc_curr) * self.capacities
+            ss = float(np.sum(space))
+            if ss > 1e-6:
+                req = -(1650.0 - nl_0) * (space / ss)
+        return np.clip(req, -self.p_max, self.p_max)
+
+
+class AnytimeSupervisoryMPC:
+    """
+    Phase 22 Decoupled Non-Blocking Anytime Supervisory + Sub-ms Edge Controller.
+    Supervisory H=12 sparse HiGHS LP runs asynchronously on a dedicated worker thread;
+    the critical 20 ms RT edge path NEVER blocks on LP solver jitter and tracks the latest
+    valid peak-shaving & voltage-floor target in <0.2 ms with hard contention guard.
+    """
+
+    def __init__(self, coordinator: MultiBESSCoordinator, transformer_rating_kw: float = 3000.0, dt_hours: float = 0.25):
+        self.coord = coordinator
+        self.tr_kw = transformer_rating_kw
+        self.dt_hours = dt_hours
+        self._lock = threading.Lock()
+        self._latest_target_kw = transformer_rating_kw * 0.88
+        self._last_update_step = -1
+        self._worker: Optional[threading.Thread] = None
+        self.sup_updates_completed = 0
+        self.sup_overruns_skipped = 0
+
+    def trigger_async_update(self, step_idx: int, soc_snap: np.ndarray, f_slice: np.ndarray):
+        with self._lock:
+            if self._worker is not None and self._worker.is_alive():
+                self.sup_overruns_skipped += 1
+                return
+
+        def _job():
+            unc = np.array([1.645 * 0.03 * np.sqrt(k + 1) * max(500.0, abs(f_slice[k])) for k in range(len(f_slice))])
+            req, fb = self.coord._solve_lp_mpc_fast(
+                np.copy(soc_snap), f_slice + unc, self.tr_kw * 0.88, self.dt_hours,
+                use_eff_bounds=True, include_voltage_constraint=True, solver_time_limit_s=0.025,
+            )
+            est_peak = max(2350.0, min(self.tr_kw * 0.90, float(f_slice[0] - np.sum(req))))
+            with self._lock:
+                if not fb:
+                    self._latest_target_kw = est_peak
+                self._last_update_step = step_idx
+                self.sup_updates_completed += 1
+
+        t = threading.Thread(target=_job, daemon=True)
+        with self._lock:
+            self._worker = t
+        t.start()
+
+    def step_realtime_edge(self, step_idx: int, soc_curr: np.ndarray, nl_0: float, f_slice: np.ndarray, refresh_period: int = 4) -> Tuple[np.ndarray, bool]:
+        if step_idx % refresh_period == 0:
+            self.trigger_async_update(step_idx, soc_curr, f_slice)
+        with self._lock:
+            target = self._latest_target_kw
+            stale = (step_idx - self._last_update_step) > (refresh_period * 3) if self._last_update_step >= 0 else False
+        eff_target = min(target, self.tr_kw * 0.88) if stale else target
+        req = self.coord._deterministic_safe_consensus(soc_curr, nl_0, eff_target)
+        return req, stale
+
+    def close(self):
+        with self._lock:
+            w = self._worker
+        if w is not None and w.is_alive():
+            w.join(timeout=0.5)
