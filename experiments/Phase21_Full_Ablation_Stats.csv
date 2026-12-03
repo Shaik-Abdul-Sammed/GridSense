@@ -1,0 +1,7 @@
+ablation,p_sub_mean_kw,p_sub_ci95_kw,p_loss_mean_kw,vuf_mean_pct,v_min_mean_pu,p_holm_vs_A0,stat_sig_0_01
+A0_Uncontrolled,4846.19,106.86,219.01,3.054,0.9244,1.0,False
+A1_Uniform_BESS,4103.32,105.49,165.94,2.43,0.9437,8.902e-24,True
+A2_Phase_Targeted_VUF,3828.73,104.8,154.14,1.211,0.9184,1.374e-23,True
+A3_Coord_LTC_VoltVAR,3640.51,104.39,136.49,1.192,0.9259,1.374e-23,True
+A4_Full_ACOPF_Opt,3016.96,103.79,116.25,1.739,0.9513,6.317e-24,True
+A5_Hybrid_ACOPF_Secure_MPC,3052.78,103.84,117.4,1.757,0.9513,6.317e-24,True

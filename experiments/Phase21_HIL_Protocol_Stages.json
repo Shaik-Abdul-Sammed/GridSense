@@ -1,0 +1,26 @@
+[
+  {
+    "stage": "Stage A",
+    "name": "Deterministic Software HIL Harness",
+    "status": "Executed",
+    "scope": "Real localhost TCP binary Modbus ADU + HMAC-SHA256 closed-loop over IEEE 13-node plant with jitter/drop/watchdog/E-stop fault injection."
+  },
+  {
+    "stage": "Stage B",
+    "name": "Hardware Interface & Safety Abstraction Layer",
+    "status": "Implemented (Software)",
+    "scope": "Unit-ID/FC allowlist, register map 40001-40008, 20 ms watchdog deadline, fail-safe zero-export hold, E-stop trip latching."
+  },
+  {
+    "stage": "Stage C",
+    "name": "Real-Time Digital Simulator Co-Simulation (OPAL-RT / Typhoon)",
+    "status": "Specified (No RT-HIL Hardware Present)",
+    "scope": "Replace localhost socket plant endpoint with RT-simulator Modbus/TLS slave IP and hardware PPS/PTP synchronization."
+  },
+  {
+    "stage": "Stage D",
+    "name": "Physical DER Inverter & Relay Field Validation",
+    "status": "Not Performed",
+    "scope": "Physical lab/field grid-tie tests, IEEE 1547 ride-through, and UL 1741 SA hardware certification."
+  }
+]

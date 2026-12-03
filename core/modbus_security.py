@@ -530,3 +530,145 @@ def load_hmac_key_fail_closed(env_var: str = "GRIDSENSE_HMAC_KEY") -> bytes:
     if len(raw.encode("utf-8")) < 32:
         raise EnvironmentError(f"{env_var} missing or shorter than 256 bits (32 bytes); refusing default weak key.")
     return raw.encode("utf-8")
+
+
+class RoleBasedAccessControl:
+    """Least-privilege RBAC for Modbus control actions (Phase 21 Security Hardening)."""
+
+    ROLE_PERMS = {
+        "OPERATOR": {"read", "write_setpoint", "estop"},
+        "READONLY_OBSERVER": {"read"},
+        "EMERGENCY_TRIP": {"read", "estop"},
+    }
+
+    @classmethod
+    def authorize(cls, role: str, action: str) -> Tuple[bool, str]:
+        perms = cls.ROLE_PERMS.get(role, set())
+        if action not in perms:
+            return False, f"RBAC denied: role={role} lacks permission={action}"
+        return True, f"RBAC allowed: {role}->{action}"
+
+
+class TokenBucketRateLimiter:
+    """Bounded token-bucket rate limiter protecting telemetry endpoints from DoS bursts."""
+
+    MAX_ADU_BYTES = 260
+
+    def __init__(self, rate_per_sec: float = 50.0, capacity: float = 100.0):
+        self.rate = rate_per_sec
+        self.capacity = capacity
+        self.tokens = capacity
+        self.last_ts = time.monotonic()
+
+    def allow(self, payload_len: int, now: Optional[float] = None) -> Tuple[bool, str]:
+        if payload_len > self.MAX_ADU_BYTES:
+            return False, f"Frame rejected: payload_len={payload_len} exceeds {self.MAX_ADU_BYTES}B"
+        t_now = time.monotonic() if now is None else now
+        elapsed = max(0.0, t_now - self.last_ts)
+        self.tokens = min(self.capacity, self.tokens + elapsed * self.rate)
+        self.last_ts = t_now
+        if self.tokens < 1.0:
+            return False, "Rate limit exceeded (DoS protection active)"
+        self.tokens -= 1.0
+        return True, "Allowed"
+
+
+class SanitizedAuditLogger:
+    """Bounded audit log ring-buffer that redacts HMAC keys, tokens, and raw signatures."""
+
+    def __init__(self, max_entries: int = 200):
+        self.max_entries = max_entries
+        self.entries = []
+
+    def record(self, role: str, action: str, grid_state: str, outcome: str, secret_hint: str = ""):
+        # Never persist raw secrets or key material
+        entry = {
+            "role": role,
+            "action": action,
+            "grid_state": grid_state,
+            "outcome": outcome,
+            "key_ref": "[REDACTED]" if secret_hint else "none",
+        }
+        self.entries.append(entry)
+        if len(self.entries) > self.max_entries:
+            self.entries.pop(0)
+
+
+def run_stressed_attack_matrix() -> Dict[str, any]:
+    """
+    Executes security attack tests (HMAC tamper, replay, RBAC escalation, oversized frame,
+    and DoS flood) across 5 dynamic microgrid operating states.
+    """
+    from typing import List
+    key = b"GridSense_Phase21_Security_256Bit!"
+    auth = HMACAuthenticator(secret_key=key, tolerance_seconds=10.0)
+    limiter = TokenBucketRateLimiter(rate_per_sec=40.0, capacity=10.0)
+    logger = SanitizedAuditLogger(max_entries=100)
+
+    grid_states = [
+        ("nominal", 1.00, 0.55),
+        ("peak_overload_135", 1.35, 0.55),
+        ("high_pv_reverse", 0.65, 0.72),
+        ("undervoltage_sag", 1.42, 0.45),
+        ("low_soc_20pct", 1.25, 0.20),
+    ]
+    rows: List[Dict[str, any]] = []
+    base_time = 1_750_000_000.0
+
+    for idx, (st_name, load_sc, soc_val) in enumerate(grid_states):
+        t_step = base_time + idx * 100.0
+        frame_ok = {
+            "p_grid_kw": 2500.0 * load_sc,
+            "p_bess_net_kw": 200.0 if soc_val > 0.25 else 0.0,
+            "soc": soc_val,
+            "theta_hs": 75.0,
+            "iuf_pct": 2.2,
+            "theta_to": 60.0,
+            "s_total_kva": 2800.0,
+            "power_factor": 0.96,
+        }
+        adu = ModbusTCPCodec.build_mbap_write_frame(100 + idx, 1, 40001, frame_ok)
+        sig, ts = auth.sign_payload(adu, timestamp=t_step)
+
+        # 1. Valid operator request
+        ok_valid, _ = auth.verify_payload(adu, sig, ts, current_time=t_step)
+        rbac_op, _ = RoleBasedAccessControl.authorize("OPERATOR", "write_setpoint")
+
+        # 2. Replay attack
+        ok_replay, _ = auth.verify_payload(adu, sig, ts, current_time=t_step + 1.0)
+
+        # 3. Payload tampering
+        bad_adu = adu[:-2] + b"\xff\xff"
+        ok_tamper, _ = auth.verify_payload(bad_adu, sig, ts + 2.0, current_time=t_step + 2.0)
+
+        # 4. RBAC privilege escalation (READONLY_OBSERVER trying write_setpoint)
+        rbac_esc, _ = RoleBasedAccessControl.authorize("READONLY_OBSERVER", "write_setpoint")
+
+        # 5. Oversized ADU + DoS burst (15 rapid frames on capacity=10 bucket at fixed t_step)
+        oversize_ok, _ = limiter.allow(512, now=t_step)
+        flood_blocked = 0
+        lim_local = TokenBucketRateLimiter(rate_per_sec=10.0, capacity=5.0)
+        for _ in range(15):
+            ok_f, _ = lim_local.allow(len(adu), now=t_step)
+            if not ok_f:
+                flood_blocked += 1
+
+        logger.record("OPERATOR", "write_setpoint", st_name, "PASS" if (ok_valid and rbac_op) else "FAIL", key.decode())
+        rows.append({
+            "grid_state": st_name,
+            "load_scaling": load_sc,
+            "soc": soc_val,
+            "valid_op_accepted": bool(ok_valid and rbac_op),
+            "replay_blocked": bool(not ok_replay),
+            "tamper_blocked": bool(not ok_tamper),
+            "rbac_escalation_blocked": bool(not rbac_esc),
+            "oversize_adu_blocked": bool(not oversize_ok),
+            "dos_flood_blocked_of_15": int(flood_blocked),
+            "key_redacted_in_log": all(e["key_ref"] == "[REDACTED]" for e in logger.entries),
+        })
+
+    return {"matrix": rows, "all_defenses_verified": all(
+        r["valid_op_accepted"] and r["replay_blocked"] and r["tamper_blocked"] and r["rbac_escalation_blocked"]
+        and r["oversize_adu_blocked"] and r["dos_flood_blocked_of_15"] == 10 and r["key_redacted_in_log"]
+        for r in rows
+    )}

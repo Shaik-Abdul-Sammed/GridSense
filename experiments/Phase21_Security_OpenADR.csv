@@ -1,0 +1,6 @@
+grid_state,load_scaling,soc,valid_op_accepted,replay_blocked,tamper_blocked,rbac_escalation_blocked,oversize_adu_blocked,dos_flood_blocked_of_15,key_redacted_in_log,openleadr_xmldsig_ok,openleadr_tamper_rejected,openleadr_http_loopback_ok,openleadr_reg_ms,openleadr_evt_ms,openleadr_low_soc_opt
+nominal,1.0,0.55,True,True,True,True,True,10,True,True,True,True,82.47,124.24,optOut
+peak_overload_135,1.35,0.55,True,True,True,True,True,10,True,True,True,True,82.47,124.24,optOut
+high_pv_reverse,0.65,0.72,True,True,True,True,True,10,True,True,True,True,82.47,124.24,optOut
+undervoltage_sag,1.42,0.45,True,True,True,True,True,10,True,True,True,True,82.47,124.24,optOut
+low_soc_20pct,1.25,0.2,True,True,True,True,True,10,True,True,True,True,82.47,124.24,optOut

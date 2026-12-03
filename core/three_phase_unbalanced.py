@@ -270,6 +270,7 @@ class IEEE13NodeUnbalancedFeeder:
         pv_injections_kw: Dict[str, List[float]],
         bess_injections_kw: Dict[str, List[float]],
         caps_map: Dict[str, List[float]],
+        bess_injections_kvar: Optional[Dict[str, List[float]]] = None,
     ) -> Tuple[Dict[str, np.ndarray], float]:
         """
         Computes phase-domain load + capacitor + DER + line-shunt nodal current injections
@@ -333,13 +334,19 @@ class IEEE13NodeUnbalancedFeeder:
                                 i_load[a] += i_ab
                                 i_load[b] -= i_ab
 
-                # 3. PV & BESS active power injections (Wye negative load)
+                # 3. PV & BESS active/reactive power injections (Wye constant P/Q negative load)
+                q_bess_map = bess_injections_kvar or {}
                 for src_map in (pv_injections_kw, bess_injections_kw):
                     if n in src_map:
                         vals = src_map[n]
                         for ph in self.node_phases[n]:
                             if abs(vals[ph]) > 0.0:
                                 i_load[ph] -= np.conj((vals[ph] * 1e3) / vn[ph])
+                if n in q_bess_map:
+                    qvals = q_bess_map[n]
+                    for ph in self.node_phases[n]:
+                        if abs(qvals[ph]) > 0.0:
+                            i_load[ph] -= np.conj((1j * qvals[ph] * 1e3) / vn[ph])
 
                 # 4. Shunt capacitors (-j Q_cap) + Pi-model line shunt charging (Y_sh * V)
                 for ph in self.node_phases[n]:
@@ -368,6 +375,7 @@ class IEEE13NodeUnbalancedFeeder:
         regulator_taps: Optional[List[float]] = None,
         capacitors_kvar: Optional[Dict[str, List[float]]] = None,
         v_init_scale: float = 1.0,
+        bess_injections_kvar: Optional[Dict[str, List[float]]] = None,
     ) -> Dict[str, any]:
         """
         Solves unbalanced 3-phase power flow in physical Volts and Amperes using
@@ -401,7 +409,7 @@ class IEEE13NodeUnbalancedFeeder:
 
             # 1. Nodal phase current injections (Wye ZIP + Delta ZIP + DERs + Shunts)
             i_inj, actual_net_p_kw = self._compute_nodal_load_currents(
-                v_node, load_scaling, pv_injections_kw, bess_injections_kw, caps_map
+                v_node, load_scaling, pv_injections_kw, bess_injections_kw, caps_map, bess_injections_kvar
             )
 
             # 2. Backward Sweep (Sum complex 3-phase branch currents)
@@ -439,7 +447,7 @@ class IEEE13NodeUnbalancedFeeder:
 
         # Recompute final exact power absorbed at converged V
         _, actual_net_p_kw = self._compute_nodal_load_currents(
-            v_node, load_scaling, pv_injections_kw, bess_injections_kw, caps_map
+            v_node, load_scaling, pv_injections_kw, bess_injections_kw, caps_map, bess_injections_kvar
         )
 
         # Compute exact branch losses using S_loss = sum( (V_i - V_j) * conj(I_ij) )

@@ -1,0 +1,47 @@
+{
+  "phase": 21,
+  "baseline_branch": "research/phase20-external-validation",
+  "baseline_commit": "b747335744480d3490e36af4729532c603582ad6",
+  "environment": {
+    "python": "3.10.12",
+    "os": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
+    "numpy": "2.2.6",
+    "scipy": "1.15.3",
+    "sklearn": "1.7.2",
+    "opendssdirect": "0.9.4",
+    "physical_hil_hardware_present": false
+  },
+  "reproduction_checks": {
+    "unittest_28_28_passed": true,
+    "ieee13_zip_delta_p_loss_match": true,
+    "ieee13_zip_delta_live_kw": 110.07,
+    "ieee34_nom_p_loss_match": true,
+    "ieee34_nom_live_kw": 273.12,
+    "hier_mpc_peak_match": true,
+    "hier_mpc_live_peak_kw": 2491.29,
+    "hier_mpc_live_p95_ms": 13.314,
+    "hier_mpc_live_misses": 0,
+    "p20_10seed_hier_mean_kw": 2492.83,
+    "p20_datasets_count": 4,
+    "p20_conformal_rows": 20,
+    "security_tls_mtls_ok": {
+      "mtls_authorized_passed": true,
+      "missing_client_cert_rejected": true,
+      "revoked_serial_blocked": true,
+      "expired_cert_rejected": true
+    },
+    "openadr_xmldsig_ok": {
+      "openleadr_version": "0.5.36",
+      "xmldsig_verified": true,
+      "xmldsig_tamper_rejected": true,
+      "sign_verify_ms": 185.487,
+      "normalized_event_id": "gs_evt_20_001"
+    }
+  },
+  "identified_gaps": [
+    "Phase 20 LP MPC uses linearized LinDistFlow on balanced IEEE 33-bus, not full nonlinear 3-phase AC-OPF",
+    "Phase 20 IEEE 13/34-node validation used fixed base regulator taps without dynamic LTC deadband/delay/wear",
+    "No physical HIL equipment or RTOS host detected; Modbus TCP HIL harness needed for SIL->HIL transition",
+    "External public TSO/UCI data cannot substitute for raw primary distribution feeder SCADA"
+  ]
+}

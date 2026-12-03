@@ -1,0 +1,5 @@
+mode,v_min_worst_pu,v_max_peak_pu,ansi_violations_steps,mean_vuf_pct,mean_loss_kw,total_tap_ops,hunting_reversals,mechanical_wear_usd,final_taps,opendss_ref_taps_135,opendss_vmin_135
+fixed,0.8024,1.1209,17,1.769,97.92,0,0,0.0,"[10, 8, 11]","[12, 9, 13]",0.94
+independent_local,0.7888,1.1191,12,1.768,97.85,25,3,31.25,"[11, 6, 9]","[12, 9, 13]",0.94
+coordinated_bess,0.8215,1.0921,9,1.276,86.14,8,1,10.0,"[12, 6, 9]","[12, 9, 13]",0.94
+predictive_mpc,0.8198,1.0642,10,1.377,81.0,11,3,13.75,"[12, 6, 8]","[12, 9, 13]",0.94

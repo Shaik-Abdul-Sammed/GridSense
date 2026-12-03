@@ -1,0 +1,16 @@
+feeder,voltage_kv,scenario,v_min_pu,v_max_pu,p_substation_kw,p_loss_kw,reverse_flow,converged
+IEEE_13_Node,4.16 (Wye+Delta),nominal_1.0x,0.975,1.0556,3577.97,110.5,False,True
+IEEE_13_Node,4.16 (Wye+Delta),overload_1.35x_base,0.9237,1.053,4855.81,220.36,False,True
+IEEE_13_Node,4.16 (Wye+Delta),overload_1.35x_bess,0.9447,1.0658,3028.57,121.76,False,True
+IEEE_13_Node,4.16 (Wye+Delta),high_pv_reverse_base,1.0349,1.1104,-956.57,22.65,True,True
+IEEE_13_Node,4.16 (Wye+Delta),high_pv_reverse_bess_ch,1.034,1.0741,317.2,6.66,False,True
+IEEE_34_Node,24.9 (Long Radial),nominal_1.0x,0.9231,1.0486,2047.04,273.51,False,True
+IEEE_34_Node,24.9 (Long Radial),overload_1.35x_base,0.8308,1.0475,2844.12,539.21,False,True
+IEEE_34_Node,24.9 (Long Radial),overload_1.35x_bess,0.8731,1.0499,2290.26,375.77,False,True
+IEEE_34_Node,24.9 (Long Radial),high_pv_reverse_base,0.9705,1.0917,-713.75,80.96,True,True
+IEEE_34_Node,24.9 (Long Radial),high_pv_reverse_bess_ch,0.9733,1.0633,134.22,28.24,False,True
+IEEE_37_Node,4.8 (Delta L-L),nominal_1.0x,0.9444,1.0295,2588.36,152.26,False,True
+IEEE_37_Node,4.8 (Delta L-L),overload_1.35x_base,0.8879,1.0165,3514.25,291.9,False,True
+IEEE_37_Node,4.8 (Delta L-L),overload_1.35x_bess,0.9159,1.028,2704.62,193.88,False,True
+IEEE_37_Node,4.8 (Delta L-L),high_pv_reverse_base,1.0171,1.0487,-923.47,50.65,True,True
+IEEE_37_Node,4.8 (Delta L-L),high_pv_reverse_bess_ch,1.0143,1.0415,136.99,15.71,False,True

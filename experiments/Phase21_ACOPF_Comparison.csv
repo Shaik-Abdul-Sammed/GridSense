@@ -1,0 +1,17 @@
+regime,method,converged,fallback_used,solve_ms,v_min_pu,v_max_pu,max_vuf_pct,p_loss_kw,p_substation_kw,power_balance_error_kw,total_bess_kw,opendss_max_dv_pu,opendss_loss_kw,ansi_compliant
+overload_135,uncontrolled_base,True,False,25.73,0.9241,1.0533,3.06,219.49,4854.64,1e-05,0.0,0.00018,219.49,False
+overload_135,lindistflow_lp,True,False,26.31,0.9222,1.0615,1.528,156.53,3859.3,0.0,940.0,0.00025,156.53,False
+overload_135,full_acopf_ipopt,True,False,889.58,0.9511,1.05,1.741,116.51,3025.21,0.0,1750.0,0.00037,116.92,True
+overload_135,hybrid_supervisory_rt,True,False,13.15,0.9511,1.0497,1.76,117.66,3061.04,3e-05,1715.0,0.00037,117.66,True
+extreme_overload_145,uncontrolled_base,True,False,16.33,0.9088,1.0526,3.39,259.43,5223.75,2e-05,0.0,0.00018,259.43,False
+extreme_overload_145,lindistflow_lp,True,False,18.59,0.9109,1.0607,1.804,188.41,4221.7,0.0,940.0,0.00025,188.41,False
+extreme_overload_145,full_acopf_ipopt,True,False,731.8,0.95,1.05,1.715,141.2,3383.7,0.0,1750.0,0.00037,141.7,True
+extreme_overload_145,hybrid_supervisory_rt,True,False,12.74,0.9494,1.0497,1.736,142.59,3419.71,7e-05,1715.0,0.00037,142.59,False
+high_pv_reverse_055,uncontrolled_base,True,False,14.76,1.0291,1.1023,0.772,16.31,-296.41,0.0,0.0,0.00018,16.31,False
+high_pv_reverse_055,lindistflow_lp,True,False,16.04,1.027,1.0796,0.52,13.09,558.29,0.0,860.0,0.00025,13.09,False
+high_pv_reverse_055,full_acopf_ipopt,True,False,849.89,1.0356,1.05,2.734,68.71,-2003.2,0.0,1750.0,0.00022,68.68,True
+high_pv_reverse_055,hybrid_supervisory_rt,True,False,13.93,1.0353,1.05,2.719,67.28,-1969.69,0.00043,1715.0,0.00022,67.28,True
+phase_c_surge,uncontrolled_base,True,False,18.34,0.928,1.0513,3.117,181.48,4357.45,0.0,0.0,0.00018,181.48,False
+phase_c_surge,lindistflow_lp,True,False,19.01,0.9447,1.059,1.596,120.5,3363.45,0.0,940.0,0.00025,120.5,False
+phase_c_surge,full_acopf_ipopt,True,False,766.73,0.9713,1.05,1.812,91.59,2538.96,0.0,1750.0,0.00033,91.91,True
+phase_c_surge,hybrid_supervisory_rt,True,False,11.78,0.9713,1.0497,1.832,92.53,2574.59,0.00032,1715.0,0.00033,92.53,True
