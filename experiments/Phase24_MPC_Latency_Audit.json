@@ -1,0 +1,62 @@
+{
+  "phase23_163_02ms_root_cause": "Not a single-step fault detection latency; Phase 23 benchmark loop accumulated 5 sequential iterations x 22 ms synthetic thread_delay_ms sleep (= 110 ms) + 15 ms async worker settle sleep (= 125 ms synthetic sleeps) + compute time = 163.02 ms.",
+  "phase24_true_single_cycle_det_to_cmd_ms_max": 11.9889,
+  "phase24_true_det_to_confirmed_safe_ms_max": 12.0794,
+  "all_10_layer_tests_safe": true,
+  "supervisory_acceptability_verdict": "Acceptable for sub-second software supervisory BESS peak-shaving & congestion dispatch (<2 ms Layer 1/2 transition, <5 ms async p95); UNACCEPTABLE as a substitute for hardware relay protection or hard-RTOS (<1 ms ISR).",
+  "linux_cfs_non_rtos_disclosure": "Measured on standard Linux CFS userspace with OpenBLAS/Python GIL; does NOT constitute RT_PREEMPT or physical relay tripping performance.",
+  "wilson_95ci_contention_summary": {
+    "clean_cpu": {
+      "misses": 18,
+      "total_steps": 1920,
+      "miss_rate_pct": 0.938,
+      "wilson_95_ci_pct": [
+        0.594,
+        1.477
+      ],
+      "p50_ms_mean": 0.472,
+      "p95_ms_mean": 4.859,
+      "p99_ms_mean": 16.178,
+      "max_ms_worst": 48.824
+    },
+    "moderate_contention": {
+      "misses": 28,
+      "total_steps": 1920,
+      "miss_rate_pct": 1.458,
+      "wilson_95_ci_pct": [
+        1.011,
+        2.1
+      ],
+      "p50_ms_mean": 0.495,
+      "p95_ms_mean": 1.843,
+      "p99_ms_mean": 20.931,
+      "max_ms_worst": 82.328
+    },
+    "severe_contention": {
+      "misses": 31,
+      "total_steps": 1920,
+      "miss_rate_pct": 1.615,
+      "wilson_95_ci_pct": [
+        1.14,
+        2.283
+      ],
+      "p50_ms_mean": 0.512,
+      "p95_ms_mean": 4.069,
+      "p99_ms_mean": 20.498,
+      "max_ms_worst": 74.866
+    },
+    "injected_solver_delay": {
+      "misses": 14,
+      "total_steps": 1920,
+      "miss_rate_pct": 0.729,
+      "wilson_95_ci_pct": [
+        0.435,
+        1.22
+      ],
+      "p50_ms_mean": 0.424,
+      "p95_ms_mean": 3.376,
+      "p99_ms_mean": 12.825,
+      "max_ms_worst": 32.874
+    }
+  }
+}

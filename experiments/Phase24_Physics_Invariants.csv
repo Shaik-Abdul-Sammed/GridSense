@@ -1,0 +1,10 @@
+domain,test_param,metric_value,unit,passed
+Fortescue_Power_Invariance_50,N=50 random unbalanced VA triplets,7.08e-10,VA,True
+IEC60076_RK4_StepRefinement,dt=3600s (winding tau=420s),9568000000.0,degC,True
+IEC60076_RK4_StepRefinement,dt=900s (winding tau=420s),3.418e-05,degC,True
+IEC60076_RK4_StepRefinement,dt=300s (winding tau=420s),3.252e-07,degC,True
+IEC60076_RK4_StepRefinement,dt=60s (winding tau=420s),4.725e-10,degC,True
+IEC60076_Prod_Substepped_RK4,caller dt=900s (substep<=60s),4.725e-10,degC,True
+BESS_Energy_Conservation_200,eta_ch=0.95 eta_dis=0.94,5.551e-17,SoC_frac,True
+Battery_DCIR_Arrhenius_Temp,-10C..45C @ SoC=0.50,4.385,ratio_R(-10C/45C),True
+ACOPF_Infeasible_Constraint_Gate,V_min=1.08 > V_max=0.92,1.0,bool_safe_fallback,True

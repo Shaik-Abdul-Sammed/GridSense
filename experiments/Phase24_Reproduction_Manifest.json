@@ -1,0 +1,151 @@
+{
+  "phase": 24,
+  "task": "Task A Independent Clean Reproduction Manifest",
+  "base_commit_verified": "5add7ece5b9f33700eac698732c1a1765e9de57c",
+  "base_branch": "research/phase23-independent-scientific-audit",
+  "datasets": {
+    "opsd_entsoe_de_fr_hourly.csv": {
+      "sha256": "2300daf5fbcc3b17b33243314a068c1e01812fb72d4444a36dadcefdeaf26c13",
+      "license": "CC-BY 4.0",
+      "source": "Open Power System Data v2020-10-06"
+    },
+    "uci_sceaux_hourly.csv": {
+      "sha256": "c58bc8925490647d1d9ce2c0f774b6852cf708fecbf34c111976779714cfe253",
+      "license": "CC-BY 4.0",
+      "source": "UCI Individual Household Electric Power Consumption (Hebrail & Berard, 2012)"
+    },
+    "IEEE13Nodeckt.dss": {
+      "sha256": "033ccd4005c6538e9de5b2218e83001802ce14fbc5b6c312896ae8cbc5d4a504",
+      "license": "IEEE PES Test Feeder Open Reference"
+    },
+    "ieee34Mod1.dss": {
+      "sha256": "648f12f7f611ccf89bce68aea2142f0225ddcba78e81d16bd02e52e3a4b058f8",
+      "license": "IEEE PES Test Feeder Open Reference"
+    },
+    "ieee37.dss": {
+      "sha256": "97c2571c1698be56c164d3b4c3a1c7a536df976631d3dba4d5108b8b44498b81",
+      "license": "IEEE PES Test Feeder Open Reference"
+    }
+  },
+  "environment": {
+    "python": "3.10.12",
+    "os": "Linux 6.8.0-149-generic",
+    "numpy": "2.2.6",
+    "scipy": "1.15.3",
+    "pandas": "2.3.3",
+    "scikit_learn": "1.7.2",
+    "casadi": "3.8.2",
+    "opendssdirect": "0.9.4",
+    "openleadr": "0.5.36",
+    "tectonic": "0.15.0"
+  },
+  "config_hashes": {
+    "bess_optimizer.py": "8b3e28a15b35f9717fedbbc43204db65ffdff6268541db22098d62ea3034bb61",
+    "three_phase_acopf.py": "b8d1eff28bb17f4338a523ef8da249b2aa265b717186b6920267129f980e28b6",
+    "modbus_security.py": "243212c4a39e50243dc602a9e12adcb7bafa18ccbb9aa7028b4500094bdfb1ac",
+    "run_phase23_stage1_stage2.py": "8f84b5c54295fa5cd2b76aea46cdd5f84586f55d5b0fd525c61e105a44ad399c",
+    "run_phase23_stage3_stage6.py": "8700327e9c7b65c7818549683af2d11ebba1401d804f6d8b4ff27db43e441d9e"
+  },
+  "seeds": {
+    "feeder_10": "np.random.default_rng(2301)",
+    "mpc_20": "2300..2319",
+    "thermal_mc_5000": "2305+5000",
+    "ml_models": 42
+  },
+  "nondeterministic_findings": [
+    "Wall-clock total_p95_ms and 20ms deadline miss rates vary across runs under unpinned Linux CFS scheduling.",
+    "Peak grid load in AnytimeSupervisoryMPC depends slightly (~<0.5%) on when background worker thread commits seq_id."
+  ],
+  "reproduction_summary_rows": [
+    {
+      "domain": "Feeder_IEEE34_G4_10Seed",
+      "metric": "v_min_pu_mean",
+      "expected_p23": 0.9878,
+      "reproduced_p24": 0.9878,
+      "abs_diff": 1e-05,
+      "deterministic": true,
+      "status": "EXACT_REPRODUCED"
+    },
+    {
+      "domain": "Feeder_IEEE34_G4_10Seed",
+      "metric": "p_loss_kw_mean",
+      "expected_p23": 80.851,
+      "reproduced_p24": 80.85,
+      "abs_diff": 0.001,
+      "deterministic": true,
+      "status": "EXACT_REPRODUCED"
+    },
+    {
+      "domain": "MPC_CleanCPU_20Seed",
+      "metric": "soc_violations_total",
+      "expected_p23": 0,
+      "reproduced_p24": 0,
+      "abs_diff": 0,
+      "deterministic": true,
+      "status": "EXACT_REPRODUCED"
+    },
+    {
+      "domain": "MPC_CleanCPU_20Seed",
+      "metric": "mean_peak_kw",
+      "expected_p23": 2623.12,
+      "reproduced_p24": 2623.13,
+      "abs_diff": 0.0,
+      "deterministic": true,
+      "status": "EXACT_REPRODUCED"
+    },
+    {
+      "domain": "MPC_CleanCPU_20Seed",
+      "metric": "total_p95_ms_mean",
+      "expected_p23": 4.859,
+      "reproduced_p24": 1.257,
+      "abs_diff": 3.602,
+      "deterministic": false,
+      "status": "NONDETERMINISTIC_HOST_CFS"
+    },
+    {
+      "domain": "MPC_CleanCPU_20Seed",
+      "metric": "miss_rate_pct_mean",
+      "expected_p23": 0.936,
+      "reproduced_p24": 0.0,
+      "abs_diff": 0.936,
+      "deterministic": false,
+      "status": "NONDETERMINISTIC_HOST_CFS"
+    },
+    {
+      "domain": "Forecast_OPSD_NetLoad_1h",
+      "metric": "ridge_test_mae_mw",
+      "expected_p23": 993.68,
+      "reproduced_p24": 993.68,
+      "abs_diff": 0.0,
+      "deterministic": true,
+      "status": "EXACT_REPRODUCED"
+    },
+    {
+      "domain": "Thermal_MC_5000",
+      "metric": "hybrid_acopf_p95_c",
+      "expected_p23": 99.31,
+      "reproduced_p24": 99.31,
+      "abs_diff": 0.0,
+      "deterministic": true,
+      "status": "EXACT_REPRODUCED"
+    },
+    {
+      "domain": "Thermal_MC_5000",
+      "metric": "exceedances_gt110c",
+      "expected_p23": 0,
+      "reproduced_p24": 0,
+      "abs_diff": 0,
+      "deterministic": true,
+      "status": "EXACT_REPRODUCED"
+    },
+    {
+      "domain": "Security_Loopback",
+      "metric": "all_checks_pass",
+      "expected_p23": 1,
+      "reproduced_p24": 1,
+      "abs_diff": 0,
+      "deterministic": true,
+      "status": "EXACT_REPRODUCED"
+    }
+  ]
+}

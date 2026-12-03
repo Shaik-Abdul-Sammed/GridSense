@@ -1,0 +1,19 @@
+{
+  "laboratory_validation_performed": false,
+  "physical_calorimetry_performed": false,
+  "note": "IEC 60076-7 differential equations and Wang 2011 Arrhenius parameters represent literature-grounded analytical surrogates, NOT calibrated measurements on physical transformer tanks or LFP pouch/prismatic modules.",
+  "parameters_requiring_physical_calibration": [
+    {
+      "param": "E_cyc (31500 J/mol), E_cal (24500 J/mol), k_soc (1.04)",
+      "method": "Accelerated cyclic/calendar chamber aging at 15/25/45 C"
+    },
+    {
+      "param": "r_ref_25 (0.0145 pu DCIR) & Arrhenius slope (2250 K)",
+      "method": "HPPC pulse resistance spectroscopy across SoC 10-90% and -10..45 C"
+    },
+    {
+      "param": "tau_oil (120 min), tau_winding (7 min), delta_theta_oil_R (45 K), delta_theta_hs_R (23 K), R_loss (5.0)",
+      "method": "IEC 60076-2 heat-run factory acceptance test (FAT) with fiber-optic winding probes"
+    }
+  ]
+}

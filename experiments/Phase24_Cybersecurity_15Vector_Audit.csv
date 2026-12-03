@@ -1,0 +1,16 @@
+vector,passed,fail_safe_behavior
+01_Invalid_HMAC_Auth,True,Fail-closed zero setpoint hold
+02_Replayed_Command,True,Duplicate SHA-256 nonce dropped
+03_Timestamp_Rollback,True,Timestamp delta >10s rejected
+04_Tampered_Payload,True,HMAC digest mismatch rejected
+05_Expired_X509_Cert,True,TLS handshake aborted
+06_Revoked_X509_CRL,True,CRL serial check aborted
+07_Untrusted_Root_CA,True,SSL verify failed
+08_TLS12_Downgrade,True,TLSv1.3 minimum enforced
+09_Malformed_OpenADR_XML,True,Parser/schema rejected
+10_Unauthorized_RBAC_Cmd,True,Least-privilege RBAC denied
+11_Duplicate_Command,True,Idempotent replay blocker dropped
+12_Missing_OutOfRange_Fields,True,Range & header length rejected
+13_Oversized_ADU_Payload,True,Frame length guard rejected
+14_Audit_Chain_Modification,True,SHA-256 chain detected mutation
+15_Live_Key_Rotation,True,Dual-key grace transition clean

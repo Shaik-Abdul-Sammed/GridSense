@@ -1,0 +1,34 @@
+GRIDSENSE PHASE 24 CLEAN-ROOM REPRODUCIBILITY INSTRUCTIONS
+===========================================================
+
+1. Environment & Solver Prerequisites (100% Free & Open-Source)
+   - Python 3.10.12 (numpy 2.2.6, scipy 1.15.3, pandas 2.3.3, scikit-learn 1.7.2,
+     casadi 3.8.2, opendssdirect.py 0.9.4, openleadr 0.5.36, cryptography 44.0.3,
+     matplotlib 3.10.8, PyMuPDF 1.24.14, signxml, lxml)
+   - LaTeX Engine: tectonic 0.15.0
+
+2. Dataset Provenance & Checksums
+   - OPSD Hourly (CC-BY 4.0): external_data/load_datasets/opsd_entsoe_de_fr_hourly.csv
+     SHA-256: 2300daf5fbcc3b17b33243314a068c1e01812fb72d4444a36dadcefdeaf26c13
+     Source: https://data.open-power-system-data.org/time_series/2020-10-06
+   - UCI Sceaux Hourly (CC-BY 4.0): external_data/load_datasets/uci_sceaux_hourly.csv
+     SHA-256: c58bc8925490647d1d9ce2c0f774b6852cf708fecbf34c111976779714cfe253
+   - IEEE 13-, 34-, and 37-Node DSS Circuits: external_data/ieee_test_feeders/
+     IEEE13Nodeckt.dss: 033ccd4005c6538e9de5b2218e83001802ce14fbc5b6c312896ae8cbc5d4a504
+     ieee34Mod1.dss:    648f12f7f611ccf89bce68aea2142f0225ddcba78e81d16bd02e52e3a4b058f8
+     bus37/ieee37.dss:  97c2571c1698be56c164d3b4c3a1c7a536df976631d3dba4d5108b8b44498b81
+
+3. Reproducible Execution Sequence (run from /home/rgukt/Github/hulk)
+   a) Warning-clean unit & adversarial verification suite:
+      PYTHONPATH=. python3 -W default -m unittest discover -s tests -v
+
+   b) Phase 23 independent baseline audit + Stage 1-6 experiments:
+      PYTHONPATH=. OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 -W default experiments/run_phase23_stage1_stage2.py
+      PYTHONPATH=. OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 -W default experiments/run_phase23_stage3_stage6.py
+
+   c) Phase 24 adversarial audit suites (Tasks A-G):
+      PYTHONPATH=. OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 -W default experiments/run_phase24_tasks_a_c.py
+      PYTHONPATH=. OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 python3 -W default experiments/run_phase24_tasks_d_g.py
+
+   d) Reconstruct figures + 23-section IEEEtran PDF + verify SHA-256 parity:
+      PYTHONPATH=. python3 -W default docs/generate_phase24_paper.py

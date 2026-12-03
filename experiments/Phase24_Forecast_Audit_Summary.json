@@ -1,0 +1,37 @@
+{
+  "opsd_integrity": {
+    "total_raw_rows": 50401,
+    "raw_nans_selected": {
+      "DE_load_actual_entsoe_transparency": 1,
+      "FR_load_actual_entsoe_transparency": 44,
+      "DE_solar_generation_actual": 104,
+      "DE_wind_generation_actual": 75
+    },
+    "post_dropna_tail_nans": 0,
+    "timestamps_monotonic": true,
+    "duplicate_timestamps": 0,
+    "post_dropna_gt1h_gaps": 11
+  },
+  "uci_integrity": {
+    "total_raw_rows": 34589,
+    "raw_kw_filled_nans": 404,
+    "post_dropna_tail_nans": 0,
+    "timestamps_monotonic": true,
+    "post_dropna_gt1h_gaps": 7
+  },
+  "leakage_audit_verdict": "ZERO imputation/normalization/target leakage: post-dropna slice contains 0 NaNs, scalers and climatology means fit strictly on first 60% train split, all lags <= t-h; note minor wall-clock discontinuity across 11/35040 OPSD (0.031%) and 7/34589 UCI (0.020%) row-index shifts where missing hours were dropped.",
+  "solar_24h_persistence_vs_ml_diagnosis": {
+    "Persistence": {
+      "all_mae_mw": 1141.8,
+      "daylight_gt200_mae_mw": 2280.42,
+      "night_lt200_mae_mw": 18.76
+    },
+    "HistGradientBoosting": {
+      "all_mae_mw": 1179.36,
+      "daylight_gt200_mae_mw": 2313.67,
+      "night_lt200_mae_mw": 60.57
+    }
+  },
+  "solar_24h_physical_explanation": "At h=24h, lag_24 IS y[t-24] (identical solar azimuth & day/night boundary). Without satellite/NWP cloud-cover forecasts, day-to-day synoptic cloud transitions between t-24 and t are nearly unpredictable from past power alone, so Ridge/HGB add slight nighttime/ramp variance without improving daylight skill.",
+  "generalizability_caveat": "OPSD reflects German national TSO aggregate balancing (~40-80 GW smoothed); UCI Sceaux reflects a single French residence (0-6 kW spiky); neither substitutes for 1-10 MW utility medium-voltage feeder SCADA."
+}

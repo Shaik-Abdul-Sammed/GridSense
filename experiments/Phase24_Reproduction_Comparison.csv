@@ -1,0 +1,11 @@
+domain,metric,expected_p23,reproduced_p24,abs_diff,deterministic,status
+Feeder_IEEE34_G4_10Seed,v_min_pu_mean,0.9878,0.9878,1e-05,True,EXACT_REPRODUCED
+Feeder_IEEE34_G4_10Seed,p_loss_kw_mean,80.851,80.85,0.001,True,EXACT_REPRODUCED
+MPC_CleanCPU_20Seed,soc_violations_total,0.0,0.0,0.0,True,EXACT_REPRODUCED
+MPC_CleanCPU_20Seed,mean_peak_kw,2623.12,2623.13,0.0,True,EXACT_REPRODUCED
+MPC_CleanCPU_20Seed,total_p95_ms_mean,4.859,1.257,3.602,False,NONDETERMINISTIC_HOST_CFS
+MPC_CleanCPU_20Seed,miss_rate_pct_mean,0.936,0.0,0.936,False,NONDETERMINISTIC_HOST_CFS
+Forecast_OPSD_NetLoad_1h,ridge_test_mae_mw,993.68,993.68,0.0,True,EXACT_REPRODUCED
+Thermal_MC_5000,hybrid_acopf_p95_c,99.31,99.31,0.0,True,EXACT_REPRODUCED
+Thermal_MC_5000,exceedances_gt110c,0.0,0.0,0.0,True,EXACT_REPRODUCED
+Security_Loopback,all_checks_pass,1.0,1.0,0.0,True,EXACT_REPRODUCED

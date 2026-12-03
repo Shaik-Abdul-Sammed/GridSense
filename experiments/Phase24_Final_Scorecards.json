@@ -1,0 +1,78 @@
+{
+  "evaluation_date": "2026-12-03",
+  "commit": "research/phase24-adversarial-review-submission-readiness",
+  "policy": "Five strictly independent scorecards; zero cross-subsidy between software simulation and physical hardware deployment.",
+  "scorecard_1_implementation_quality": {
+    "max": 100,
+    "total": 91,
+    "breakdown": {
+      "software_architecture": {"max": 10, "score": 9, "note": "Clean modular core/ solvers, async MPC worker, security & OpenADR isolation"},
+      "physics_implementation": {"max": 15, "score": 14, "note": "Exact 3x3 Carson FBS, CasADi rectangular AC-OPF, OpenDSS parity <=0.00041 pu, RK4<=60s sub-step"},
+      "optimization_control": {"max": 15, "score": 14, "note": "Closed-loop tap-coupled OPF fixes IEEE 13 seed 8; banded/anytime LP fallback"},
+      "reliability_fail_safe": {"max": 15, "score": 13, "note": "4-layer interlocks, sequence fencing, stale expiry, infeasible fallback (-2 for non-RTOS userspace)"},
+      "cybersecurity": {"max": 10, "score": 9, "note": "HMAC grace rotation, CRL, TLS 1.3, XMLDSig, RBAC, hash-chain (-1 loopback only)"},
+      "test_coverage": {"max": 10, "score": 9, "note": "45+ warning-clean unit/invariant/adversarial tests"},
+      "reproducibility": {"max": 15, "score": 14, "note": "Fixed seeds, SHA-256 manifests, script-generated TeX/PDF, clean environment checks"},
+      "code_quality": {"max": 10, "score": 9, "note": "Clean docstrings, resource cleanup, explicit edge checks"}
+    }
+  },
+  "scorecard_2_scientific_validation": {
+    "max": 100,
+    "total": 89,
+    "breakdown": {
+      "experimental_design": {"max": 15, "score": 13, "note": "Multi-feeder 10-seed overload, 20-seed contention, 18 faults, 4-season forecasts"},
+      "baseline_comparisons": {"max": 10, "score": 9, "note": "G0-G4 tiers, sync vs async, Persistence/Weekly/Climatology/Ridge/HGB/MLP"},
+      "statistical_robustness": {"max": 15, "score": 13, "note": "Seed unit, 10k bootstrap, Wilcoxon+t, Holm, LOO; N=10 discrete rank floor noted honestly"},
+      "physical_model_validation": {"max": 15, "score": 12, "note": "OpenDSS parity + DOP853 + Fortescue exact; minus 3 for uncalibrated tank/cell lab constants"},
+      "feeder_validation": {"max": 15, "score": 14, "note": "IEEE 13, 34, 37 OpenDSS 100% converged, 0/30 G4 violations post tap-coupling"},
+      "forecasting_validation": {"max": 10, "score": 9, "note": "8,718h OPSD + 8,504h UCI, zero imputation/target leakage; NWP gap & 11/7 dropna gaps disclosed"},
+      "adversarial_testing": {"max": 10, "score": 10, "note": "18 fault injections, 15 negative security vectors, intentionally infeasible OPF"},
+      "independent_reproducibility": {"max": 10, "score": 9, "note": "Clean re-execution confirmed exact deterministic parity & isolated OS CFS jitter"}
+    }
+  },
+  "scorecard_3_research_contribution": {
+    "max": 100,
+    "total": 83,
+    "breakdown": {
+      "novelty": {"max": 20, "score": 14, "note": "Honest distinction: established OPF/ACI/IEC methods integrated; closed-loop tap coupling & fencing are incremental/integration"},
+      "research_gap": {"max": 10, "score": 9, "note": "Bridges unbalanced OPF, soft-RT safety, conformal forecasting & cyber interlocks in one twin"},
+      "technical_contribution": {"max": 15, "score": 13, "note": "Root-cause IEEE 13/34/37 compliance fixes + sequence-fenced 4-layer async MPC"},
+      "mathematical_rigor": {"max": 10, "score": 9, "note": "Rectangular AC-OPF, Fortescue, RK4 O(h^4) refinement, ACI, Clopper-Pearson"},
+      "experimental_evidence": {"max": 15, "score": 13, "note": "Exhaustive multi-seed SiL evidence; lacks physical HIL experiments (-2)"},
+      "literature_positioning": {"max": 10, "score": 9, "note": "17 Crossref-verified 1991-2026 DOIs correcting prior bibliographic errors"},
+      "generalizability": {"max": 10, "score": 7, "note": "3 IEEE feeders + national/single-house load only; requires MV SCADA & NWP (-3)"},
+      "limitations_and_honesty": {"max": 10, "score": 9, "note": "Full transparency on negative 24h solar, 163ms harness bug, and SiL boundaries"}
+    }
+  },
+  "scorecard_4_publication_readiness": {
+    "max": 100,
+    "total": 89,
+    "breakdown": {
+      "ieee_formatting": {"max": 10, "score": 9, "note": "Zero-warning Tectonic IEEEtran two-column manuscript"},
+      "abstract_contribution_clarity": {"max": 10, "score": 9, "note": "Clear problem, numbers, and explicit SiL scope"},
+      "related_work": {"max": 15, "score": 14, "note": "Updated through 2026 Crossref-verified IEEE Trans / Elsevier"},
+      "methodology": {"max": 15, "score": 14, "note": "23 required sections, complete equations, claims-to-evidence matrix"},
+      "results_and_discussion": {"max": 15, "score": 13, "note": "Before/after IEEE 13, Layer 1-4 breakdown, reproduction comparison table"},
+      "statistical_reporting": {"max": 10, "score": 9, "note": "Mean, SD, Median, IQR, 10k Boot CI, Holm p, Wilson CI"},
+      "references_doi_accuracy": {"max": 10, "score": 9, "note": "100% Crossref-verified author/title/DOI metadata"},
+      "reproducibility": {"max": 10, "score": 8, "note": "Full offline clean-room scripts/manifests (-2 for external download step on full raw OPSD)"},
+      "language_presentation": {"max": 5, "score": 4, "note": "Tight IEEE technical prose and visually inspected pages"}
+    }
+  },
+  "scorecard_5_physical_deployment_readiness": {
+    "max": 100,
+    "total": 4,
+    "breakdown": {
+      "physical_hil_validation": {"max": 20, "score": 0, "note": "Not performed (zero OPAL-RT/Typhoon bench runs)"},
+      "real_inverter_integration": {"max": 15, "score": 0, "note": "Not performed"},
+      "real_battery_validation": {"max": 10, "score": 0, "note": "Not performed (Wang 2011 lit parameters only)"},
+      "transformer_thermal_calibration": {"max": 10, "score": 0, "note": "Not performed (zero oil tank heat-run tests)"},
+      "utility_scada_integration": {"max": 15, "score": 1, "note": "Software Modbus/OpenADR loopback schemas exist (+1 prep); 0 field WAN/VTN tests"},
+      "rtos_validation": {"max": 10, "score": 1, "note": "Userspace async architecture ready (+1 design); 0 RT_PREEMPT/bare-metal ISR tests"},
+      "cybersecurity_certification": {"max": 10, "score": 1, "note": "15/15 software crypto/protocol checks pass (+1 prep); 0 HSM/IEC 62351/OpenADR Alliance certs"},
+      "operational_safety_approval": {"max": 10, "score": 1, "score_note": "Software 4-layer gate logic verified (+1); 0 PE stamp / IEEE 1547 UL 1741 hardware witness tests"}
+    },
+    "summary_note": "Strictly NOT physically deployment-ready (4/100 engineering prep only). Simulation does not substitute for hardware witness certification."
+  },
+  "overall_recommendation": "READY AFTER MINOR REVISION (For Software-in-the-Loop Digital Twin Venue; IEEE Conference / Journal Submission Subject to Explicit SiL Scope & Calibration Disclaimer)"
+}

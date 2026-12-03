@@ -1,0 +1,241 @@
+{
+  "10.1109/jproc.2025.3584656": {
+    "authors": [
+      "Tong Su",
+      "Tong Wu",
+      "Junbo Zhao",
+      "Anna Scaglione",
+      "Le Xie"
+    ],
+    "year": 2025,
+    "venue": "Proceedings of the IEEE",
+    "title": "A Review of Safe Reinforcement Learning Methods for Modern Power Systems",
+    "volume": "113",
+    "issue": "3",
+    "page": "213-255"
+  },
+  "10.1016/j.apenergy.2025.126364": {
+    "authors": [
+      "Mohammad A. Razzaque",
+      "Shafiuzzaman K. Khadem",
+      "Sandipan Patra",
+      "Glory Okwata",
+      "Md. Noor-A-Rahim"
+    ],
+    "year": 2025,
+    "venue": "Applied Energy",
+    "title": "Cybersecurity in vehicle-to-grid (V2G) systems: A systematic review",
+    "volume": "398",
+    "issue": "",
+    "page": "126364"
+  },
+  "10.1016/j.ecmx.2026.102483": {
+    "authors": [
+      "Varathan G.",
+      "Belwin Edward J."
+    ],
+    "year": 2026,
+    "venue": "Energy Conversion and Management: X",
+    "title": "Stochastic multiobjective planning of distributed energy resources in unbalanced distribution networks with phase-wise inverter reactive power coordination",
+    "volume": "32",
+    "issue": "",
+    "page": "102483"
+  },
+  "10.1109/TPWRS.2021.3069781": {
+    "authors": [
+      "Yifei Guo",
+      "Qianzhi Zhang",
+      "Zhaoyu Wang"
+    ],
+    "year": 2021,
+    "venue": "IEEE Transactions on Power Systems",
+    "title": "Cooperative Peak Shaving and Voltage Regulation in Unbalanced Distribution Feeders",
+    "volume": "36",
+    "issue": "6",
+    "page": "5235-5244"
+  },
+  "10.1109/TII.2022.3231409": {
+    "authors": [
+      "Kuldeep Kumar",
+      "Sungwoo Bae"
+    ],
+    "year": 2023,
+    "venue": "IEEE Transactions on Industrial Informatics",
+    "title": "Coordinated Dynamic Power Management for Renewable Energy-Based Grid-Connected Microgrids Using Model Predictive Control",
+    "volume": "19",
+    "issue": "9",
+    "page": "9596-9608"
+  },
+  "10.1109/TSG.2022.3208946": {
+    "authors": [
+      "Yi Yu",
+      "Guo-Ping Liu",
+      "Wenshan Hu"
+    ],
+    "year": 2023,
+    "venue": "IEEE Transactions on Smart Grid",
+    "title": "Coordinated Distributed Predictive Control for Voltage Regulation of DC Microgrids With Communication Delays and Data Loss",
+    "volume": "14",
+    "issue": "3",
+    "page": "1708-1722"
+  },
+  "10.1109/TSG.2023.3253431": {
+    "authors": [
+      "Ehsan Naderi",
+      "Arash Asrari"
+    ],
+    "year": 2023,
+    "venue": "IEEE Transactions on Smart Grid",
+    "title": "Experimental Validation of a Remedial Action via Hardware-in-the-Loop System Against Cyberattacks Targeting a Lab-Scale PV/Wind Microgrid",
+    "volume": "14",
+    "issue": "5",
+    "page": "4060-4072"
+  },
+  "10.1109/TSG.2023.3266253": {
+    "authors": [
+      "Jiefeng Hu",
+      "Yinghao Shan",
+      "Yong Yang",
+      "Alessandra Parisio",
+      "Yong Li",
+      "Nima Amjady",
+      "Syed Islam",
+      "Ka Wai Cheng",
+      "Josep M. Guerrero",
+      "Jos\u00e9 Rodr\u00edguez"
+    ],
+    "year": 2024,
+    "venue": "IEEE Transactions on Smart Grid",
+    "title": "Economic Model Predictive Control for Microgrid Optimization: A Review",
+    "volume": "15",
+    "issue": "1",
+    "page": "472-484"
+  },
+  "10.1109/TII.2024.3396343": {
+    "authors": [
+      "Muhammad Bakr Abdelghany",
+      "Ahmed Al-Durra",
+      "Hatem H. Zeineldin",
+      "Fei Gao"
+    ],
+    "year": 2024,
+    "venue": "IEEE Transactions on Industrial Informatics",
+    "title": "A Coordinated Multitimescale Model Predictive Control for Output Power Smoothing in Hybrid Microgrid Incorporating Hydrogen Energy Storage",
+    "volume": "20",
+    "issue": "9",
+    "page": "10987-11001"
+  },
+  "10.1109/TSG.2025.3526477": {
+    "authors": [
+      "Rahul K. Gupta",
+      "Sherif Fahmy",
+      "Max Chevron",
+      "Riccardo Vasapollo",
+      "Enea Figini",
+      "Mario Paolone"
+    ],
+    "year": 2025,
+    "venue": "IEEE Transactions on Smart Grid",
+    "title": "Grid-Aware Scheduling and Control of Electric Vehicle Charging Stations for Dispatching Active Distribution Networks: Theory and Experimental Validation",
+    "volume": "16",
+    "issue": "2",
+    "page": "1575-1589"
+  },
+  "10.1109/TSG.2025.3526778": {
+    "authors": [
+      "Han Wang",
+      "Cong Bai",
+      "Zhaoyu Wang",
+      "Rajarshi Roychowdhury"
+    ],
+    "year": 2025,
+    "venue": "IEEE Transactions on Smart Grid",
+    "title": "Resilient Preparation and Restoration Strategy for Integrated Electric-Gas Distribution Systems Considering Mobile Energy Storage",
+    "volume": "16",
+    "issue": "2",
+    "page": "1127-1141"
+  },
+  "10.1007/s12532-018-0139-4": {
+    "authors": [
+      "Joel A. E. Andersson",
+      "Joris Gillis",
+      "Greg Horn",
+      "James B. Rawlings",
+      "Moritz Diehl"
+    ],
+    "year": 2018,
+    "venue": "Mathematical Programming Computation",
+    "title": "CasADi: a software framework for nonlinear optimization and optimal control",
+    "volume": "11",
+    "issue": "1",
+    "page": "1-36"
+  },
+  "10.1007/s12532-020-00179-2": {
+    "authors": [
+      "Bartolomeo Stellato",
+      "Goran Banjac",
+      "Paul Goulart",
+      "Alberto Bemporad",
+      "Stephen Boyd"
+    ],
+    "year": 2020,
+    "venue": "Mathematical Programming Computation",
+    "title": "OSQP: an operator splitting solver for quadratic programs",
+    "volume": "12",
+    "issue": "4",
+    "page": "637-672"
+  },
+  "10.1109/SmartGridComm60555.2024.10738106": {
+    "authors": [
+      "Anthony Faustine",
+      "Lucas Pereira"
+    ],
+    "year": 2024,
+    "venue": "2024 IEEE International Conference on Communications, Control, and Computing Technologies for Smart Grids (SmartGridComm)",
+    "title": "Conformal Multilayer Perceptron-Based Probabilistic Net-Load Forecasting for Low-Voltage Distribution Systems with Photovoltaic Generation",
+    "volume": "",
+    "issue": "",
+    "page": "59-64"
+  },
+  "10.1016/j.jpowsour.2010.11.134": {
+    "authors": [
+      "John Wang",
+      "Ping Liu",
+      "Jocelyn Hicks-Garner",
+      "Elena Sherman",
+      "Souren Soukiazian",
+      "Mark Verbrugge",
+      "Harshad Tataria",
+      "James Musser",
+      "Peter Finamore"
+    ],
+    "year": 2011,
+    "venue": "Journal of Power Sources",
+    "title": "Cycle-life model for graphite-LiFePO4 cells",
+    "volume": "196",
+    "issue": "8",
+    "page": "3942-3948"
+  },
+  "10.1109/MPE.2009.934876": {
+    "authors": [
+      "H. Farhangi"
+    ],
+    "year": 2010,
+    "venue": "IEEE Power and Energy Magazine",
+    "title": "The path of the smart grid",
+    "volume": "8",
+    "issue": "1",
+    "page": "18-28"
+  },
+  "10.1109/59.119237": {
+    "authors": [
+      "W.H. Kersting"
+    ],
+    "year": 1991,
+    "venue": "IEEE Transactions on Power Systems",
+    "title": "Radial distribution test feeders",
+    "volume": "6",
+    "issue": "3",
+    "page": "975-985"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "seed8_before_v_max_pu": 1.05197,
+  "seed8_before_bus_phase": "675.2",
+  "seed8_after_v_max_pu": 1.04478,
+  "seed8_after_v_min_pu": 0.95866,
+  "root_cause": "Open-loop AC-OPF assumed fixed reg2=1.0500 pu; under 1.3747x load, OpenDSS RegControl stepped reg2 UP +1 tap (1.05625 pu), pushing lightly-loaded Bus 675 Phase B (with fixed 200 kvar/phase Cap1 + 250 kW BESS export) to 1.05198 pu.",
+  "before_total_violations_10seeds": 1,
+  "after_total_violations_10seeds": 0,
+  "after_all_10_converged": true,
+  "limitation_note": "Closed-loop tap coupling eliminates the excursion in OpenDSS steady-state simulation; real field deployment still requires sub-second LTC state telemetry (DNP3/IEC 61850) between substation regulator controls and OPF."
+}

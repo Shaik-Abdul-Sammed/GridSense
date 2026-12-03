@@ -1,0 +1,7 @@
+{
+  "vectors_tested": 15,
+  "vectors_passed": 15,
+  "all_15_passed": true,
+  "production_scada_or_certification_claimed": false,
+  "boundary_disclosure": "Tests execute over ephemeral localhost 127.0.0.1 sockets and Python cryptography objects; zero hardware HSM, field firewall, or external IEC 62351 / OpenADR Alliance lab certification is claimed."
+}
