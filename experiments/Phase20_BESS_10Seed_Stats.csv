@@ -1,0 +1,5 @@
+strategy,peak_mean_kw,peak_sd_kw,worst_peak_kw,deg_mean_usd,p50_ms_mean,paired_diff_vs_consensus_kw,wilcoxon_p_vs_consensus,feasibility_pct
+A. Consensus Dispatch,2700.0,0.0,2700.0,36.88,0.017,0.0,1.0,100.0
+C. Robust LP MPC,2576.28,9.72,2590.07,45.04,16.472,-123.72,0.00195,100.0
+D. Reduced-Order Warm LP,2576.28,9.72,2590.07,44.94,12.173,-123.72,0.00195,100.0
+F. Hierarchical Dual-Tier MPC,2492.83,14.41,2512.44,41.48,0.093,-207.17,0.00195,100.0

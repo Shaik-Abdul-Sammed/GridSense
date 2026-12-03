@@ -18,9 +18,13 @@ import time
 
 from core.physics_engine import ACNetworkPhysics, TransformerThermalModel
 from core.bess_controller import BESSController, AblationBenchmark
-from core.bess_optimizer import build_causal_netload_forecast
+from core.bess_optimizer import build_causal_netload_forecast, MultiBESSCoordinator
+from core.battery_thermal_validation import LiteratureBatteryAgingModel
+from core.openadr_interop import verify_openleadr_schema_and_xmldsig
 from core.modbus_security import (
-    ModbusTCPCodec, HMACAuthenticator, verify_tls13_modbus_transport, verify_tls_downgrade_and_cert_rejection
+    ModbusTCPCodec, HMACAuthenticator, verify_tls13_modbus_transport,
+    verify_tls_downgrade_and_cert_rejection, verify_mtls_expired_and_revocation,
+    load_hmac_key_fail_closed
 )
 
 
@@ -255,6 +259,34 @@ class TestModbusSecurity(unittest.TestCase):
         f_a = build_causal_netload_forecast(dem_a, pv_a, horizon_steps=16, seed=42)
         f_b = build_causal_netload_forecast(dem_b, pv_a, horizon_steps=16, seed=42)
         np.testing.assert_allclose(f_a[0], f_b[0], atol=1e-9)
+
+    def test_mtls_crl_and_openleadr_xmldsig(self):
+        mtls = verify_mtls_expired_and_revocation()
+        self.assertTrue(mtls["mtls_authorized_passed"])
+        self.assertTrue(mtls["missing_client_cert_rejected"])
+        self.assertTrue(mtls["revoked_serial_blocked"])
+        self.assertTrue(mtls["expired_cert_rejected"])
+        with self.assertRaises(EnvironmentError):
+            load_hmac_key_fail_closed("UNSET_GRIDSENSE_TEST_KEY")
+        oadr = verify_openleadr_schema_and_xmldsig()
+        self.assertTrue(oadr["xmldsig_verified"])
+        self.assertTrue(oadr["xmldsig_tamper_rejected"])
+
+    def test_realtime_mpc_and_fallback_safety(self):
+        hours = np.linspace(0, 24, 96)
+        demand = 3715.0 * (0.55 + 0.35 * np.sin(np.pi * (hours - 5) / 14).clip(min=0) + 0.30 * np.exp(-((hours - 19.5) / 2.2) ** 2))
+        pv = 2400.0 * np.sin(np.pi * (hours - 6) / 12).clip(min=0) ** 1.2
+        rt = MultiBESSCoordinator().run_realtime_mpc_comparison(demand, pv, deadline_ms=20.0)
+        self.assertGreater(rt["G. Fault-Injected Safe Fallback"]["fallback_activations"], 0)
+        self.assertEqual(rt["F. Hierarchical Dual-Tier MPC"]["feasible_rate_pct"], 100.0)
+        self.assertLess(rt["F. Hierarchical Dual-Tier MPC"]["p50_step_ms"], 5.0)
+
+    def test_literature_battery_sensitivity(self):
+        lit = LiteratureBatteryAgingModel()
+        r_cold = lit.evaluate_degradation(4500.0, 1500.0, 0.80, 0.50, 0.50, 0.0, soh_pct=100.0)
+        r_hot = lit.evaluate_degradation(4500.0, 1500.0, 0.80, 0.50, 0.50, 45.0, soh_pct=80.0)
+        self.assertGreater(r_cold["r_int_pu"], 0.025)  # Arrhenius cold polarization
+        self.assertGreater(r_hot["total_fade_pct"], r_cold["total_fade_pct"])
 
 
 if __name__ == "__main__":

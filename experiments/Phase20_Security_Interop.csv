@@ -1,0 +1,10 @@
+layer,check,result,passed
+Transport Confidentiality,TLS 1.3 Loopback,TLSv1.3 (TLS_AES_256_GCM_SHA384),True
+Transport Downgrade,TLS 1.2 Downgrade Block,ssl.SSLError Blocked,True
+PKI Trust,Untrusted CA Rejection,SSLCertVerificationError,True
+Mutual Auth (mTLS),Client Cert Verified,AUTHORIZED,True
+Mutual Auth (mTLS),Missing Client Cert Blocked,ssl.SSLError Blocked,True
+PKI Expiration,Expired X.509 Cert Blocked,SSLCertVerificationError,True
+PKI Revocation,Revoked Serial CRL Block,REVOKED Blocked,True
+Key Storage Policy,Fail-Closed Env Loader,Refuses <256-bit/Default Key,True
+OpenLEADR + XMLDSig,OpenLEADR 0.5.36 XMLDSig + Tamper,"Verified=True, TamperBlocked=True",True

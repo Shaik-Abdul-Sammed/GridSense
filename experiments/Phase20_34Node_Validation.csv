@@ -1,0 +1,7 @@
+scenario,converged,iters,runtime_ms,v_min_pu,v_max_pu,max_vuf_pct,p_loss_kw,q_loss_kvar,max_neutral_a,p_balance_err_kw,opendss_diff
+1. Mod1 Nominal (OpenDSS Taps),True,10,51.19,0.9233,1.0489,1.216,273.12,35.77,12.9,1e-05,max dV=0.00035 pu (DSS=273.51 kW)
+2. Light Loading (0.5x),True,8,40.2,1.0138,1.1688,1.282,89.95,-113.76,6.0,0.0,-
+3. Heavy Overload (1.25x),True,13,108.33,0.8409,1.0479,1.541,432.7,157.2,16.7,2e-05,-
+4. Regulators Flat (1.0 pu),True,11,67.76,0.7853,1.0486,1.596,229.6,15.4,13.6,1e-05,-
+5. Capacitors OFF (C844/C848 Off),True,11,74.34,0.8853,1.048,1.28,340.24,84.21,13.9,3e-05,-
+6. DER+BESS Support (Heavy 1.25x),True,10,70.4,0.9426,1.0669,1.426,197.09,-15.76,17.0,0.0,-

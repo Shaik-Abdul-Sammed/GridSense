@@ -34,3 +34,7 @@ train_v2.csv
 .idea/
 .DS_Store
 Thumbs.db
+
+# Large downloaded raw archives (>5 MB)
+external_data/load_datasets/household_power_consumption.txt
+external_data/load_datasets/uci_household_power_consumption.zip

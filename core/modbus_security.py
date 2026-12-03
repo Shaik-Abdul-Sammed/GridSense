@@ -26,7 +26,12 @@ import subprocess
 import tempfile
 import threading
 import os
+import datetime
 from typing import Dict, Set, Tuple, Optional
+from cryptography import x509
+from cryptography.x509.oid import NameOID
+from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.asymmetric import ec
 
 
 def np_clip(val: float, low: float, high: float) -> float:
@@ -344,3 +349,184 @@ def verify_tls_downgrade_and_cert_rejection() -> Dict[str, bool]:
             "tls12_downgrade_rejected": downgrade_rejected,
             "untrusted_cert_rejected": untrusted_cert_rejected,
         }
+
+
+def _issue_ecdsa_cert(
+    common_name: str,
+    issuer_name: x509.Name,
+    issuer_key: ec.EllipticCurvePrivateKey,
+    valid_from: datetime.datetime,
+    valid_to: datetime.datetime,
+    serial: int,
+    is_ca: bool = False,
+) -> Tuple[ec.EllipticCurvePrivateKey, x509.Certificate, bytes, bytes]:
+    key = ec.generate_private_key(ec.SECP256R1())
+    subj = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, common_name)])
+    builder = (
+        x509.CertificateBuilder()
+        .subject_name(subj)
+        .issuer_name(issuer_name if not is_ca else subj)
+        .public_key(key.public_key())
+        .serial_number(serial)
+        .not_valid_before(valid_from)
+        .not_valid_after(valid_to)
+        .add_extension(x509.BasicConstraints(ca=is_ca, path_length=None), critical=True)
+        .add_extension(x509.SubjectAlternativeName([x509.DNSName("localhost")]), critical=False)
+    )
+    signer = key if is_ca else issuer_key
+    cert = builder.sign(signer, hashes.SHA256())
+    key_pem = key.private_bytes(
+        serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()
+    )
+    cert_pem = cert.public_bytes(serialization.Encoding.PEM)
+    return key, cert, key_pem, cert_pem
+
+
+def verify_mtls_expired_and_revocation() -> Dict[str, bool]:
+    """
+    Phase 8 Mutual TLS (mTLS), Certificate Expiration, and Serial Revocation Enforcement:
+    1. Mutual TLS authorized handshake succeeds (server verifies client CA).
+    2. Unauthenticated client without client certificate is REJECTED (ssl.SSLError).
+    3. Expired server certificate (not_valid_after in the past) is REJECTED (SSLCertVerificationError).
+    4. CA-signed client certificate whose serial is listed in server revocation set is REJECTED.
+    """
+    now = datetime.datetime.now(datetime.timezone.utc)
+    ca_key, ca_cert, _, ca_pem = _issue_ecdsa_cert(
+        "GridSense-CA", x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "GridSense-CA")]),
+        None, now - datetime.timedelta(days=10), now + datetime.timedelta(days=30), 1001, is_ca=True
+    )
+    _, _, srv_key_pem, srv_cert_pem = _issue_ecdsa_cert(
+        "localhost", ca_cert.subject, ca_key, now - datetime.timedelta(days=1), now + datetime.timedelta(days=10), 2001
+    )
+    _, _, cli_key_pem, cli_cert_pem = _issue_ecdsa_cert(
+        "gs-ven-client", ca_cert.subject, ca_key, now - datetime.timedelta(days=1), now + datetime.timedelta(days=10), 3001
+    )
+    _, _, rev_key_pem, rev_cert_pem = _issue_ecdsa_cert(
+        "gs-revoked-client", ca_cert.subject, ca_key, now - datetime.timedelta(days=1), now + datetime.timedelta(days=10), 9999
+    )
+    _, _, exp_key_pem, exp_cert_pem = _issue_ecdsa_cert(
+        "localhost", ca_cert.subject, ca_key, now - datetime.timedelta(days=10), now - datetime.timedelta(days=1), 4001
+    )
+
+    revoked_serials: Set[str] = {format(9999, "X")}
+
+    with tempfile.TemporaryDirectory() as tmpdir:
+        paths = {}
+        for name, data in [
+            ("ca.pem", ca_pem), ("srv.key", srv_key_pem), ("srv.crt", srv_cert_pem),
+            ("cli.key", cli_key_pem), ("cli.crt", cli_cert_pem),
+            ("rev.key", rev_key_pem), ("rev.crt", rev_cert_pem),
+            ("exp.key", exp_key_pem), ("exp.crt", exp_cert_pem),
+        ]:
+            p = os.path.join(tmpdir, name)
+            with open(p, "wb") as f:
+                f.write(data)
+            paths[name] = p
+
+        # Server with CERT_REQUIRED mTLS
+        srv_ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        srv_ctx.minimum_version = ssl.TLSVersion.TLSv1_3
+        srv_ctx.verify_mode = ssl.CERT_REQUIRED
+        srv_ctx.load_cert_chain(paths["srv.crt"], paths["srv.key"])
+        srv_ctx.load_verify_locations(cafile=paths["ca.pem"])
+
+        srv_sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        srv_sock.bind(("127.0.0.1", 0))
+        srv_sock.listen(5)
+        port = srv_sock.getsockname()[1]
+
+        def run_mtls_server(n_accepts: int):
+            for _ in range(n_accepts):
+                try:
+                    c, _ = srv_sock.accept()
+                    with srv_ctx.wrap_socket(c, server_side=True) as tc:
+                        peer = tc.getpeercert()
+                        ser = str(peer.get("serialNumber", "")).upper().lstrip("0")
+                        if ser in revoked_serials:
+                            tc.sendall(b"REVOKED")
+                        else:
+                            tc.sendall(b"AUTHORIZED")
+                except Exception:
+                    pass
+
+        t = threading.Thread(target=run_mtls_server, args=(3,), daemon=True)
+        t.start()
+
+        # 1. Valid mTLS client
+        cli_ok = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+        cli_ok.minimum_version = ssl.TLSVersion.TLSv1_3
+        cli_ok.load_verify_locations(cafile=paths["ca.pem"])
+        cli_ok.load_cert_chain(paths["cli.crt"], paths["cli.key"])
+        mtls_authorized = False
+        with socket.create_connection(("127.0.0.1", port)) as s:
+            with cli_ok.wrap_socket(s, server_hostname="localhost") as ts:
+                mtls_authorized = (ts.recv(64) == b"AUTHORIZED")
+
+        # 2. Client with NO certificate rejected
+        cli_nocert = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+        cli_nocert.minimum_version = ssl.TLSVersion.TLSv1_3
+        cli_nocert.load_verify_locations(cafile=paths["ca.pem"])
+        missing_client_rejected = False
+        try:
+            with socket.create_connection(("127.0.0.1", port)) as s:
+                with cli_nocert.wrap_socket(s, server_hostname="localhost") as ts:
+                    ts.recv(64)
+        except ssl.SSLError:
+            missing_client_rejected = True
+
+        # 3. Revoked serial rejected at application policy check
+        cli_rev = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+        cli_rev.minimum_version = ssl.TLSVersion.TLSv1_3
+        cli_rev.load_verify_locations(cafile=paths["ca.pem"])
+        cli_rev.load_cert_chain(paths["rev.crt"], paths["rev.key"])
+        revoked_serial_blocked = False
+        with socket.create_connection(("127.0.0.1", port)) as s:
+            with cli_rev.wrap_socket(s, server_hostname="localhost") as ts:
+                revoked_serial_blocked = (ts.recv(64) == b"REVOKED")
+
+        t.join(timeout=2.0)
+        srv_sock.close()
+
+        # 4. Expired server certificate rejected
+        exp_ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        exp_ctx.minimum_version = ssl.TLSVersion.TLSv1_3
+        exp_ctx.load_cert_chain(paths["exp.crt"], paths["exp.key"])
+        exp_sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        exp_sock.bind(("127.0.0.1", 0))
+        exp_sock.listen(1)
+        eport = exp_sock.getsockname()[1]
+
+        def run_exp():
+            try:
+                c, _ = exp_sock.accept()
+                with exp_ctx.wrap_socket(c, server_side=True):
+                    pass
+            except Exception:
+                pass
+
+        te = threading.Thread(target=run_exp, daemon=True)
+        te.start()
+        expired_cert_rejected = False
+        try:
+            with socket.create_connection(("127.0.0.1", eport)) as s:
+                with cli_nocert.wrap_socket(s, server_hostname="localhost"):
+                    pass
+        except ssl.SSLCertVerificationError:
+            expired_cert_rejected = True
+        te.join(timeout=1.0)
+        exp_sock.close()
+
+        return {
+            "mtls_authorized_passed": mtls_authorized,
+            "missing_client_cert_rejected": missing_client_rejected,
+            "revoked_serial_blocked": revoked_serial_blocked,
+            "expired_cert_rejected": expired_cert_rejected,
+        }
+
+
+def load_hmac_key_fail_closed(env_var: str = "GRIDSENSE_HMAC_KEY") -> bytes:
+    """Audits key storage separation: fails closed unless a >=256-bit key is provisioned externally."""
+    raw = os.environ.get(env_var, "")
+    if len(raw.encode("utf-8")) < 32:
+        raise EnvironmentError(f"{env_var} missing or shorter than 256 bits (32 bytes); refusing default weak key.")
+    return raw.encode("utf-8")

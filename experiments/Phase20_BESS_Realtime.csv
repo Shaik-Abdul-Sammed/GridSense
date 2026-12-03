@@ -1,0 +1,8 @@
+strategy,peak_demand_kw,par_ratio,overload_hours,feeder_losses_kw_at_peak,v_min_pu_at_peak,voltage_violations_at_peak,throughput_kwh,observed_dod,degradation_cost_usd,final_soc_mean,exec_time_ms,p50_step_ms,p95_step_ms,worst_step_ms,deadline_misses,deadline_miss_pct,fallback_activations,feasible_rate_pct
+A. Consensus Dispatch,2700.0,1.346,0.0,101.57,0.9417,12,2788.4,0.31,36.88,0.564,4.82,0.02,0.138,0.182,0,0.0,0,100.0
+B. Deterministic LP MPC,2623.52,1.348,0.0,96.29,0.9414,11,5657.4,0.443,40.66,0.24,1556.72,14.804,28.164,47.901,13,13.54,0,100.0
+C. Robust LP MPC,2575.44,1.321,0.0,92.62,0.9439,10,6927.7,0.57,45.02,0.24,2071.57,20.17,35.102,53.98,49,51.04,0,100.0
+D. Reduced-Order Warm LP,2575.44,1.321,0.0,92.32,0.9456,10,6927.7,0.57,44.93,0.24,1155.43,9.303,29.564,36.443,13,13.54,0,100.0
+E. Voltage-Constrained MPC,2622.06,1.347,0.0,96.15,0.9415,11,5657.4,0.431,40.4,0.24,1708.81,13.831,35.637,51.578,21,21.88,0,100.0
+F. Hierarchical Dual-Tier MPC,2491.29,1.278,0.0,93.01,0.9421,6,5758.5,0.487,41.57,0.251,298.96,0.091,13.178,21.156,1,1.04,0,100.0
+G. Fault-Injected Safe Fallback,3099.89,1.597,0.5,137.54,0.9284,16,3520.5,0.26,36.8,0.24,874.98,10.342,22.716,25.564,12,12.5,32,100.0

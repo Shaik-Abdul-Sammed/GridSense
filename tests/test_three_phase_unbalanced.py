@@ -113,6 +113,22 @@ class TestIEEE13NodeUnbalanced(unittest.TestCase):
         self.assertAlmostEqual(r1["p_loss_kw"], r2["p_loss_kw"], places=2)
         self.assertAlmostEqual(r1["v_min_pu"], r2["v_min_pu"], places=3)
 
+    def test_canonical_zip_delta_13node_and_ieee34_validation(self):
+        from core.ieee34_feeder import IEEE34NodeUnbalancedFeeder
+        f_zip = IEEE13NodeUnbalancedFeeder(
+            load_model="canonical_zip_delta", use_bus_670=True, mtx606_edition="2016", include_line_shunts=True
+        )
+        r13 = f_zip.solve_power_flow(tolerance_pu=1e-8)
+        self.assertTrue(r13["converged"])
+        self.assertLess(r13["power_balance_error_kw"], 1e-2)
+        self.assertLess(abs(r13["p_loss_kw"] - 110.50), 1.0)  # Matches OpenDSS IEEE13Nodeckt 110.50 kW
+
+        f34 = IEEE34NodeUnbalancedFeeder()
+        r34 = f34.solve_power_flow(tolerance_pu=1e-8)
+        self.assertTrue(r34["converged"])
+        self.assertLess(r34["power_balance_error_kw"], 1e-2)
+        self.assertLess(abs(r34["p_loss_kw"] - 273.51), 1.0)  # Matches OpenDSS ieee34Mod1 273.51 kW
+
 
 if __name__ == "__main__":
     unittest.main()
