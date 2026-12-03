@@ -1,0 +1,12 @@
+scenario,converged,iters,runtime_ms,v_min_pu,v_max_pu,max_vuf_pct,p_loss_kw,q_loss_kvar,max_neutral_a,ampacity_violations,p_balance_err_kw
+1. Nominal Base (1.0x),True,11,12.34,0.9556,1.0446,1.634,117.41,338.72,307.3,1,1e-05
+2. Light Loading (0.5x),True,7,7.36,1.0329,1.0562,0.659,24.29,68.14,123.4,0,1e-05
+3. Heavy Loading (1.2x),True,13,14.24,0.9167,1.0426,2.304,182.89,530.57,399.0,3,2e-05
+4. Peak Overload (1.35x),True,15,15.1,0.8839,1.0419,2.93,246.13,716.81,476.9,5,3e-05
+5. Extreme Overload (1.5x),True,18,17.97,0.8462,1.0422,3.705,324.97,950.26,566.6,5,4e-05
+6. True Balanced Proxy (No Reg/Mut),True,11,15.4,0.87,0.924,0.0,231.36,672.55,0.0,1,0.0002
+7. Capacitors Switched OFF,True,10,11.52,0.9208,1.0292,1.795,143.02,417.1,348.0,1,5e-05
+8. Regulator Tap -5% Sag Test,True,14,15.28,0.8011,0.9454,3.135,163.56,475.85,390.0,1,3e-05
+9. 1-Ph PV (+400 kW Ph-A),True,11,12.51,0.9697,1.0458,2.037,95.01,278.1,234.4,1,2e-05
+10. 3-Ph PV + Ph-Targeted BESS,True,9,8.54,0.9621,1.0488,0.52,104.68,272.85,357.7,2,2e-05
+11. Phase-Specific BESS Only (1.35x),True,11,10.21,0.9476,1.0406,0.948,169.55,484.04,359.5,2,1e-05

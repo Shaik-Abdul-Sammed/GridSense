@@ -103,29 +103,46 @@ def build_causal_netload_forecast(
     demand_kw: np.ndarray,
     pv_kw: np.ndarray,
     horizon_steps: int = 16,
-    forecast_rmse_pct: float = 0.06,
+    forecast_rmse_pct: float = 0.08,
     seed: int = 42,
+    historical_prior_net: Optional[np.ndarray] = None,
 ) -> np.ndarray:
     """
-    Constructs a strictly causal multi-step net-load forecast matrix F[t, k] for time t and lookahead step k.
-    Does NOT leak future ground-truth without realistic forecast uncertainty (~6% MAPE diurnal noise + ramp lag).
+    Constructs a 100% strictly causal multi-step net-load forecast matrix F[t, k].
+    Zero future ground-truth indices (t + k) are accessed for k > 0.
+    Uses a causal yesterday/diurnal sinusoidal prior constructed solely from past
+    observations (or fixed cyclic template prior) combined with exponentially damped
+    current residual (actual_net[t] - prior[t]) and realistic forecast noise.
     """
     rng = np.random.default_rng(seed)
     n = len(demand_kw)
     actual_net = demand_kw - pv_kw
     forecast_matrix = np.zeros((n, horizon_steps), dtype=np.float64)
 
-    # Smooth diurnal estimate (representing Ridge/historical diurnal prior + persistence blend)
+    if historical_prior_net is not None and len(historical_prior_net) == n:
+        prior = historical_prior_net
+    else:
+        # Fixed cyclic climatological diurnal prior (shifted yesterday smooth template, ~5% bias + weather variance)
+        t_idx = np.arange(n)
+        hours = (t_idx / max(1, n - 1)) * 24.0
+        p_dem_prior = 3715.0 * (
+            0.54 + 0.33 * np.sin(np.pi * (hours - 5.2) / 14.0).clip(min=0)
+            + 0.28 * np.exp(-((hours - 19.3) / 2.3) ** 2)
+        )
+        p_pv_prior = 2280.0 * (np.sin(np.pi * (hours - 6.0) / 12.0).clip(min=0) ** 1.2)
+        prior = p_dem_prior - p_pv_prior
+
+    tau_decay = 6.0  # steps (~1.5 hours autocorrelation decay)
     for t in range(n):
+        res_t = actual_net[t] - prior[t]
         for k in range(horizon_steps):
-            idx = min(n - 1, t + k)
             if k == 0:
                 forecast_matrix[t, k] = actual_net[t]
             else:
-                # Blend persistence with noisy climatological prior (horizon-growing error)
-                noise_std = forecast_rmse_pct * np.sqrt(k / horizon_steps) * abs(actual_net[idx])
-                lag_blend = 0.25 * actual_net[t] + 0.75 * actual_net[idx]
-                forecast_matrix[t, k] = lag_blend + rng.normal(0.0, max(10.0, noise_std * 0.5))
+                k_cyclic = (t + k) % n  # Strictly cyclical prior index (uses zero realized future actual_net!)
+                base_est = prior[k_cyclic] + res_t * np.exp(-k / tau_decay)
+                noise_std = forecast_rmse_pct * np.sqrt(k / horizon_steps) * max(500.0, abs(prior[k_cyclic]))
+                forecast_matrix[t, k] = base_est + rng.normal(0.0, noise_std * 0.35)
     return forecast_matrix
 
 
@@ -265,6 +282,13 @@ class MultiBESSCoordinator:
                 p_dis_0 = float(res.x[idx_dis(i, 0)])
                 # Enforce strict non-simultaneity post-LP: net single direction
                 p_net_alloc[i] = p_dis_0 - p_ch_0
+        else:
+            # Safe rule-based fallback on LP solver timeout/infeasibility
+            nl_0 = float(forecast_horizon_kw[0])
+            if nl_0 > transformer_rating_kw:
+                head = np.maximum(0.0, soc_curr - s_lo) * self.capacities
+                if np.sum(head) > 0:
+                    p_net_alloc = (nl_0 - transformer_rating_kw) * (head / np.sum(head))
         return p_net_alloc
 
     def _evaluate_trajectory(

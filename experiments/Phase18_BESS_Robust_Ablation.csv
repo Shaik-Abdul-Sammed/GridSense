@@ -1,10 +1,10 @@
 strategy_or_ablation,peak_demand_kw,par_ratio,overload_hours,feeder_losses_kw_at_peak,v_min_pu_at_peak,voltage_violations_at_peak,throughput_kwh,observed_dod,degradation_cost_usd,final_soc_mean,exec_time_ms,peak_mem_kb
-Strategy A (Uncontrolled),3157.23,1.589,2.5,143.04,0.9271,16,0.0,0.0,35.44,0.5,0.08,735.2
-Strategy B (Static Threshold),2750.0,1.352,0.0,105.73,0.94,14,3084.8,0.4,37.83,0.692,15.14,735.2
-Strategy C (Naive Reactive),3148.09,1.626,0.75,142.16,0.9273,16,1222.0,0.26,35.96,0.24,16.59,735.2
-Strategy D (Causal Forecast),2757.09,1.365,0.0,107.34,0.9369,14,3422.8,0.4,38.1,0.62,34.8,735.2
-Strategy E (GridSense P14),2700.0,1.346,0.0,101.57,0.9417,12,2788.4,0.31,36.88,0.564,22.86,735.2
-Strategy F (SoC Consensus),2700.0,1.346,0.0,101.57,0.9417,12,2788.4,0.315,36.92,0.564,21.96,735.2
-Strategy G (LP Rolling MPC),2660.36,1.369,0.0,103.41,0.9353,12,4482.6,0.342,38.15,0.24,3263.85,735.2
-Strategy H (Robust Uncertainty MPC),2693.17,1.383,0.0,101.97,0.942,12,5906.7,0.475,41.5,0.24,2764.05,735.2
-Ablation: Delayed Telemetry (Lag-1 Stress),2856.17,1.473,0.0,-,-,-,-,-,-,0.254,10.5,735.2
+Strategy A (Uncontrolled),3157.23,1.589,2.5,143.04,0.9271,16,0.0,0.0,35.44,0.5,0.07,731.0
+Strategy B (Static Threshold),2750.0,1.352,0.0,105.73,0.94,14,3084.8,0.4,37.83,0.692,10.9,731.0
+Strategy C (Naive Reactive),3148.09,1.626,0.75,142.16,0.9273,16,1222.0,0.26,35.96,0.24,9.16,731.0
+Strategy D (Causal Forecast),2757.09,1.365,0.0,107.34,0.9369,14,3422.8,0.4,38.1,0.62,14.69,731.0
+Strategy E (GridSense P14),2700.0,1.346,0.0,101.57,0.9417,12,2788.4,0.31,36.88,0.564,13.81,731.0
+Strategy F (SoC Consensus),2700.0,1.346,0.0,101.57,0.9417,12,2788.4,0.315,36.92,0.564,16.13,731.0
+Strategy G (LP Rolling MPC),2660.36,1.369,0.0,103.41,0.9353,12,4482.6,0.342,38.15,0.24,2262.0,731.0
+Strategy H (Robust Uncertainty MPC),2693.17,1.383,0.0,101.97,0.942,12,5906.7,0.475,41.5,0.24,2772.61,731.0
+Ablation: Delayed Telemetry (Lag-1 Stress),2856.17,1.473,0.0,-,-,-,-,-,-,0.254,10.5,731.0

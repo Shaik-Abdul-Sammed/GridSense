@@ -97,15 +97,26 @@ class OpenADRVENClient:
 
         ev = payload["oadrDistributeEvent"]["events"][0]
         ev_id = ev["eventDescriptor"]["eventID"]
+        mod_num = int(ev["eventDescriptor"].get("modificationNumber", 0))
         status = ev["eventDescriptor"]["eventStatus"]
         curtail_kw = float(ev["eiEventSignals"][0]["intervals"][0].get("curtailmentKw", 0.0))
+
+        # Idempotent duplicate event handling (same eventID + same modificationNumber)
+        if ev_id in self.active_events and self.active_events[ev_id].get("mod") == mod_num and status != "cancelled":
+            self.audit_log.append({"eventID": ev_id, "status": "DUPLICATE_IGNORED", "ts": time.time()})
+            return {"oadrCreatedEvent": {"responseCode": "200", "eventID": ev_id, "optType": "optIn", "duplicate": True}}
 
         if status == "cancelled":
             self.active_events.pop(ev_id, None)
             self.audit_log.append({"eventID": ev_id, "status": "CANCELLED", "ts": time.time()})
             return {"oadrCreatedEvent": {"responseCode": "200", "eventID": ev_id, "optType": "optOut"}}
 
-        self.active_events[ev_id] = {"curtailment_kw": curtail_kw, "status": status}
+        # Opt-out safety override if requested curtailment exceeds controllable resource limit (>1500 kW)
+        if curtail_kw > 1500.0 or curtail_kw < 0.0:
+            self.audit_log.append({"eventID": ev_id, "status": "OPT_OUT_CAPACITY", "curtailment_kw": curtail_kw, "ts": time.time()})
+            return {"oadrCreatedEvent": {"schemaVersion": "2.0b", "venID": self.ven_id, "responseCode": "200", "eventID": ev_id, "optType": "optOut"}}
+
+        self.active_events[ev_id] = {"curtailment_kw": curtail_kw, "status": status, "mod": mod_num}
         self.audit_log.append({"eventID": ev_id, "status": "OPT_IN", "curtailment_kw": curtail_kw, "ts": time.time()})
         return {
             "oadrCreatedEvent": {

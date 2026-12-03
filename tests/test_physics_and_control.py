@@ -18,7 +18,10 @@ import time
 
 from core.physics_engine import ACNetworkPhysics, TransformerThermalModel
 from core.bess_controller import BESSController, AblationBenchmark
-from core.modbus_security import ModbusTCPCodec, HMACAuthenticator, verify_tls13_modbus_transport
+from core.bess_optimizer import build_causal_netload_forecast
+from core.modbus_security import (
+    ModbusTCPCodec, HMACAuthenticator, verify_tls13_modbus_transport, verify_tls_downgrade_and_cert_rejection
+)
 
 
 class TestACNetworkPhysics(unittest.TestCase):
@@ -235,10 +238,23 @@ class TestModbusSecurity(unittest.TestCase):
         ok_rot, _ = rot_auth.verify_payload(adu, sig_old, ts_old, current_time=ts_old + 0.5)
         self.assertTrue(ok_rot)
 
-        # TLS 1.3 encrypted loopback verification
+        # TLS 1.3 encrypted loopback verification + TLS 1.2 downgrade & cert checks
         tls_res = verify_tls13_modbus_transport(adu + sig_old)
         self.assertEqual(tls_res["tls_version"], "TLSv1.3")
         self.assertTrue(tls_res["payload_match"])
+        sec_checks = verify_tls_downgrade_and_cert_rejection()
+        self.assertTrue(sec_checks["tls12_downgrade_rejected"])
+        self.assertTrue(sec_checks["untrusted_cert_rejected"])
+
+    def test_forecast_strict_causality_no_future_leakage(self):
+        # Prove changing future realized load at t > 0 has ZERO effect on forecast computed at t = 0
+        dem_a = np.full(96, 2500.0)
+        pv_a = np.zeros(96)
+        dem_b = np.copy(dem_a)
+        dem_b[1:] = 9999.0 # Massive future shock at t >= 1
+        f_a = build_causal_netload_forecast(dem_a, pv_a, horizon_steps=16, seed=42)
+        f_b = build_causal_netload_forecast(dem_b, pv_a, horizon_steps=16, seed=42)
+        np.testing.assert_allclose(f_a[0], f_b[0], atol=1e-9)
 
 
 if __name__ == "__main__":

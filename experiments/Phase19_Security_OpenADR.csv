@@ -1,0 +1,6 @@
+test,result,latency_ms,status
+TLS 1.3 Loopback Transport,TLSv1.3 (TLS_AES_256_GCM_SHA384),8.574,True
+TLS 1.2 Downgrade Attack,Handshake Blocked,<2.0,True
+Untrusted CA Cert Rejection,SSLCertVerificationError,<2.0,True
+OpenADR Duplicate Idempotency,Ignored dup=True,<0.05,True
+OpenADR Overcapacity optOut,optOut,<0.05,True

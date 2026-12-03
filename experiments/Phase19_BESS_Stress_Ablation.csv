@@ -1,0 +1,11 @@
+condition,peak_kw,par,overload_h,deg_usd,time_ms
+Strategy A (Uncontrolled),3157.23,1.589,2.5,35.44,0.05
+Strategy B (Static Threshold),2750.0,1.352,0.0,37.83,11.38
+Strategy C (Naive Reactive),3148.09,1.626,0.75,35.96,7.59
+Strategy D (Causal Forecast),2757.09,1.365,0.0,38.1,20.19
+Strategy E (GridSense P14),2700.0,1.346,0.0,36.88,26.85
+Strategy F (SoC Consensus),2700.0,1.346,0.0,36.92,19.79
+Strategy G (LP Rolling MPC),2623.52,1.348,0.0,40.66,1634.49
+Strategy H (Robust Uncertainty MPC),2503.64,1.284,0.0,44.99,3672.2
+Robust LP MPC (5-Seed Mean +/- SD),2576.9 +/- 11.4,1.322 +/- 0.006,0.0,45.03 +/- 0.01,1839.2
+Stress: 1 BESS Offline + 80% SOH,2700.0,1.363,0.0,21.09,33.92

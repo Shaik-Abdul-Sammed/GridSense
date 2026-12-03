@@ -269,3 +269,78 @@ def verify_tls13_modbus_transport(payload: bytes) -> Dict[str, any]:
             "payload_match": received.get("data") == payload,
             "latency_ms": round(handshake_and_send_ms, 3),
         }
+
+
+def verify_tls_downgrade_and_cert_rejection() -> Dict[str, bool]:
+    """
+    Verifies TLS 1.3 security guarantees on localhost sockets:
+    1. TLS 1.2 downgrade attempt is REJECTED by TLSv1.3-minimum server.
+    2. Untrusted/wrong CA certificate is REJECTED by client verification.
+    """
+    with tempfile.TemporaryDirectory() as tmpdir:
+        cert_file = os.path.join(tmpdir, "cert.pem")
+        key_file = os.path.join(tmpdir, "key.pem")
+        bad_cert = os.path.join(tmpdir, "bad_cert.pem")
+        bad_key = os.path.join(tmpdir, "bad_key.pem")
+        for cf, kf in [(cert_file, key_file), (bad_cert, bad_key)]:
+            subprocess.run(
+                [
+                    "openssl", "req", "-x509", "-newkey", "ec",
+                    "-pkeyopt", "ec_paramgen_curve:prime256v1",
+                    "-keyout", kf, "-out", cf, "-days", "1", "-nodes", "-subj", "/CN=localhost"
+                ],
+                check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+            )
+
+        srv_ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        srv_ctx.minimum_version = ssl.TLSVersion.TLSv1_3
+        srv_ctx.load_cert_chain(certfile=cert_file, keyfile=key_file)
+
+        # Test 1: Force client max TLS 1.2 (downgrade attack)
+        downgrade_rejected = False
+        srv_sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        srv_sock.bind(("127.0.0.1", 0))
+        srv_sock.listen(2)
+        port = srv_sock.getsockname()[1]
+
+        def srv_once():
+            try:
+                conn, _ = srv_sock.accept()
+                with srv_ctx.wrap_socket(conn, server_side=True):
+                    pass
+            except Exception:
+                pass
+
+        t1 = threading.Thread(target=srv_once, daemon=True)
+        t1.start()
+        cli_12 = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+        cli_12.maximum_version = ssl.TLSVersion.TLSv1_2
+        cli_12.load_verify_locations(cafile=cert_file)
+        try:
+            with socket.create_connection(("127.0.0.1", port)) as rc:
+                with cli_12.wrap_socket(rc, server_hostname="localhost"):
+                    pass
+        except ssl.SSLError:
+            downgrade_rejected = True
+        t1.join(timeout=1.0)
+
+        # Test 2: Wrong CA cert verification rejection
+        untrusted_cert_rejected = False
+        t2 = threading.Thread(target=srv_once, daemon=True)
+        t2.start()
+        cli_bad = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+        cli_bad.minimum_version = ssl.TLSVersion.TLSv1_3
+        cli_bad.load_verify_locations(cafile=bad_cert)
+        try:
+            with socket.create_connection(("127.0.0.1", port)) as rc:
+                with cli_bad.wrap_socket(rc, server_hostname="localhost"):
+                    pass
+        except ssl.SSLCertVerificationError:
+            untrusted_cert_rejected = True
+        t2.join(timeout=1.0)
+        srv_sock.close()
+
+        return {
+            "tls12_downgrade_rejected": downgrade_rejected,
+            "untrusted_cert_rejected": untrusted_cert_rejected,
+        }

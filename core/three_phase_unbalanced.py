@@ -170,6 +170,9 @@ class IEEE13NodeUnbalancedFeeder:
         bess_injections_kw: Optional[Dict[str, List[float]]] = None,
         max_iter: int = 80,
         tolerance_pu: float = 1e-7,
+        regulator_taps: Optional[List[float]] = None,
+        capacitors_kvar: Optional[Dict[str, List[float]]] = None,
+        v_init_scale: float = 1.0,
     ) -> Dict[str, any]:
         """
         Solves unbalanced 3-phase power flow in physical Volts and Amperes using
@@ -177,16 +180,20 @@ class IEEE13NodeUnbalancedFeeder:
         """
         pv_injections_kw = pv_injections_kw or {}
         bess_injections_kw = bess_injections_kw or {}
+        caps_map = self.CAPACITORS_KVAR if capacitors_kvar is None else capacitors_kvar
 
         # Nominal phase angles: 0°, -120°, +120°
         ang_rad = np.array([0.0, -2.0 * np.pi / 3.0, 2.0 * np.pi / 3.0])
         v_nom_vec = self.v_base_ln_v * np.exp(1j * ang_rad)
 
         # Regulator tap ratios at source 650->632 (IEEE 13-node base case: 1.0625, 1.0500, 1.06875)
-        taps = np.array([1.0625, 1.0500, 1.06875]) if self.use_regulator_taps else np.ones(3)
+        if regulator_taps is not None:
+            taps = np.array(regulator_taps, dtype=np.float64)
+        else:
+            taps = np.array([1.0625, 1.0500, 1.06875]) if self.use_regulator_taps else np.ones(3)
         v_source = v_nom_vec * taps
 
-        v_node: Dict[str, np.ndarray] = {n: np.copy(v_source) for n in self.forward_order}
+        v_node: Dict[str, np.ndarray] = {n: np.copy(v_nom_vec * v_init_scale) for n in self.forward_order}
         v_node["650"] = np.copy(v_source)
 
         # Compute base net nodal complex power S_net (in VA = 1e3 * (kW + j kvar))
@@ -216,8 +223,8 @@ class IEEE13NodeUnbalancedFeeder:
                     for ph in self.node_phases[n]:
                         s_ph = s_base_va[n][ph]
                         # Subtract voltage-dependent shunt capacitor reactive injection
-                        if n in self.CAPACITORS_KVAR and self.CAPACITORS_KVAR[n][ph] > 0:
-                            q_cap_nom_var = self.CAPACITORS_KVAR[n][ph] * 1e3
+                        if n in caps_map and caps_map[n][ph] > 0:
+                            q_cap_nom_var = caps_map[n][ph] * 1e3
                             v_ratio_sq = (np.abs(v_node[n][ph]) / self.v_base_ln_v) ** 2
                             s_ph = s_ph - 1j * (q_cap_nom_var * v_ratio_sq)
                         curr[ph] = np.conj(s_ph / v_node[n][ph])
@@ -327,6 +334,8 @@ class IEEE13NodeUnbalancedFeeder:
             "max_vuf_pct": round(float(max(vuf_by_node.values())), 3) if vuf_by_node else 0.0,
             "vuf_by_node": vuf_by_node,
             "v_pu_by_node": v_pu_by_node,
+            "v_complex_by_node": {n: v.tolist() for n, v in v_node.items()},
+            "branch_currents_a": {f"{u}-{v}": [round(float(np.abs(i_br[p])), 2) if p in self.branch_phases[(u, v)] else None for p in range(3)] for (u, v), i_br in branch_currents.items()},
             "p_loss_kw": round(total_p_loss_kw, 2),
             "q_loss_kvar": round(total_q_loss_kvar, 2),
             "p_substation_kw": round(p_sub_kw, 2),

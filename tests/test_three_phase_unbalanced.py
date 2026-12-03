@@ -96,6 +96,23 @@ class TestIEEE13NodeUnbalanced(unittest.TestCase):
         bad_ok, _ = ven.validate_event_payload({"wrongKey": {}})
         self.assertFalse(bad_ok)
 
+        # Test duplicate event idempotency & opt-out capacity protection
+        ev = OpenADRMockVTN.create_distribute_event(200.0)
+        r1 = ven.process_event(ev)
+        r2 = ven.process_event(ev)
+        self.assertEqual(r1["oadrCreatedEvent"]["optType"], "optIn")
+        self.assertTrue(r2["oadrCreatedEvent"].get("duplicate"))
+        ev_huge = OpenADRMockVTN.create_distribute_event(5000.0)
+        r_huge = ven.process_event(ev_huge)
+        self.assertEqual(r_huge["oadrCreatedEvent"]["optType"], "optOut")
+
+    def test_initial_voltage_convergence_invariance(self):
+        r1 = self.feeder.solve_power_flow(v_init_scale=0.85, tolerance_pu=1e-8)
+        r2 = self.feeder.solve_power_flow(v_init_scale=1.15, tolerance_pu=1e-8)
+        self.assertTrue(r1["converged"] and r2["converged"])
+        self.assertAlmostEqual(r1["p_loss_kw"], r2["p_loss_kw"], places=2)
+        self.assertAlmostEqual(r1["v_min_pu"], r2["v_min_pu"], places=3)
+
 
 if __name__ == "__main__":
     unittest.main()
