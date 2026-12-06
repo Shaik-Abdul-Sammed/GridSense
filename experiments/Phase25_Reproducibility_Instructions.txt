@@ -1,0 +1,23 @@
+GRIDSENSE PHASE 25 CLEAN-ROOM REPRODUCIBILITY PROTOCOL
+======================================================
+1. Repository & Branch Verification:
+   git status --short
+   git rev-parse HEAD
+
+2. Deterministic Environment Flags (strict CPU reproducibility, warning-free):
+   export PYTHONHASHSEED=42
+   export OPENBLAS_NUM_THREADS=1
+   export OMP_NUM_THREADS=1
+   export MKL_NUM_THREADS=1
+
+3. Reproduce All Phase 25 Experiments:
+   PYTHONPATH=. python3 -W default experiments/run_phase25_tasks_a_c.py
+   PYTHONPATH=. python3 -W default experiments/run_phase25_tasks_d_e.py
+   PYTHONPATH=. python3 -W default experiments/run_phase25_tasks_f_g.py
+   PYTHONPATH=. python3 -W default experiments/run_phase25_tasks_j_l.py
+
+4. Run Full Unit & Integration Test Suite (strict -W default):
+   PYTHONPATH=. python3 -W default -m unittest discover -s tests -v
+
+5. Rebuild 8-10 Page IEEEtran Journal Manuscript & Figures:
+   PYTHONPATH=. python3 -W default docs/generate_phase25_paper.py

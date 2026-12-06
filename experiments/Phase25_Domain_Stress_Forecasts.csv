@@ -1,0 +1,37 @@
+series,horizon_h,model,regime_type,all_hour_mae,subset_a_label,subset_a_mae,subset_b_label,subset_b_mae
+OPSD_DE_NetLoad_MW,1,Persistence,Load_Ramp_and_Extreme,1844.15,Large Ramps (>=p90),5335.67,Extreme Tails (<=p5 or >=p95),1262.97
+OPSD_DE_NetLoad_MW,1,Ridge_Linear,Load_Ramp_and_Extreme,988.67,Large Ramps (>=p90),1978.85,Extreme Tails (<=p5 or >=p95),1036.6
+OPSD_DE_NetLoad_MW,1,HistGradientBoosting,Load_Ramp_and_Extreme,902.05,Large Ramps (>=p90),1636.65,Extreme Tails (<=p5 or >=p95),928.39
+OPSD_DE_NetLoad_MW,4,Persistence,Load_Ramp_and_Extreme,6144.7,Large Ramps (>=p90),16219.54,Extreme Tails (<=p5 or >=p95),5403.8
+OPSD_DE_NetLoad_MW,4,Ridge_Linear,Load_Ramp_and_Extreme,3432.32,Large Ramps (>=p90),5585.01,Extreme Tails (<=p5 or >=p95),4208.22
+OPSD_DE_NetLoad_MW,4,HistGradientBoosting,Load_Ramp_and_Extreme,2613.09,Large Ramps (>=p90),3955.05,Extreme Tails (<=p5 or >=p95),3168.87
+OPSD_DE_NetLoad_MW,24,Persistence,Load_Ramp_and_Extreme,5827.77,Large Ramps (>=p90),18129.44,Extreme Tails (<=p5 or >=p95),6480.88
+OPSD_DE_NetLoad_MW,24,Ridge_Linear,Load_Ramp_and_Extreme,4487.03,Large Ramps (>=p90),8884.95,Extreme Tails (<=p5 or >=p95),6758.79
+OPSD_DE_NetLoad_MW,24,HistGradientBoosting,Load_Ramp_and_Extreme,4641.45,Large Ramps (>=p90),6862.3,Extreme Tails (<=p5 or >=p95),7660.46
+OPSD_DE_Solar_MW,1,Persistence,Solar_Day_vs_Night,1401.92,Daylight (>=200 MW),2732.82,Night/Twilight (<200 MW),87.93
+OPSD_DE_Solar_MW,1,Ridge_Linear,Solar_Day_vs_Night,361.14,Daylight (>=200 MW),522.53,Night/Twilight (<200 MW),201.8
+OPSD_DE_Solar_MW,1,HistGradientBoosting,Solar_Day_vs_Night,360.18,Daylight (>=200 MW),691.52,Night/Twilight (<200 MW),33.04
+OPSD_DE_Solar_MW,4,Persistence,Solar_Day_vs_Night,5315.28,Daylight (>=200 MW),8692.88,Night/Twilight (<200 MW),1980.58
+OPSD_DE_Solar_MW,4,Ridge_Linear,Solar_Day_vs_Night,1142.48,Daylight (>=200 MW),2053.45,Night/Twilight (<200 MW),243.09
+OPSD_DE_Solar_MW,4,HistGradientBoosting,Solar_Day_vs_Night,925.18,Daylight (>=200 MW),1825.24,Night/Twilight (<200 MW),36.54
+OPSD_DE_Solar_MW,24,Persistence,Solar_Day_vs_Night,1108.47,Daylight (>=200 MW),2227.37,Night/Twilight (<200 MW),3.79
+OPSD_DE_Solar_MW,24,Ridge_Linear,Solar_Day_vs_Night,1098.75,Daylight (>=200 MW),2143.92,Night/Twilight (<200 MW),66.87
+OPSD_DE_Solar_MW,24,HistGradientBoosting,Solar_Day_vs_Night,1136.54,Daylight (>=200 MW),2249.09,Night/Twilight (<200 MW),38.13
+OPSD_DE_Wind_MW,1,Persistence,Load_Ramp_and_Extreme,820.02,Large Ramps (>=p90),2562.33,Extreme Tails (<=p5 or >=p95),542.61
+OPSD_DE_Wind_MW,1,Ridge_Linear,Load_Ramp_and_Extreme,487.8,Large Ramps (>=p90),1092.46,Extreme Tails (<=p5 or >=p95),412.04
+OPSD_DE_Wind_MW,1,HistGradientBoosting,Load_Ramp_and_Extreme,607.55,Large Ramps (>=p90),1572.41,Extreme Tails (<=p5 or >=p95),781.28
+OPSD_DE_Wind_MW,4,Persistence,Load_Ramp_and_Extreme,2782.13,Large Ramps (>=p90),8382.8,Extreme Tails (<=p5 or >=p95),1964.99
+OPSD_DE_Wind_MW,4,Ridge_Linear,Load_Ramp_and_Extreme,2266.72,Large Ramps (>=p90),5659.45,Extreme Tails (<=p5 or >=p95),1976.06
+OPSD_DE_Wind_MW,4,HistGradientBoosting,Load_Ramp_and_Extreme,2378.33,Large Ramps (>=p90),6403.65,Extreme Tails (<=p5 or >=p95),2436.51
+OPSD_DE_Wind_MW,24,Persistence,Load_Ramp_and_Extreme,7301.48,Large Ramps (>=p90),21063.05,Extreme Tails (<=p5 or >=p95),7485.66
+OPSD_DE_Wind_MW,24,Ridge_Linear,Load_Ramp_and_Extreme,6742.5,Large Ramps (>=p90),15901.36,Extreme Tails (<=p5 or >=p95),11602.02
+OPSD_DE_Wind_MW,24,HistGradientBoosting,Load_Ramp_and_Extreme,6900.18,Large Ramps (>=p90),15768.71,Extreme Tails (<=p5 or >=p95),11787.28
+UCI_Sceaux_kW,1,Persistence,Load_Ramp_and_Extreme,0.41,Large Ramps (>=p90),1.47,Extreme Tails (<=p5 or >=p95),0.61
+UCI_Sceaux_kW,1,Ridge_Linear,Load_Ramp_and_Extreme,0.38,Large Ramps (>=p90),1.11,Extreme Tails (<=p5 or >=p95),0.67
+UCI_Sceaux_kW,1,HistGradientBoosting,Load_Ramp_and_Extreme,0.35,Large Ramps (>=p90),0.93,Extreme Tails (<=p5 or >=p95),0.6
+UCI_Sceaux_kW,4,Persistence,Load_Ramp_and_Extreme,0.79,Large Ramps (>=p90),2.26,Extreme Tails (<=p5 or >=p95),1.14
+UCI_Sceaux_kW,4,Ridge_Linear,Load_Ramp_and_Extreme,0.49,Large Ramps (>=p90),0.93,Extreme Tails (<=p5 or >=p95),0.93
+UCI_Sceaux_kW,4,HistGradientBoosting,Load_Ramp_and_Extreme,0.46,Large Ramps (>=p90),0.8,Extreme Tails (<=p5 or >=p95),0.83
+UCI_Sceaux_kW,24,Persistence,Load_Ramp_and_Extreme,0.57,Large Ramps (>=p90),1.97,Extreme Tails (<=p5 or >=p95),0.86
+UCI_Sceaux_kW,24,Ridge_Linear,Load_Ramp_and_Extreme,0.49,Large Ramps (>=p90),1.19,Extreme Tails (<=p5 or >=p95),0.97
+UCI_Sceaux_kW,24,HistGradientBoosting,Load_Ramp_and_Extreme,0.49,Large Ramps (>=p90),1.12,Extreme Tails (<=p5 or >=p95),0.91

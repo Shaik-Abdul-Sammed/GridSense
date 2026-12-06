@@ -1,0 +1,5 @@
+target_col,source_tz,raw_rows,impossible_nat_count,out_of_order_count,raw_duplicate_timestamps,utc_duplicate_timestamps,dst_nonexistent_shifted,dst_ambiguous_resolved,irregular_raw_intervals_ne_1h,regular_grid_rows,grid_start_utc,grid_end_utc,missing_target_hours,n_contiguous_gap_blocks,max_gap_hours,series,reported_tz_convention,dst_spring_nonexistent_detected_if_paris
+DE_net_load_mw,UTC,50401,0,0,0,0,0,0,0,35040,2016-10-02 00:00:00+00:00,2020-09-30 23:00:00+00:00,50,3,24,OPSD_DE_NetLoad_MW,UTC,0
+DE_solar_generation_actual,UTC,50401,0,0,0,0,0,0,0,35040,2016-10-02 00:00:00+00:00,2020-09-30 23:00:00+00:00,48,2,24,OPSD_DE_Solar_MW,UTC,0
+DE_wind_generation_actual,UTC,50401,0,0,0,0,0,0,0,35040,2016-10-02 00:00:00+00:00,2020-09-30 23:00:00+00:00,50,3,24,OPSD_DE_Wind_MW,UTC,0
+kw_filled,UTC,34589,0,0,0,0,0,0,0,34589,2006-12-16 17:00:00+00:00,2010-11-26 21:00:00+00:00,404,7,117,UCI_Sceaux_kW,UTC+01:00_fixed_local,2

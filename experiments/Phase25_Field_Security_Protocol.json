@@ -1,0 +1,10 @@
+{
+  "protocol_status": "DESIGNED_NOT_EXECUTED",
+  "disclaimer": "Localhost 127.0.0.1 loopback validation proves software control logic only; ZERO external IEC 62351 / OpenADR Alliance certification or substation WAN deployment performed.",
+  "hsm_and_wan_roadmap": [
+    "1. Store TLS private keys and HMAC master secrets inside FIPS 140-3 Level 3 HSM / TPM 2.0 PKCS#11 enclave rather than process RAM.",
+    "2. Replace static CRL file check with live OCSP responder / EST automated cert renewal + NTS-authenticated PTP/NTP clock discipline.",
+    "3. Replicate TamperEvidentAuditLog over mTLS syslog to an append-only WORM SIEM server outside the substation DMZ.",
+    "4. Execute hardware gateway penetration testing (nmap/Modbus fuzzer + SYN flood) against an isolated ICS firewall + VTN."
+  ]
+}

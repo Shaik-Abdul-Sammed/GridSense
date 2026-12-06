@@ -1,0 +1,9 @@
+regime,algorithm,cycles,p50_ms,p95_ms,p99_ms,max_ms,miss_rate_pct,wilson_ci95_pct
+clean_cpu,hierarchical_mpc_sync,1920,0.468,66.967,91.947,231.744,19.375,"[17.669, 21.203]"
+clean_cpu,phase23_hardened_anytime_async,1920,0.472,4.859,16.178,48.824,0.938,"[0.594, 1.477]"
+moderate_contention,hierarchical_mpc_sync,1920,0.496,76.059,108.542,224.333,20.677,"[18.925, 22.546]"
+moderate_contention,phase23_hardened_anytime_async,1920,0.495,1.843,20.931,82.328,1.458,"[1.011, 2.100]"
+severe_contention,hierarchical_mpc_sync,1920,0.51,75.123,100.308,238.255,22.865,"[21.041, 24.796]"
+severe_contention,phase23_hardened_anytime_async,1920,0.512,4.069,20.498,74.866,1.615,"[1.140, 2.283]"
+injected_solver_delay,hierarchical_mpc_sync,1920,0.422,77.974,99.516,188.782,22.969,"[21.142, 24.903]"
+injected_solver_delay,phase23_hardened_anytime_async,1920,0.424,3.376,12.825,32.874,0.729,"[0.435, 1.220]"

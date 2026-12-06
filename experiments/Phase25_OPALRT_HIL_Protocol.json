@@ -1,0 +1,15 @@
+{
+  "protocol_status": "DESIGNED_NOT_EXECUTED",
+  "disclaimer": "Physical 20 ms hardware interrupt latency is NOT validated; all current measurements reflect Linux CFS userspace Python Software-in-the-Loop.",
+  "target_platforms": [
+    "OPAL-RT OP5700 / eMEGASIM (FPGA 50 us EMTP solver)",
+    "Typhoon HIL 604 + C/RTOS Edge Controller (ARM Cortex-A / PREEMPT_RT Linux)"
+  ],
+  "execution_steps": [
+    "1. Compile unbalanced IEEE 13/34/37-node feeder models onto real-time FPGA/CPU target at Ts <= 50 us.",
+    "2. Separate Layer 1 analog/DIO hardware trip interlocks (<100 us hardwired relay) from Ethernet Modbus/DNP3 supervisory links.",
+    "3. Port edge consensus + sequence-fenced registry from Python to deterministic C/C++ cyclic task pinned on isolated core (SCHED_FIFO priority 80).",
+    "4. Measure end-to-end oscilloscope/GPIO pulse latency (fault injection step -> analog inverter current clamp) across N >= 10,000 cycles.",
+    "5. Verify <= 2% RMS phasor discrepancy vs OpenDSS steady-state reference and zero missed 20 ms hardware timer interrupts."
+  ]
+}

@@ -1,0 +1,11 @@
+threat,attack_surface,threat_scenario,existing_mitigation,test_verified_pass,residual_risk
+Compromised_Gateway,LAN/WAN SCADA Edge,Injects modified Modbus/OpenADR payload via compromised router,HMAC-SHA256 + XMLDSig + TLS 1.3,True,Loopback only; physical gateway compromise needs TPM/HSM attestation
+Stolen_Credentials,Key Store / Auth Layer,Replays or forges commands with stolen/guessed key or rogue CA,Fail-closed env key + dual-key rotation + mTLS CA verification,True,In-memory Python bytes keys; lacks FIPS 140-3 HSM custody
+Malicious_Control_Cmd,Modbus TCP PDU / OpenADR,Sends out-of-range SoC (145%) or illegal Function Code 0x06,MBAP/PDU schema bounds + Unit/FC allowlist + Layer 1 clamps,True,Only tested against synthetic PDU/XML vectors
+Network_Interruption,WAN / Local Ethernet,Packet drop / severed supervisory link during heavy load,Layer 1/2 local autonomous consensus hold + SoC/temp interlocks,True,Tested via software comm_ok=False & local loopback
+Denial_of_Service,TCP Socket / Auth Rate,Floods controller with rapid requests and oversized (>512 B) frames,Sliding-window rate limiter (10/15 flood dropped) + ADU length guard,True,Userspace rate limiting; OS/firewall SYN-flood protection untested
+Replay_Attack,Modbus TCP Telemetry,Re-transmits valid previously captured signed packet,SHA-256 seen_nonces sliding cache + monotonic transaction check,True,In-memory nonce cache resets on process cold-start
+Insider_Misuse,RBAC Operator Console,Read-only OBSERVER attempts write_setpoint escalation,RoleBasedAccessControl least-privilege matrix,True,No multi-party hardware MFA sign-off yet
+Certificate_Compromise,PKI / mTLS Peer Store,Compromised leaf cert on CRL or expired certificate attempts mTLS,OpenSSL/cryptography X.509 CRL serial block & expiry check,True,Static local CRL list; no live OCSP stapling daemon
+Clock_Sync_Failure,NTP / PTP Time Source,Drifted (>10 s) or spoofed timestamp causes replay bypass or stall,Strict abs(now-ts)<=tolerance_seconds window + expiry check,True,Assumes secure NTS/PTP synchronization available in substation
+Audit_Log_Tampering,Forensic Ledger Store,Insider mutates historical event outcome or scrapes secrets,SHA-256 hash chaining + automatic [REDACTED] log sanitization,True,Volatile process log unless shipped to remote WORM syslog

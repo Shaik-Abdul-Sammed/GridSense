@@ -1,0 +1,34 @@
+{
+  "task": "Task I IEEE Transactions Venue & Publication Requirements Audit",
+  "primary_target_venue": {
+    "name": "IEEE Transactions on Smart Grid (TSG)",
+    "society": "IEEE Power & Energy Society (PES)",
+    "article_type": "Regular Transactions Paper",
+    "initial_submission_page_limit": "10 pages strict ceiling (IEEE double-column template; >10 pages returned without review)",
+    "published_allowance_and_overlength": "12 pages free/allotted; mandatory $250/page beyond 12 pages",
+    "open_access_apc_usd": 2800,
+    "hybrid_subscription_option_usd": 0,
+    "fit_justification": "Primary scope covers cyber-physical microgrid digital twins, three-phase unbalanced active distribution networks, OpenADR 2.0b / Modbus cybersecurity, and conformal net-load forecasting — exact fit for TSG provided SiL scope and lack of physical HIL are stated candidly."
+  },
+  "alternative_target_venue": {
+    "name": "IEEE Transactions on Industrial Informatics (TII)",
+    "society": "IEEE Industrial Electronics Society (IES)",
+    "article_type": "Regular Research Paper",
+    "initial_submission_page_limit": "10 pages strict double-blind ceiling; final max 12 pages ($250/p or $200/p IES member beyond threshold)",
+    "open_access_apc_usd": 2800,
+    "hybrid_subscription_option_usd": 0,
+    "fit_justification": "Strong secondary fit due to real-time software timing isolation, 4-layer protection latency telemetry, and industrial protocol hardening, though TII expects double-blind anonymization and stronger industrial testbed evidence."
+  },
+  "other_venues_evaluated": [
+    {
+      "name": "IEEE Transactions on Power Systems (TPWRS)",
+      "limit": "10 pages initial / 12 pages final ($250/p >12); $2,800 hybrid OA",
+      "fit": "Moderate — TPWRS prioritizes large bulk transmission systems or foundational mathematical OPF theory over cyber-protocol OpenADR/MQTT-style integration."
+    },
+    {
+      "name": "IEEE Transactions on Sustainable Energy (TSTE)",
+      "limit": "10 pages initial / 12 pages final ($250/p >12); $2,800 hybrid OA",
+      "fit": "Lower fit — TSTE strictly requires renewable generation physics/grid-integration novelty as core focus rather than multi-domain digital twin engineering."
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "project": "GridSense Phase 25",
+  "git_branch": "research/phase25-journal-grade-validation",
+  "base_commit_or_head": "0ed310e4659f1acaa049e35a360440d536dc6221",
+  "python_version": "3.10.12",
+  "platform": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
+  "fixed_seeds": {
+    "numpy_global": 42,
+    "mpc_contention_seeds": "0..19",
+    "thermal_mc_seed": 25
+  },
+  "packages": {
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "scipy": "1.15.3",
+    "sklearn": "1.7.2",
+    "casadi": "3.8.2",
+    "opendssdirect": "0.9.4",
+    "fitz": "1.24.14",
+    "cryptography": "44.0.3",
+    "openleadr": "installed"
+  },
+  "checksums_sha256": {
+    "core/temporal_forecasting.py": "a9a1203c5e82c34e706dc59c38bb2b2b6e3753ee6492576f903db4d1f7caa381",
+    "core/three_phase_acopf.py": "b8d1eff28bb17f4338a523ef8da249b2aa265b717186b6920267129f980e28b6",
+    "core/bess_optimizer.py": "8b3e28a15b35f9717fedbbc43204db65ffdff6268541db22098d62ea3034bb61",
+    "core/physics_engine.py": "89263caf7d3368503f428bb688379205aad0abcf92e759bf06b90c9f780f4703",
+    "core/modbus_security.py": "243212c4a39e50243dc602a9e12adcb7bafa18ccbb9aa7028b4500094bdfb1ac",
+    "core/openadr_interop.py": "71fb645abb656c997f38ac9d836419d6c4b58bfab131dbe87a912f425174063a",
+    "experiments/run_phase25_tasks_a_c.py": "5a72f30e9149b671260720682a280314cd0e91e5d5091c15958a48652e942e48",
+    "experiments/run_phase25_tasks_d_e.py": "17813de77590571a76777edbc25f53bd391fc6c82a0492bfe297d4c0401c062a",
+    "experiments/run_phase25_tasks_f_g.py": "aeae8d26ef17e8bebb68e8e19e828b781b0f9594e7b2472bf6c47aadac89ae96",
+    "experiments/run_phase25_tasks_j_l.py": "9800107c7547ba43127d363517e7500899b7a9d29a2ef7b7bf4d2d49a7f67e2b",
+    "experiments/Phase25_Timestamp_Integrity.csv": "810066f65704f598cd343877b6013068730debad9b916f8061527c796b4986f3",
+    "experiments/Phase25_Missing_Intervals.csv": "01aceee406070b8db2e9b6bbbd7e85731f321f0dbee00f2d0cfc5fb57a0a9942",
+    "experiments/Phase25_Gap_Handling_Ablation.csv": "193e47e4912b8036b0a19f7e581840ef4ab8a5df74ffc9f2c352b0c625d3285c",
+    "experiments/Phase25_Forecasting_Benchmarks.csv": "f1bf6036ddb4749a2d19a9aca91802c65b1933b059d394d15e4b81f1a7244df2",
+    "experiments/Phase25_Rolling_Origin_CV.csv": "3cc68a41fbc02643562c774308a0a924fbddd23db6c512860be5b928a26b4b6e",
+    "experiments/Phase25_Domain_Stress_Forecasts.csv": "5eed4823ce332be974bf368688c015c27848e3f86ccb8030d46fd53d39d0b03b",
+    "experiments/Phase25_Forecasting_Uncertainty.csv": "d3661168071919a06bcefe32f764792e3a791395955f06c9611a1df056fe3c11",
+    "experiments/Phase25_TapCoupled_Generalization.csv": "3d6465bcb22805a94d86a980a68af681137c1b67149cc9a3a6823f6502ba46a8",
+    "experiments/Phase25_MPC_15Fault_Breakdown.csv": "259ebfc3deb97b497b2f7afc1c9fef245595d7c3da6e59500e49a1d4dd7830af",
+    "experiments/Phase25_MPC_Contention_CI.csv": "9cbf61504b4808178071568b16e779e3d98ac766f6c2737c598755c123ca2948",
+    "experiments/Phase25_Physics_Sensitivity_Ranking.csv": "59de980961b2c9ed00c9d31cda58c161d0e9ec74da28aad0f42c306559eebf6c",
+    "experiments/Phase25_Cybersecurity_Threat_Matrix.csv": "a0392d96234beff28665c7239411127b9a1402c610414321b80b91228932a102",
+    "experiments/Phase25_Claims_To_Evidence_Matrix.csv": "78c9d9eb465c7ddd1a94876db4269531764772a3b19ecc38a2a640a5e14754bf",
+    "experiments/Phase25_Reproduction_Verification.csv": "11716554ca6c95cef4712b2f46251fd0951e1e1a606c469d01e894e6938aac6f",
+    "experiments/Phase25_Journal_Venue_Comparison.json": "1cb46d03879e13c75a7dc0a949a3db0da926811c5198ac07c2720f6f2b3a4203"
+  }
+}

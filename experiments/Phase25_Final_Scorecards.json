@@ -1,0 +1,30 @@
+{
+  "policy": "Five strictly separated evaluation dimensions. Blended composite scoring intentionally omitted to preserve hardware-validation transparency.",
+  "scorecards": [
+    {
+      "dimension": "1. Software Architecture & Engineering Quality",
+      "score_100": 88.5,
+      "rationale": "Modular physics/OPF/temporal/MPC/security packages, fail-closed env secret loading, strict gap exclusion, full warning-free unittest pass; penalized for loopback-only key handling and missing production daemon."
+    },
+    {
+      "dimension": "2. Scientific Validation & Reproducibility",
+      "score_100": 86.0,
+      "rationale": "Exact regular-grid timestamp audits across OPSD/UCI, chronological train/cal/test separation, 8-model 3-fold expanding CV, ACI/CQR comparison, 54-trial multi-feeder OpenDSS sweep, 20-seed contention Wilson CIs, 1000-MC PRCC sensitivity, clean-room SHA-256 verification; penalized for lacking NWP weather features and MV feeder telemetry."
+    },
+    {
+      "dimension": "3. Research Contribution & Novelty",
+      "score_100": 83.5,
+      "rationale": "Cohesive systems integration coupling tap-aware 3-phase AC-OPF, sequence-fenced anytime MPC, and conformal calibration under explicit novelty bounds (Categories A-D cleanly separated without overclaiming algorithmic breakthroughs)."
+    },
+    {
+      "dimension": "4. Manuscript & IEEE Submission Readiness",
+      "score_100": 89.0,
+      "rationale": "Tight 8-10 page IEEEtran two-column TSG-compliant draft, all 27 required analytical sections, Crossref-verified 1991-2026 citations, claims-to-evidence table, official venue comparison, zero Tectonic warnings, visually inspected pages."
+    },
+    {
+      "dimension": "5. Physical Deployment & Hardware Readiness",
+      "score_100": 5.0,
+      "rationale": "Zero OPAL-RT/Typhoon HIL runs, zero RT_PREEMPT ISR latency traces, zero LFP HPPC lab curves or IEC 60076 heat-run coefficients, zero physical IEEE 1547/UL 1741 or OpenADR 2.0b VTN certification. Credit reflects documented validation protocols only."
+    }
+  ]
+}

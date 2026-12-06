@@ -1,0 +1,9 @@
+{
+  "total_trials": 54,
+  "closed_loop_converged_trials": 18,
+  "closed_loop_zero_viol_trials": 18,
+  "closed_loop_total_violations": 0,
+  "open_loop_total_violations": 7,
+  "droop_baseline_total_violations": 200,
+  "operating_envelope": "Closed-loop tap coupling maintains 18/18 OpenDSS convergence and 0/18 ANSI [0.95, 1.05] p.u. violations across nominal 1.35x, +/-4 initial tap offsets, cap_switched_off_135, high_pv_reverse_060, and 1.45x overload on IEEE 13, 34, and 37 (vs 7 OpenLoop_FixedTap violations on IEEE 13 cap_switched_off_135 and severe_sat_145, and 200 VoltVar_Droop violations across all three feeders, with IEEE 34 VoltVar_Droop hitting regulator tap saturation)."
+}

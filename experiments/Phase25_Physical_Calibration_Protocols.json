@@ -1,0 +1,16 @@
+{
+  "protocol_status": "DESIGNED_NOT_EXECUTED",
+  "warning": "Literature-grounded model parameters only; ZERO physical tank calorimetry or HPPC cell testing has been executed.",
+  "lfp_battery_hppc_protocol": [
+    "1. Equipment: Bidirectional battery cycler (>=50 A, 0.1% voltage accuracy), thermal chamber (-10, 0, 15, 25, 35, 45 C), 4-wire Kelvin voltage fixture.",
+    "2. Static capacity test: C/3 constant-current constant-voltage charge to 3.65 V (C/20 cutoff), 1 h rest, C/3 discharge to 2.50 V.",
+    "3. HPPC pulse schedule: Step SoC from 90% down to 10% in 10% increments; apply 10 s 2C discharge + 40 s rest + 10 s 1.5C charge at each chamber temperature; extract R_0 (ohmic) and R_1,tau_1 (polarization).",
+    "4. Fit nonlinear least-squares DCIR surface R_int(T, SoC, SOH) & Arrhenius E_cyc, E_cal replacing literature defaults."
+  ],
+  "transformer_fat_heat_run_protocol": [
+    "1. Standard: IEC 60076-2 Temperature-Rise Test on instrumented mineral-oil distribution unit.",
+    "2. Sensors: Top-oil Pt100 pocket + fiber-optic winding hot-spot probes + calibrated ambient chamber thermistors.",
+    "3. Short-circuit heat run at rated total losses (no-load + I^2R load loss) until d(theta_to)/dt < 1 K/h; extract steady delta_theta_to_R, delta_theta_hs_R, and loss ratio R.",
+    "4. Step-overload transient (1.0x -> 1.25x for 4 h) + cooling curve exponential regression to identify physical tau_oil and tau_winding time constants."
+  ]
+}

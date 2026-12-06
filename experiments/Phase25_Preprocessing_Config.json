@@ -1,0 +1,13 @@
+{
+  "chosen_canonical_strategy": "strict_gap_exclusion",
+  "rationale": "Preserves 100% wall-clock lag integrity without cross-outage row-shift stitching (0 hidden jumps) and never evaluates or trains on synthetic imputed targets; trades small sample count (~2.4% on UCI, ~1.2% on OPSD) for temporal correctness.",
+  "legacy_bug_documented": "Phase 24 dropna() across 4 columns deleted valid German hours during French load outage and stitched 7 multi-day UCI meter blackouts (up to 117h) into contiguous rows.",
+  "strategies_audited": [
+    "legacy_dropna_rowshift",
+    "strict_gap_exclusion",
+    "bounded_ffill_6h_excl",
+    "reindex_missing_indicator_24h",
+    "bounded_linear_interp_6h",
+    "train_only_seasonal_impute"
+  ]
+}

@@ -1,0 +1,16 @@
+dataset_target,start_utc,end_utc,duration_hours,split_region,series
+DE_net_load_mw,2016-10-27 22:00:00+00:00,2016-10-28 21:00:00+00:00,24,train,OPSD_DE_NetLoad_MW
+DE_net_load_mw,2016-11-03 14:00:00+00:00,2016-11-03 15:00:00+00:00,2,train,OPSD_DE_NetLoad_MW
+DE_net_load_mw,2016-12-08 23:00:00+00:00,2016-12-09 22:00:00+00:00,24,train,OPSD_DE_NetLoad_MW
+DE_solar_generation_actual,2016-10-27 22:00:00+00:00,2016-10-28 21:00:00+00:00,24,train,OPSD_DE_Solar_MW
+DE_solar_generation_actual,2016-12-08 23:00:00+00:00,2016-12-09 22:00:00+00:00,24,train,OPSD_DE_Solar_MW
+DE_wind_generation_actual,2016-10-27 22:00:00+00:00,2016-10-28 21:00:00+00:00,24,train,OPSD_DE_Wind_MW
+DE_wind_generation_actual,2016-11-03 14:00:00+00:00,2016-11-03 15:00:00+00:00,2,train,OPSD_DE_Wind_MW
+DE_wind_generation_actual,2016-12-08 23:00:00+00:00,2016-12-09 22:00:00+00:00,24,train,OPSD_DE_Wind_MW
+kw_filled,2007-04-28 03:00:00+00:00,2007-04-30 13:00:00+00:00,59,train,UCI_Sceaux_kW
+kw_filled,2009-06-13 04:00:00+00:00,2009-06-15 07:00:00+00:00,52,calibration,UCI_Sceaux_kW
+kw_filled,2009-08-13 08:00:00+00:00,2009-08-13 19:00:00+00:00,12,calibration,UCI_Sceaux_kW
+kw_filled,2010-01-12 18:00:00+00:00,2010-01-14 18:00:00+00:00,49,test,UCI_Sceaux_kW
+kw_filled,2010-03-20 07:00:00+00:00,2010-03-21 13:00:00+00:00,31,test,UCI_Sceaux_kW
+kw_filled,2010-08-18 00:00:00+00:00,2010-08-22 20:00:00+00:00,117,test,UCI_Sceaux_kW
+kw_filled,2010-09-25 07:00:00+00:00,2010-09-28 18:00:00+00:00,84,test,UCI_Sceaux_kW

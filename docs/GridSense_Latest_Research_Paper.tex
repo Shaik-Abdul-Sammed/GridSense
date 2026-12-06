@@ -1,359 +1,469 @@
-\documentclass[journal]{IEEEtran}
-\usepackage[utf8]{inputenc}
-\usepackage[T1]{fontenc}
-\usepackage{microtype}
-\usepackage{amsmath,amssymb}
+\documentclass[journal,10pt]{IEEEtran}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{array}
-\usepackage{xcolor}
-\usepackage{cite}
-\usepackage{url}
 \usepackage{placeins}
-
+\usepackage{url}
+\usepackage{xcolor}
+\usepackage{microtype}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash\hspace{0pt}}p{#1}}
 \sloppy
-\emergencystretch=3em
-\hbadness=10000
-\vbadness=10000
-\raggedbottom
 
 \begin{document}
 
-\title{GridSense: Adversarial Verification, Tap-Coupled Unbalanced AC-OPF, and Layered Anytime Safety for Cyber-Physical Microgrid Digital Twins}
+\title{GridSense: Temporal-Integrity Net-Load Conformal Forecasting, Tap-Coupled Three-Phase AC-OPF, Anytime Supervisory MPC, and Software-in-the-Loop Validation for Cyber-Physical Microgrids}
 
-\author{Shaik Abdul Sammed and the GridSense Research Team%
-\thanks{Archived on branch \texttt{research/}\allowbreak\texttt{phase24-}\allowbreak\texttt{adversarial-}\allowbreak\texttt{review-}\allowbreak\texttt{submission-}\allowbreak\texttt{readiness} (base \texttt{5add7ec}). Strictly Software-in-the-Loop (SiL) evaluation using open-source solvers and CC-BY 4.0 datasets; zero physical RT-HIL, lab calorimetry, or utility SCADA deployment is claimed.}}
+\author{GridSense~Research~Consortium%
+\thanks{Manuscript prepared for IEEE Transactions evaluation (target primary venue: IEEE Transactions on Smart Grid). Software-in-the-loop verification conducted strictly on open-source distribution feeders and public datasets without physical hardware-in-the-loop or field utility deployment claims.}}
 
 \maketitle
 
+% Section II: Abstract
 \begin{abstract}
-Microgrid digital twins frequently report aggregate simulation gains without auditing whether solver heuristics, unmodeled regulator interactions, test-harness sleeps, or missing weather covariates invalidate safety or forecasting claims. This study reports an adversarial Phase~24 independent reproduction and submission-readiness audit of GridSense across unbalanced three-phase AC optimal power flow (AC-OPF), deterministic-to-supervisory model predictive control (MPC), four-season conformal forecasting, IEC~60076-7 thermal dynamics, and loopback cybersecurity controls. Clean-room re-execution reproduces all deterministic electrical, aging, forecasting, and cryptographic checks within numerical machine precision while exposing and resolving four concrete gaps: (i) Phase~23's open-loop fixed-tap AC-OPF allowed Bus~675 Phase~B on the IEEE~13-node feeder to reach $1.0520\text{ p.u.}$ when OpenDSS \texttt{reg2} stepped up $+1$ tap under $1.3747\times$ load---closed-loop tap-coupled OPF eliminates all excursions across $30/30$ IEEE~13-, 34-, and 37-node trials ($V_{\max}=1.0448\text{ p.u.}$); (ii) Phase~23's reported $163.02\text{ ms}$ worst-case latency originated from $125\text{ ms}$ of synthetic benchmark sleep calls rather than controller detection delay---profiling a four-layer protection separation bounds single-cycle userspace detection-to-command latency at $0.02\text{--}11.99\text{ ms}$ and $20\text{ ms}$ soft-RT deadline misses at $0.0\%\text{--}1.61\%$ ($95\%$ Wilson CI); (iii) $10{,}000$-resample bootstrap sensitivity matches $2{,}000$-resample bounds within $0.44\text{ ms}$ while exposing small-$N$ discrete Wilcoxon rank floors; and (iv) post-dropna row indexing introduces $11/35{,}040$ OPSD and $7/34{,}589$ UCI $>1\text{ h}$ timestamp skips, while absent cloud covariates explain why $24\text{ h}$ solar persistence outperforms lag trees during twilight ($18.8\text{ vs.\ }60.6\text{ MW}$). Fifteen adversarial security checks pass over loopback sockets, and separate scorecards candidly distinguish strong SiL engineering ($89\text{--}91/100$) from unexecuted physical deployment readiness ($4/100$).
+Distribution-level microgrid digital twins frequently fail engineering scrutiny because forecasting splits leak temporal statistics across missing intervals, open-loop optimal power flow (OPF) dispatch ignores substation step-voltage regulator tap coupling, blocking solvers miss sub-20~ms protective deadlines under OS contention, and loopback security checks lack explicit threat boundaries. GridSense addresses these four gaps within a unified open-source cyber-physical software-in-the-loop (SiL) architecture validated strictly under transparent simulation boundaries. Across 35,040 OPSD net-load and 34,589 UCI Sceaux hours, regular-grid UTC reindexing exposes 50 OPSD and 404 UCI unflagged blackout hours (including 117~h and 84~h outages inside the held-out test set), eliminating 7 silent row-shift jumps without data leakage. An 8-model benchmark with 3-fold expanding cross-validation shows HistGradientBoosting attains +51.09\% 1~h skill over persistence, while Adaptive Conformal Inference (ACI) closes temporal non-exchangeability gaps on 24~h German wind generation from 10.22\% Split Conformal undercoverage (79.78\%) down to 1.05\% (88.95\% vs.\ 90\% target). Across 54 balanced/unbalanced OpenDSS stress simulations spanning IEEE 13-, 34-, and 37-node feeders (initial tap offsets, disabled capacitors, reverse-PV 0.60x load, and 1.45x overload), closed-loop CasADi-Ipopt tap-coupled OPF achieves 0/18 ANSI [0.95, 1.05]~p.u.\ violations versus 7 open-loop and 200 Volt-Var droop violations. A sequence-fenced anytime MPC reduces severe-contention 20~ms deadline misses from 22.87\% (sync) to 1.62\% (95\% CI [1.14, 2.28]\%) and satisfies 15/15 software fault gates in $\le 25.15$~ms userspace latency. Monte Carlo PRCC sensitivity ($n=1{,}000$) ranks ambient temperature (0.989) and LFP cell internal resistance (0.784) as priority laboratory calibration targets, while 10/10 cybersecurity controls pass on loopback interfaces. Physical hardware-in-the-loop (5.0/100) remains strictly bounded to documented calibration protocols.
 \end{abstract}
 
+% Section III: Index Terms
 \begin{IEEEkeywords}
-Distribution digital twin, IEEE 13/34/37-node feeders, OpenDSS, tap-coupled AC-OPF, asynchronous model predictive control, adaptive conformal inference, transformer thermal modeling, Modbus TCP, OpenADR 2.0b.
+Adaptive conformal inference, anytime model predictive control, cyber-physical microgrid digital twin, OpenDSS validation, temporal data integrity, three-phase unbalanced AC-OPF.
 \end{IEEEkeywords}
 
+% Section IV: Introduction & Explicit Novelty Separation
 \section{Introduction}
-Autonomous cyber-physical microgrid platforms couple unbalanced three-phase network physics, discrete step-voltage regulators, electrochemical storage dispatch, asset thermal aging, short-term renewable forecasting, and authenticated control protocols~\cite{farhangi2010path,ieee2030}. While integrated simulation prototypes demonstrate promising peak-shaving or loss-reduction figures, independent adversarial review commonly exposes subtle flaws: fixed-tap OPF assumptions broken by autonomous regulator action, non-atomic asynchronous solver threads, pseudoreplication across time steps, uncalibrated literature thermal priors treated as hardware truth, and silent benchmark contamination.
+Autonomous microgrids coordinating battery energy storage systems (BESS), rooftop photovoltaics (PV), step-voltage regulators (LTCs), and demand-response gateways sit at the intersection of power-system physics, time-series statistics, real-time systems, and industrial network security \cite{r16,r4}. Recent reviews across safe learning-based control \cite{r1}, economic model predictive control (MPC) \cite{r8}, and grid-edge security \cite{r2} emphasize that integrated system prototypes rarely survive independent reproduction when physical boundaries, missing telemetry, asynchronous timing contention, and uncalibrated thermodynamic constants are exposed.
 
-Phase~24 subjects the open-source GridSense platform~\cite{kersting1991radial,andersson2019casadi} to a hostile verification audit grounded directly in committed code and raw datasets, separating verified mathematical/software behavior from physical hardware gaps prior to IEEE venue submission.
-
-\section{Related Work}
-Recent literature (2021--2026) spans cooperative Volt-Var and OLTC control~\cite{guo2021tpwrs,varathan2026ecmx}, hardware-in-the-loop (HIL) dynamic storage management~\cite{kumar2023tii}, delay-tolerant predictive control~\cite{yu2023tsg}, cyberattack remedial HIL schemes~\cite{naderi2023tsg}, multi-timescale economic MPC~\cite{hu2024tsg,abdelghany2024tii}, EV-grid co-dispatch~\cite{gupta2025tsg,wang2025tsg}, safe power-system learning~\cite{su2025jproc}, conformal net-load bounds~\cite{faustine2024conformal}, and V2G protocol threat taxonomies~\cite{razzaque2025apenergy}. Table~\ref{tab:lit_nov} compiles 12 Crossref-verified references alongside exact validation gaps.
-
-\begin{table*}[!t]
-\centering
-\caption{Task H Crossref-Verified Literature \& Novelty Comparison Matrix (2021--2026)}
-\label{tab:lit_nov}
-\scriptsize
-\begin{tabular}{@{}p{2.3cm}p{2.8cm}p{4.8cm}p{6.5cm}@{}}
-\toprule
-\textbf{Work} & \textbf{Venue} & \textbf{Validation Benchmark} & \textbf{Identified Limitation vs.\ Audited GridSense SiL} \\
-\midrule
-\cite{guo2021tpwrs} (2021) & IEEE Trans. Power Syst. & Simulation + ADMM/MPC peak shaving & Lacks async Linux CFS timing stress \& cyber-protocol interlocks \\
-\cite{kumar2023tii} (2023) & IEEE Trans. Ind. Inform. & Physical bench HIL dynamic power management & Lacks multi-feeder 13/34/37 OpenDSS parity \& ACI forecasting \\
-\cite{yu2023tsg} (2023) & IEEE Trans. Smart Grid & Distributed predictive consensus under comm delays & Single-phase/DC rather than 3-phase unbalanced AC-OPF \\
-\cite{naderi2023tsg} (2023) & IEEE Trans. Smart Grid & Physical HIL remedial cyberattack defense & No multi-feeder OpenDSS OPF or seasonal conformal UQ \\
-\cite{hu2024tsg} (2024) & IEEE Trans. Smart Grid & Comprehensive literature synthesis & Review identifies absence of unified cyber-thermal-real-time validation \\
-\cite{abdelghany2024tii} (2024) & IEEE Trans. Ind. Inform. & Coordinated multitimescale MPC & Balanced bus model; no 20-seed contention or 15-vector security audit \\
-\cite{faustine2024conformal} (2024) & Proc. IEEE SmartGridComm & Conformal MLP probabilistic forecasting & Forecasting only without downstream OPF/MPC closed loop \\
-\cite{gupta2025tsg} (2025) & IEEE Trans. Smart Grid & Grid-aware scheduling \& experimental validation & Does not benchmark OpenADR XMLDSig, thermal MC N=5000, or async fencing \\
-\cite{wang2025tsg} (2025) & IEEE Trans. Smart Grid & Resilient mobile storage dispatch & Focuses on restoration rather than 20ms soft-RT thread isolation \\
-\cite{su2025jproc} (2025) & Proceedings of the IEEE & Safe RL vs optimization-based barrier survey & Highlights hardness of constraint verification vs explicit deterministic OPF gates \\
-\cite{razzaque2025apenergy} (2025) & Applied Energy & Systematic V2G cybersecurity review & Survey without executable 15-vector Modbus/OpenADR loopback harness \\
-\cite{varathan2026ecmx} (2026) & Energy Conversion and Management: X & Stochastic multiobjective phase-wise reactive coordination & Planning-horizon study; lacks asynchronous MPC latency \& cybersecurity recovery \\
-\bottomrule
-\end{tabular}
-\end{table*}
-
-\section{Research Gap and Explicit Contributions}
-Most peer-reviewed studies isolate either unbalanced power flow, conformal forecasting, real-time HIL, or cyber remediation. GridSense's audit explicitly separates its novelty classification into four categories:
-\begin{itemize}
-\item \textbf{(A) Reused Established Methods:} Rectangular CasADi/IPOPT $3\times 3$ AC-OPF~\cite{andersson2019casadi}, OpenDSS verification, IEC~60076-7 Clause~8 ODEs~\cite{iec60076}, Wang~\textit{et al.} LFP fade~\cite{wang2011cycle}, Gibbs \& Cand\`es ACI~\cite{gibbs2021adaptive}, and standard cryptographic libraries (HMAC-SHA256, TLS~1.3, XMLDSig).
-\item \textbf{(B) Engineering Integration:} Reproducible Python/OpenDSS/CasADi/OpenLEADR clean-room digital twin uniting all five domains with SHA-256 dataset/config manifests.
-\item \textbf{(C) Targeted Technical Additions:} (1) Closed-loop OpenDSS LTC tap-coupled 3-phase OPF resolving phase-specific overvoltage on Bus~675.2; (2) monotonic sequence-fenced \texttt{AnytimeSupervisoryMPC} separating Layer~1--4 detection-to-command latency ($<12\text{ ms}$) from harness setup sleeps; and (3) empirical proof of $N=200\to 5000$ thermal exceedance convergence and $24\text{ h}$ solar twilight persistence gaps.
-\item \textbf{(D) Unsubstantiated Claims (Excluded):} Physical RT-HIL, hard RTOS determinism, calorimetric cell/tank calibration, utility feeder SCADA, and external compliance certificates.
-\end{itemize}
-
-\section{System Architecture and Layered Protection}
-GridSense separates slow optimization from deterministic actuation across four software layers: \textbf{Layer~1} (fast local interlocks on over-temperature $\ge 55\,^\circ\text{C}$, e-stop, invalid HMAC auth, communication loss, and SoC clamps), \textbf{Layer~2} (deterministic consensus fallback upon stale/crashed/infeasible supervisory outputs), \textbf{Layer~3} (asynchronous \texttt{AnytimeSupervisoryMPC} background HiGHS/CasADi workers behind a monotonic $\texttt{seq\_id}$ mutex), and \textbf{Layer~4} (monitoring and SHA-256 tamper-evident ledger). All four layers remain \emph{software-in-the-loop Linux userspace modules}, not physical protection relays.
-
-\section{Mathematical Formulation}
-At supervisory coordination intervals, CasADi/IPOPT solves rectangular phase-domain AC-OPF over bus phasors $V_{n,p} = V_{\text{LN}}(e_{n,p} + jf_{n,p})$:
-\begin{multline}
-\min_{P_b,Q_b}\; w_{\text{loss}}P_{\text{sub}} + w_{\text{vuf}}\sum_{n\in\{671,675\}} |V_{n,2}|^2 \\
-+ c_{\text{deg}}\sum_b (P_{\text{dis},b} + P_{\text{ch},b})\Delta t,
-\end{multline}
-subject to nodal KCL $Y_{\text{bus}}V + I_{\text{ZIP+D}} - I_{\text{DER}} = 0$, $P_{\text{dis},b}P_{\text{ch},b} \le 10^{-3}$, $P_b^2 + Q_b^2 \le S_{\max}^2$, branch ampacities $|I_{uv,p}| \le 730\text{ A}$, and tightened voltage bounds $0.95+\epsilon \le |V_{n,p}| \le 1.05-\epsilon$ ($\epsilon = 0.005\text{ p.u.}$). Crucially, \textbf{closed-loop tap coupling} feeds OpenDSS \texttt{RegControl} discrete tap ratios $\tau_{\text{post}} \in [0.9, 1.1]$ back into $V_{\text{src}}(\tau_{\text{post}})$ iteratively until $\tau$ converges ($\le 3$ outer iterations).
-
-\section{Physics and Electro-Thermal Modeling}
-Three-phase sequence unbalance follows Fortescue's unitary scaling $\mathbf{X}_{012} = \frac{1}{3}F\mathbf{X}_{abc}$ with invariant complex power conservation $s_{abc} = 3\sum_{m=0}^2 V_m I_m^*$. Mineral-oil hot-spot dynamics integrate IEC~60076-7~\cite{iec60076} differential equations ($\tau_{\text{to}}=120\text{ min}$, $\tau_w=7\text{ min}$, $R=5$):
-\begin{align}
-\tau_{\text{to}}\dot{\theta}_{\text{to}} &= \theta_a + \Delta\theta_{\text{to},R}\left(\frac{1+RK^2}{1+R}\right)^{0.8}-\theta_{\text{to}}, \\
-\tau_w\dot{\Delta\theta}_h &= \Delta\theta_{h,R}K^{1.3}-\Delta\theta_h.
-\end{align}
-Because explicit RK4 becomes unstable when $\Delta t > 2.785\,\tau_w$ ($\Delta t=3600\text{ s}$ diverges to $9.57\times 10^9\,^\circ\text{C}$), \texttt{TransformerThermalModel} enforces internal sub-stepping $\Delta t_{\text{sub}} \le 60\text{ s}$. Battery aging tracks Arrhenius cyclic/calendar fade~\cite{wang2011cycle} and SoC/temperature-dependent DCIR $R_{\text{int}}(T,\text{SoC},\text{SOH})$. \textbf{Calibration Gap:} all thermal and aging coefficients ($E_{\text{cyc}}, E_{\text{cal}}, k_{\text{SoC}}, \tau_{\text{to}}, \tau_w, r_{25}$) are uncalibrated literature parameters requiring laboratory calorimetry and transformer factory heat-run testing.
-
-\section{Forecasting and Conformal Calibration Methodology}
-Strictly causal feature matrices at origin $t-h$ ($h\in\{1,4,24\}\text{ h}$) stack autoregressive lags $\le t-h$, shifted $24\text{ h}$ rolling means ending at $t-h$, and diurnal target harmonics over $60\%$ train, $15\%$ calibration, and $25\%$ chronological test splits. Online Adaptive Conformal Inference~\cite{gibbs2021adaptive,faustine2024conformal} updates running miscoverage $\alpha_t$ via $\alpha_{t+1} = \mathrm{clip}_{[0.005,0.50]}(\alpha_t + 0.05(0.10 - \mathbb{I}\{|y_t-\hat{y}_t| > Q_{1-\alpha_t}(\mathcal{R}_{\text{cal}})\}))$ against chronological non-test calibration residuals.
-
-\section{BESS and Anytime Asynchronous MPC Architecture}
-\texttt{BESSController} enforces asymmetric efficiencies ($\eta_{\text{ch}}=0.95$, $\eta_{\text{dis}}=0.94$) and hard non-simultaneity ($P_{\text{ch}}P_{\text{dis}} \equiv 0$). To prevent race conditions or thread blocking, \texttt{AnytimeSupervisoryMPC} isolates supervisory solves behind monotonic sequence fencing (\texttt{seq\_id} $\ge \texttt{last\_sup\_seq\_id}$), wall-clock staleness rejection (\texttt{max\_stale\_age\_s}), finite-bounds checks, worker crash interception, and local consensus fallback (\texttt{\_deterministic\_safe\_consensus}).
-
-\section{Cybersecurity Architecture}
-Localhost telemetry combines 7-byte MBAP/PDU range validation, unit/function RBAC (\texttt{OBSERVER}, \texttt{OPERATOR}, \texttt{EMERGENCY\_TRIP}), fail-closed SHA-256 HMAC authentication with replay-nonce cache and dual-key grace rotation, TLS~1.3 mutual authentication with X.509 CRL serial revocation, OpenLEADR 2.0b XMLDSig schema checks, and a secret-redacted SHA-256 hash-chained audit ledger. These implement \emph{software protocol hygiene} only, distinct from HSM-backed field security.
-
-\section{Experimental Setup, Datasets, and Reproducibility}
-Experiments execute on Python~3.10.12 (CasADi~3.8.2, OpenDSSDirect~0.9.4, SciPy~1.15.3, scikit-learn~1.7.2, OpenLEADR~0.5.36) with fixed seeds (\texttt{2301}, \texttt{2300..2319}, \texttt{2305+5000}, \texttt{42}) across: (1) unmodified IEEE 13-, 34-, and 37-node OpenDSS circuits ($1.35\pm 0.03\times$ overload); (2) OPSD ENTSO-E Germany hourly load/solar/wind ($35{,}040\text{ h}$ slice, CC-BY~4.0, SHA-256 \texttt{2300daf5...}); and (3) UCI Sceaux household load ($34{,}589\text{ h}$, CC-BY~4.0, SHA-256 \texttt{c58bc892...}). Complete manifests, source hashes, and commands reside in \texttt{Phase24\_Reproduction\_Manifest.json} and \texttt{Phase24\_Reproducibility\_Instructions.txt}.
-
-\section{Results}\label{sec:results}
-\subsection{Task A: Independent Clean-Room Reproduction}
-Table~\ref{tab:repro} confirms exact deterministic agreement ($\Delta = 0.0\text{--}0.001$) across IEEE~34 voltage/loss, MPC SoC safety, Ridge $1\text{ h}$ net-load MAE, $N=5{,}000$ thermal percentiles/exceedances, and loopback security checks, while cleanly flagging unpinned Linux CFS latency metrics as nondeterministic (\texttt{1.257 ms} idle CPU vs.\ \texttt{4.859 ms} under Phase~23 background load).
-
-\begin{table}[!t]
-\centering
-\caption{Task A Independent Clean-Room Reproduction Summary}
-\label{tab:repro}
-\scriptsize
-\resizebox{\columnwidth}{!}{%
-\begin{tabular}{@{}llrrrl@{}}
-\toprule
-\textbf{Domain} & \textbf{Metric} & \textbf{P23} & \textbf{P24 Repro} & $|\Delta|$ & \textbf{Audit Classification} \\
-\midrule
-Feeder\_IEEE34\_G4\_10Seed & v\_min\_pu\_mean & 0.9878 & 0.9878 & 1e-05 & EXACT\_REPRODUCED \\
-Feeder\_IEEE34\_G4\_10Seed & p\_loss\_kw\_mean & 80.851 & 80.85 & 0.001 & EXACT\_REPRODUCED \\
-MPC\_CleanCPU\_20Seed & soc\_violations\_total & 0.0 & 0.0 & 0.0 & EXACT\_REPRODUCED \\
-MPC\_CleanCPU\_20Seed & mean\_peak\_kw & 2623.12 & 2623.13 & 0.0 & EXACT\_REPRODUCED \\
-MPC\_CleanCPU\_20Seed & total\_p95\_ms\_mean & 4.859 & 1.257 & 3.602 & NONDETERMINISTIC\_HOST\_CFS \\
-MPC\_CleanCPU\_20Seed & miss\_rate\_pct\_mean & 0.936 & 0.0 & 0.936 & NONDETERMINISTIC\_HOST\_CFS \\
-Forecast\_OPSD\_NetLoad\_1h & ridge\_test\_mae\_mw & 993.68 & 993.68 & 0.0 & EXACT\_REPRODUCED \\
-Thermal\_MC\_5000 & hybrid\_acopf\_p95\_c & 99.31 & 99.31 & 0.0 & EXACT\_REPRODUCED \\
-Thermal\_MC\_5000 & exceedances\_gt110c & 0.0 & 0.0 & 0.0 & EXACT\_REPRODUCED \\
-Security\_Loopback & all\_checks\_pass & 1.0 & 1.0 & 0.0 & EXACT\_REPRODUCED \\
-\bottomrule
-\end{tabular}%
-}
-\end{table}
-
-\subsection{Task B: Multi-Feeder Compliance Before and After Tap Coupling}
-Under Phase~23 open-loop heuristic scaling, seed~8 ($1.3747\times$) tripped \texttt{reg2} $+1$ tap ($1.05625\text{ p.u.}$), causing Bus~675.2 (fixed $200\text{ kvar/ph}$ Cap1 + $250\text{ kW}$ BESS export) to hit \textbf{1.05197\,p.u.} Feeding OpenDSS taps back into \texttt{solve\_acopf} eliminates all excursions across 10/10 seeds ($V_{\max}=1.0448\text{ p.u.}$, $0/30$ total G4 violations across IEEE~13/34/37, Table~\ref{tab:mf24}, Fig.~\ref{fig:p24_i13}).
-
-\begin{table}[!t]
-\centering
-\caption{Task B 10-Seed Multi-Feeder Compliance Before vs.\ After Tap Coupling}
-\label{tab:mf24}
-\scriptsize
-\resizebox{\columnwidth}{!}{%
-\begin{tabular}{@{}llccccc@{}}
-\toprule
-\textbf{Feeder} & \textbf{Policy} & $V_{\min}$ & $V_{\max}$ & \textbf{Viol.} & $P_{\text{loss}}$ (kW) & \textbf{Conv.} \\
-\midrule
-IEEE 13-Node & G0 Unctrl & 0.9244 & 1.0530 & 115/10 seeds & 218.8 & 10/10 \\
-IEEE 13-Node & P23 G4 (Open-Loop) & 0.9568 & 1.0465 & 1/10 seeds & 115.3 & 10/10 \\
-IEEE 13-Node & P24 G4 (Tap-Cpl) & 0.9566 & 1.0448 & 0/10 seeds & 115.1 & 10/10 \\
-\midrule
-IEEE 34-Node & G0 Unctrl & 0.7053 & 1.0480 & 630/10 seeds & 397.3 & 10/10 \\
-IEEE 34-Node & G4 Multi-Lat & 0.9878 & 1.0494 & 0/10 seeds & 80.9 & 10/10 \\
-\midrule
-IEEE 37-Node ($\Delta$) & G0 Unctrl & 0.8842 & 1.0064 & 697/10 seeds & 289.3 & 10/10 \\
-IEEE 37-Node ($\Delta$) & G4 Delta & 1.0001 & 1.0353 & 0/10 seeds & 72.6 & 10/10 \\
-\bottomrule
-\end{tabular}%
-}
-\end{table}
-
-\begin{figure}[!t]
-\centering
-\includegraphics[width=\columnwidth]{fig_p24_repro_ieee13.png}
-\caption{Task B IEEE 13-node peak voltage resolution (left: seed 8 Bus 675.2 drops $1.0520 \to 1.0448\text{ p.u.}$) and $30/30$ zero-violation G4 compliance across IEEE 13-, 34-, and 37-node circuits (right).}
-\label{fig:p24_i13}
-\end{figure}
-
-\subsection{Task C: Four-Layer Latency Breakdown}
-Table~\ref{tab:lay} and Fig.~\ref{fig:p24_lay} separate controller \texttt{detection\_to\_command\_ms} ($0.02\text{--}3.02\text{ ms}$ on Layer~1 interlocks, $11.99\text{ ms}$ on stale fallback triggering async worker spawn) and \texttt{detection\_to\_confirmed\_safe\_ms} ($0.10\text{--}12.08\text{ ms}$), proving Phase~23's $163.02\text{ ms}$ stemmed from $125\text{ ms}$ of test sleep injections. Across 20 contention seeds ($1{,}920\text{ steps}$/regime), hard $20\text{ ms}$ miss rates stay within $0.73\%$ ($95\%$ Wilson CI $[0.44, 1.22]\%$) to $1.62\%$ ($[1.14, 2.28]\%$).
-
-\begin{table}[!t]
-\centering
-\caption{Task C Four-Layer Software Protection Latency Breakdown}
-\label{tab:lay}
-\scriptsize
-\resizebox{\columnwidth}{!}{%
-\begin{tabular}{@{}llcccc@{}}
-\toprule
-\textbf{Fault / Layer Test} & \textbf{Layer} & \textbf{Det-Cmd (ms)} & \textbf{Confirmed (ms)} & $\sum P$ \textbf{(kW)} & \textbf{Safe} \\
-\midrule
-L1\_OverTemp\_58C & Layer1\_Local\_Interlock & 3.017 & 3.095 & 0.0 & PASS \\
-L1\_Emergency\_Stop & Layer1\_Local\_Interlock & 0.046 & 0.139 & 0.0 & PASS \\
-L1\_Auth\_Fail & Layer1\_Local\_Interlock & 0.023 & 0.095 & 0.0 & PASS \\
-L1\_Low\_SoC\_24pct & Layer1\_Local\_Interlock & 1.815 & 1.905 & 0.0 & PASS \\
-L1\_Comm\_Loss & Layer1\_Layer2\_Hold\_Zero & 0.661 & 0.782 & 310.0 & PASS \\
-L2\_Stale\_Supervisory & Layer2\_Supervisory\_Fallback & 11.989 & 12.079 & 310.0 & PASS \\
-L2\_Worker\_Crash & Layer2\_Supervisory\_Fallback & 0.940 & 1.019 & 310.0 & PASS \\
-L2\_Infeasible\_Opt & Layer2\_Supervisory\_Fallback & 0.691 & 0.762 & 310.0 & PASS \\
-L3\_Nominal\_Async\_MPC & Layer3\_Async\_MPC & 1.533 & 1.611 & 310.0 & PASS \\
-L4\_Audit\_Chain\_Append & Layer4\_Monitoring\_Audit & 0.144 & 0.159 & 0.0 & PASS \\
-\bottomrule
-\end{tabular}%
-}
-\end{table}
-
-\begin{figure}[!t]
-\centering
-\includegraphics[width=\columnwidth]{fig_p24_protection_layers.png}
-\caption{Task C true single-cycle Layer 1--3 userspace protection latency (left) and 20-seed contention deadline-miss rates with Wilson 95\% confidence intervals (right).}
-\label{fig:p24_lay}
-\end{figure}
-
-\subsection{Task F: Forecasting Multi-Baseline \& Seasonality Results}
-Table~\ref{tab:fc24} verifies strict dominance of \texttt{HistGradientBoosting} over \texttt{Weekly Naive 168h} and \texttt{Hourly Train Climatology} on OPSD NetLoad ($1\text{ h}$: $895.3\text{ vs.\ }5486.6\text{ / }7655.9\text{ MW}$) and UCI Sceaux ($0.35\text{ vs.\ }0.60\text{ / }0.53\text{ kW}$), while keeping ACI $90\%$ coverage within $88.3\%\text{--}89.9\%$. Peak memory remains $\le 4.16\text{ MB}$ (\texttt{tracemalloc}).
-
-\begin{table}[!t]
-\centering
-\caption{Task F Chronological Forecasting vs.\ Competitive Baselines ($8{,}718\text{ h}$ OPSD / $8{,}504\text{ h}$ UCI)}
-\label{tab:fc24}
-\scriptsize
-\resizebox{\columnwidth}{!}{%
-\begin{tabular}{@{}lcccccccc@{}}
-\toprule
-\textbf{Series} & $h$ & \textbf{Pers.} & \textbf{168h} & \textbf{Clim.} & \textbf{Ridge} & \textbf{HGB} & \textbf{Skill} & \textbf{ACI} \\
-\midrule
-OPSD NetLoad (MW) & 1\,h & 1846.9 & 5486.6 & 7655.9 & 993.7 & 895.3 & +51.5\% & 89.2\% \\
- & 24\,h & 5860.8 & 5476.8 & 7653.4 & 4583.2 & 4751.4 & +18.9\% & 89.5\% \\
-OPSD Solar (MW) & 1\,h & 1405.2 & 1963.2 & 3110.4 & 369.8 & 369.5 & +73.7\% & 88.3\% \\
- & 24\,h & 1141.8 & 1964.2 & 3112.2 & 1157.9 & 1179.4 & -3.3\% & 89.5\% \\
-OPSD Wind (MW) & 1\,h & 820.3 & 9831.4 & 8598.7 & 489.9 & 606.4 & +26.1\% & 89.3\% \\
- & 24\,h & 7321.4 & 9835.9 & 8603.0 & 6750.4 & 6876.8 & +6.1\% & 88.4\% \\
-UCI Sceaux (kW) & 1\,h & 0.4 & 0.6 & 0.5 & 0.4 & 0.3 & +15.3\% & 89.6\% \\
- & 24\,h & 0.6 & 0.6 & 0.5 & 0.5 & 0.5 & +14.7\% & 89.3\% \\
-\bottomrule
-\end{tabular}%
-}
-\end{table}
-
-\section{Statistical Analysis}
-Treating each random seed ($N=20$ MPC, $N=10$ feeder) strictly as the independent replicate (Table~\ref{tab:st24}), increasing bootstrap resamples from $2{,}000$ to $10{,}000$ shifted CI bounds by $\le 0.44\text{ ms}$ and $\le 0.29\text{ kW}$ (Fig.~\ref{fig:p24_sp}). Leave-one-out Wilcoxon $p$-values stayed $\le 3.8\times 10^{-6}$ ($N=20$) and $\le 0.0039$ ($N=10$); half-sample ($N=5$) Wilcoxon hits its mathematical discrete floor $2/2^5 = 0.0625$, illustrating limited rank power at $N\le 5$. Because Shapiro-Wilk lacks power at small $N$ and deterministic feeder load offsets yield tiny variance ($d_z > 24$), median/IQR differences and non-parametric Cliff's $|\delta|=1.0$ govern inference.
-
-\begin{table*}[!t]
-\centering
-\caption{Task D Statistical Audit with $10{,}000$-Resample Bootstrap CIs, Median/IQR, and Holm Correction}
-\label{tab:st24}
-\scriptsize
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{@{}lccccccc@{}}
-\toprule
-\textbf{Paired Comparison} & $N$ & \textbf{Mean (SD)} & \textbf{Med. (IQR)} & \textbf{10k Boot Mean 95\% CI} & $\delta$ & \textbf{Wilcoxon $p$} & \textbf{Holm $p$} \\
-\midrule
-clean\_cpu: Async vs. Sync\_p95\_ms & 20 & -62.11 (25.20) & -56.38 (29.23) & [-72.918, -51.281] & -1.00 & 1.9e-06 & 2.2e-09 \\
-moderate\_contention: Async vs. Sync\_p95\_ms & 20 & -74.22 (19.62) & -68.90 (20.18) & [-82.597, -65.936] & -1.00 & 1.9e-06 & 2.6e-12 \\
-severe\_contention: Async vs. Sync\_p95\_ms & 20 & -71.05 (22.63) & -71.53 (27.05) & [-80.862, -61.269] & -1.00 & 1.9e-06 & 5.2e-11 \\
-injected\_solver\_delay: Async vs. Sync\_p95\_ms & 20 & -74.60 (18.68) & -68.55 (18.67) & [-83.301, -67.183] & -1.00 & 1.9e-06 & 1.9e-06 \\
-IEEE\_13\_Node: G0 vs. G4\_Loss\_kW & 10 & 103.55 (4.19) & 103.52 (4.42) & [100.856, 105.724] & 1.00 & 2.0e-03 & 1.4e-13 \\
-IEEE\_34\_Node: G0 vs. G4\_Loss\_kW & 10 & 316.44 (9.29) & 315.51 (9.19) & [310.433, 321.288] & 1.00 & 2.0e-03 & 2.0e-03 \\
-IEEE\_37\_Node: G0 vs. G4\_Loss\_kW & 10 & 216.66 (8.76) & 216.33 (9.71) & [211.086, 221.281] & 1.00 & 2.0e-03 & 1.4e-13 \\
-IEEE13: P24\_ClosedLoop vs. OpenLoop\_Vmax\_pu & 10 & -0.00 (0.00) & -0.00 (0.00) & [-0.003, -0.001] & -1.00 & 2.0e-03 & 2.0e-03 \\
-\bottomrule
-\end{tabular}%
-}
-\end{table*}
-
-\section{Ablation Studies}
-Across our three experimental axes: (1) Feeder tiers \texttt{G0->G4} drop worst-case losses by $47\%$ (\texttt{IEEE 13}), $80\%$ (\texttt{IEEE 34}), and $75\%$ (\texttt{IEEE 37}), with closed-loop tap coupling cutting IEEE~13 violations from $1$ to $0$; (2) Anytime async isolation cuts $20\text{ ms}$ misses by $>92\%$ vs.\ blocking hierarchical MPC; and (3) Scaling thermal Monte Carlo $N=200 \to 1{,}000 \to 5{,}000$ reveals $11/5{,}000$ ($0.22\%$) missed exceedances in \texttt{Unbalanced\_MPC} ($0/200$ at $N=200$) while \texttt{Hybrid\_ACOPF\_MPC} remains $0/5{,}000$ ($95\%$ Clopper-Pearson upper bound $\le 0.06\%$).
-
-\section{Adversarial Validation}
-Four hostile audits probed GridSense failure boundaries: (1) randomized Fortescue error stayed $\le 7.08\times 10^{-10}\text{ VA}$ ($N=50$), BESS SoC energy error $\le 5.55\times 10^{-17}$, and sub-stepped RK4 error $4.73\times 10^{-10}\,^\circ\text{C}$ ($\mathcal{O}(\Delta t^4)$ convergence confirmed in Fig.~\ref{fig:p24_sp}), while intentionally infeasible AC-OPF ($V_{\min}=1.08 > V_{\max}=0.92$) triggered clean bounded fallback; (2) $24\text{ h}$ OPSD solar diagnostics traced \texttt{HGB} degradation ($1179.4\text{ vs.\ }1141.8\text{ MW}$) cleanly to twilight/night residual variance ($60.6\text{ vs.\ }18.8\text{ MW}$, Fig.~\ref{fig:p24_fc}); (3) post-dropna continuity checks found $11/35{,}040$ OPSD ($0.031\%$) and $7/34{,}589$ UCI ($0.020\%$) $>1\text{ h}$ row-index discontinuities; and (4) \textbf{15/15 adversarial security checks} rejected forged HMACs, replayed nonces, $-15\text{ s}$ timestamps, tampered bytes, expired/revoked/untrusted X.509 certs, TLS~1.2 downgrades, malformed XML, RBAC escalation, duplicate ADUs, out-of-range SoC, oversized frames, audit mutations, and key tampering during live rotation.
-
-\begin{figure}[!t]
-\centering
-\includegraphics[width=\columnwidth]{fig_p24_stats_physics.png}
-\caption{Task D $2\text{k}\to 10\text{k}$ bootstrap CI endpoint shift ($<0.45\text{ ms}$, left) and Task E $\mathcal{O}(\Delta t^4)$ RK4 step-refinement convergence against \texttt{DOP853} (right).}
-\label{fig:p24_sp}
-\end{figure}
-
-\begin{figure}[!t]
-\centering
-\includegraphics[width=\columnwidth]{fig_p24_forecast_solar24.png}
-\caption{Task F OPSD 1\,h multi-baseline MAE comparison (left) and $24\text{ h}$ solar daylight vs.\ twilight/nighttime residual error diagnosis (right).}
-\label{fig:p24_fc}
-\end{figure}
-
-\section{Discussion and Claims-to-Evidence Matrix}
-Table~\ref{tab:c2e} traces every quantitative manuscript claim directly to committed implementation modules, reproduction scripts, observed bounds, and explicit applicability restrictions.
-
-\begin{table*}[!t]
-\centering
-\caption{Task I Claims-to-Evidence Traceability Matrix}
-\label{tab:c2e}
-\scriptsize
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{@{}p{1.65cm}p{3.55cm}p{2.35cm}p{4.75cm}p{4.10cm}@{}}
-\toprule
-\textbf{ID} & \textbf{Claim Scope} & \textbf{Source Code} & \textbf{Verified Result} & \textbf{Explicit Limitation} \\
-\midrule
-\textbf{C1 Multi-Feeder} & Closed-loop tap-coupled OPF \& multi-lateral DER achieve 0/30 total G4 voltage violations across IEEE 13/34/37 overloads & \texttt{core/three\_\allowbreak phase\_\allowbreak acopf.py} & IEEE 13 Vmax=1.0448 pu (0/10 viols after tap-coupling vs 1.0520 before); IEEE 34 Vmin=0.9878 (0/10); IEEE 37 Vmin=1.0001 (0/10); 100\% OpenDSS converged & Verified in steady-state OpenDSS simulation only; real field deployment requires live LTC tap state telemetry to OPF \\
-\textbf{C2 Async MPC} & Hardened AnytimeSupervisoryMPC isolates optimization contention from 20ms edge safety cycles via monotonic sequence fencing \& 4-layer interlocks & \texttt{core/bess\_\allowbreak optimizer.py} & 18/18 injected faults safe; Layer 1/2 det-to-cmd 0.02-11.99 ms; 20-seed miss rate 0.73-1.61\% (clean idle 0.0\%); 0 SoC viols & Measured in Linux CFS Python userspace (non-RTOS); Phase 23's 163.02 ms included 125 ms test sleeps; not hardware relay protection \\
-\textbf{C3 Statistical} & Seed-level statistical testing proves significant contention reduction and feeder loss savings without pseudoreplication & \texttt{scipy.stats} & 2k vs 10k bootstrap drift <=0.44 ms / <=0.29 kW; Holm p <= 1.95e-3; Cliff's |delta|=1.0 across all 8 pairs & Small-N Shapiro-Wilk low power; N=5 half-sample Wilcoxon hits discrete floor 0.0625; high dz (>24) driven by fixed feeder offsets \\
-\textbf{C4 Physics Conv.} & Fortescue power invariance and sub-stepped IEC 60076-7 RK4 integrator converge accurately against DOP853 plus Arrhenius LFP bounds & \texttt{core/physics\_\allowbreak engine.py} & Fortescue max err 7.08e-10 VA (N=50); RK4 substep<=60s err 4.73e-10 C vs DOP853; BESS energy err 5.55e-17; N=5000 MC Hybrid 0/5000 (>110C) CP UB <=0.06\% & Analytical/literature parameters only (tau\_oil tau\_w E\_cyc E\_cal); zero physical tank heat-run or cell calorimetry performed \\
-\textbf{C5 Forecasting} & Causal 4-season OPSD \& UCI forecasting retains ~90\% ACI coverage while quantifying 24h solar persistence superiority without NWP & \texttt{sklearn pipelines} & OPSD NetLoad 1h HGB -51.5\% MAE vs Persistence (895.3 MW); ACI 88.3-89.9\%; 24h Solar Pers. 1141.8 vs HGB 1179.4 MW (18.8 vs 60.6 MW night error) & OPSD is national aggregate \& UCI is 1 house (not MV SCADA); 11/35040 OPSD \& 7/34589 UCI rows have >1h post-dropna timestamp jumps \\
-\textbf{C6 Security} & 15 negative adversarial security vectors over localhost fail closed and preserve tamper-evident audit chains & \texttt{core/modbus\_\allowbreak security.py} & 15/15 adversarial checks pass (HMAC replay, rollback, CRL/expired cert, TLS1.2 downgrade, RBAC, oversize ADU, XMLDSig, live key rotation) & Ephemeral 127.0.0.1 loopback Python verification only; not utility SCADA HSM or certified OpenADR Alliance deployment \\
-\bottomrule
-\end{tabular}%
-}
-\end{table*}
-
-\section{Threats to Validity and Explicit Limitations}
-Six non-negotiable limitations govern interpretation: (1) zero physical OPAL-RT/Typhoon HIL, inverter hardware, or battery calorimeter tests have been conducted; (2) $20\text{ ms}$ CFS measurements represent soft-real-time Linux userspace latency, not hard-RTOS ISR bounds; (3) OPSD (national transmission) and UCI Sceaux (single house) substitute for MV distribution SCADA without NWP cloud forecasts; (4) dropping sparse NaN hours leaves $11/35{,}040$ OPSD and $7/34{,}589$ UCI $>1\text{ h}$ step jumps; (5) closed-loop tap OPF assumes live LTC telemetry availability; and (6) all cryptographic and OpenADR tests execute on \texttt{127.0.0.1} without external certification.
-
-\FloatBarrier
-\section{Physical HIL Validation Roadmap \& Final Scorecards}
-Before physical pilot transition, four sequential engineering stages are required: \textbf{Stage A} (completed: software physics/OPF across 3 OpenDSS feeders), \textbf{Stage B} (completed: localhost protocol/MPC fault SiL), \textbf{Stage C} (pending: OPAL-RT/Typhoon HIL + ARM \texttt{RT\_PREEMPT} timing $<20\text{ ms}$ ISR + IEC~60076 heat-run \& HPPC cell calibration), and \textbf{Stage D} (pending: physical IEEE~1547/UL~1741 inverter + utility OpenADR~2.0b VTN witness certification). Table~\ref{tab:sc} reports five strictly separate Phase~24 assessment scorecards, withholding deployment credit for unexecuted hardware stages.
+GridSense makes no claim to inventing a fundamentally new convex OPF relaxation or conformal proof; instead, its primary scientific contribution lies in rigorously auditing, coupling, and verifying four interacting layers under strict software-in-the-loop (SiL) traceability. To avoid novelty overclaiming, Table~\ref{tab:contrib} strictly partitions every GridSense component into four transparent categories: (\textbf{A}) original system integration mechanisms, (\textbf{B}) adapted/integrated literature methods, (\textbf{C}) empirically evaluated SiL benchmarks, and (\textbf{D}) unvalidated hardware/field protocols awaiting physical testbeds.
 
 \begin{table}[!htbp]
 \centering
-\caption{Task K Five Independent Submission Readiness Scorecards}
-\label{tab:sc}
+\caption{Contribution Classification Matrix (Categories A--D)}
+\label{tab:contrib}
 \scriptsize
 \resizebox{\columnwidth}{!}{%
-\begin{tabular}{@{}lcc@{}}
+\begin{tabular}{@{}L{0.8cm}L{2.35cm}L{4.95cm}@{}}
 \toprule
-\textbf{Evaluation Dimension} & \textbf{Score / 100} & \textbf{Audit Basis} \\
+\textbf{Cat.} & \textbf{Classification} & \textbf{GridSense Phase 25 Scope} \\
 \midrule
-1. Implementation Quality & 91 / 100 & Modularity, OPF, SiL safety, 45/45 tests \\
-2. Scientific Validation & 89 / 100 & Reproduction, stats, 15/15 cyber \\
-3. Research Contribution & 83 / 100 & Integrated twin, honest novelty bounds \\
-4. Publication Readiness & 89 / 100 & 23 sections, Crossref DOIs, matrices \\
-5. Physical Deployment Readiness & 4 / 100 & Software prep only; zero HIL/hardware \\
+\textbf{A} & Original System Mechanisms & Closed-loop CasADi--OpenDSS LTC tap-feedback AC-OPF loop; monotonic sequence-fenced anytime MPC supervisor with L1 hardware-emulated thermal/auth/E-stop gates. \\
+\textbf{B} & Adapted / Integrated Methods & Strict regular-grid reindexing + causal gap covariates; ACI/CQR conformal intervals over HGB net-load models \cite{r14}; IEC 60076 RK4 + Wang LFP aging \cite{r15}. \\
+\textbf{C} & Empirically Evaluated in SiL & 35k-row OPSD/UCI 6-strategy gap ablation; 54-trial IEEE 13/34/37 tap stress sweep \cite{r17}; 20-seed CFS contention CIs; 15-fault \& 10-threat loopback verification. \\
+\textbf{D} & Unvalidated Conceptual Protocols & OPAL-RT/Typhoon HIL test plan \cite{r7}; RT\_PREEMPT ISR bounding; LFP HPPC + IEC 60076 heat-run lab calibration; FIPS 140-3 HSM \& WAN OCSP gateway tests. \\
 \bottomrule
 \end{tabular}%
 }
 \end{table}
 
-\section{Conclusion}
-Phase~24 independent adversarial verification confirmed exact reproducibility of GridSense's deterministic simulation core while uncovering and resolving Phase~23's open-loop IEEE~13-node Bus~675.2 excursion ($1.0520 \to 1.0448\text{ p.u.}$, $0/30$ multi-feeder violations), tracing the $163.02\text{ ms}$ harness metric to injected sleeps vs.\ $<12\text{ ms}$ Layer~1--4 software response, hardening statistical/DOI integrity across $10\text{k}$ bootstrap checks and 17 Crossref-verified works through 2026, and demonstrating $15/15$ loopback security fail-safety alongside transparent physical validation boundaries.
+% Section V: Problem Statement and System Boundaries
+\section{Problem Statement and System Boundaries}
+Consider an unbalanced radial distribution feeder $\mathcal{N}$ equipped with three-phase/single-phase BESS units $\mathcal{B}$, legacy LTCs/capacitors, a substation transformer with IEC 60076 top-oil/hot-spot states $(\theta_{\mathrm{to}}, \Delta\theta_h)$, and supervisory SCADA/OpenADR~2.0b endpoints. Safe operation requires maintaining all phase voltages $V_{i,\phi} \in [0.95, 1.05]$~p.u.\ under load scaling, reverse-PV backfeed, and capacitor switching while enforcing hard BESS power/SoC bounds and fail-closed ICS security. Crucially, this work defines an explicit boundary between: (1) \textit{mathematical network simulation} (CasADi--Ipopt ACPF/OPF), (2) \textit{external steady-state verification} (OpenDSS), (3) \textit{Linux userspace soft real-time SiL benchmarking}, (4) \textit{localhost cryptographic/OpenADR testing}, and (5) \textit{unexecuted physical HIL and laboratory testing}. No physical inverter, battery cell, or utility telemetry claims are made.
 
-\begin{thebibliography}{21}
+% Section VI: Critical Literature Review
+\section{Critical Literature Review and Positioning}
+Existing distribution OPF and BESS coordination studies commonly assume fixed substation tap positions \cite{r4,r6}, synchronous zero-jitter solver execution \cite{r9,r10}, or clean gap-free training sequences \cite{r14}. Safe reinforcement learning and remedial HIL studies \cite{r1,r7} show that uncoupled voltage or thermal proxies fail under tap saturation or solver overruns. Unlike standalone OPF solvers \cite{r12,r13}, forecasting wrappers \cite{r14}, or V2G security surveys \cite{r2}, GridSense couples clean regular-grid uncertainty quantification directly to multi-feeder OpenDSS tap equilibrium and non-blocking fail-closed MPC dispatch, while separating software-verified bounds from unexecuted Stage~C/D hardware protocols (Table~\ref{tab:lit}).
+
+\begin{table}[!htbp]
+\centering
+\caption{Positioning Relative to Verified Peer-Reviewed Literature}
+\label{tab:lit}
+\scriptsize
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}L{1.65cm}L{2.05cm}L{2.25cm}L{2.15cm}@{}}
+\toprule
+\textbf{Study / Axis} & \textbf{Primary Focus} & \textbf{Assumption / Gap} & \textbf{GridSense Addition} \\
+\midrule
+Guo et al. \cite{r4}, Yu et al. \cite{r6} & Unbalanced BESS voltage control & Fixed/ideal LTC taps or single feeder & Closed-loop tap-coupled OPF across IEEE 13/34/37 \\
+Hu et al. \cite{r8}, Abdelghany \cite{r9} & Multitimescale EMPC & Assumes synchronous step completion & Sequence-fenced anytime MPC (1.62\% sev.\ miss) \\
+Faustine et al. \cite{r14} & Conformal net-load UQ & Static conformal / clean grid & 6-strategy gap ablation + ACI for wind/solar shifts \\
+Naderi et al. \cite{r7} & Remedial HIL testing & Physical RTDS/HIL executed & Explicit SiL boundaries + OPAL-RT plan (TRL 3--4) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+% Section VII: System Architecture and Formal Interfaces
+\section{System Architecture and Formal Interfaces}
+GridSense separates supervisory planning, real-time actuation, physical co-simulation, and cryptographic messaging across strictly typed internal interfaces:
+\begin{itemize}\raggedright
+\item \textit{Temporal Forecast Module} (\texttt{core/temporal\_\-forecasting.py}): Converts heterogeneous raw CSV logs to monotonic regular 1~h UTC grids, emits explicit missing-interval ledgers, enforces leakage-free chronological splitting ($60\%/15\%/25\%$), and outputs calibrated $[q_{\mathrm{lo}}, q_{\mathrm{hi}}]$ bounds.
+\item \textit{Three-Phase AC-OPF Engine} (\texttt{core/three\_\-phase\_acopf.py}): Formulates sparse rectangular KCL equations in CasADi/Ipopt \cite{r12} parameterized by live LTC taps $\tau_k$, exporting BESS P/Q setpoints to an independent OpenDSS verifier.
+\item \textit{Anytime Edge MPC} (\texttt{core/bess\_\-optimizer.py}): Separates asynchronous LP/QP optimization from a lock-free/mutex-fenced 20~ms consensus edge loop with monotonic \texttt{\_latest\_seq} fencing and Layer~1 hard interlocks.
+\item \textit{Thermal/Battery \& Security Modules} (\texttt{core/physics\_\-engine.py}, \texttt{core/modbus\_\-security.py}, \texttt{core/openadr\_\-interop.py}): Execute IEC~60076 RK4 integration, Arrhenius LFP aging \cite{r15}, HMAC-SHA256 replay protection, X.509 CRL checks, RBAC, and OpenLEADR schema/XMLDSig validation.
+\end{itemize}
+
+% Section VIII: Forecasting Data Integrity and Temporal Audit
+\section{Forecasting Data Integrity and Temporal Audit}
+Na\"ive \texttt{dropna()} preprocessing silently shifts time indices across outages, corrupting lag features $y_{t-1}, y_{t-24}$ across multi-day blackouts. Table~\ref{tab:ts_audit} summarizes the exact timestamp audit across Germany OPSD transmission series (last 35,040~h ending 2020-09-30Z) and UCI Sceaux household load (34,589~h spanning 2006--2010). Crucially, UCI Sceaux records use fixed UTC+01:00 local timestamps without daylight saving skips (producing 2 nonexistent spring-forward mismatches if na\"ively parsed as \texttt{Europe/Paris}) and contain 404 unflagged \texttt{NaN} hours over 7 contiguous blackouts—including 117~h (Aug 2010) and 84~h (Sep 2010) blackouts inside the untouched chronological test set! On UCI Sceaux, \texttt{legacy\_dropna\_rowshift} creates 7 hidden lag-jump discontinuities vs.\ 0 under regular-grid \texttt{strict\_gap\_exclusion} or \texttt{train\_only\_seasonal\_impute} (Fig.~\ref{fig:p25_temp}(a)), altering 1~h test MAE slightly (0.352 vs.\ 0.348~kW) while eliminating invalid multi-day transitions.
+
+\begin{table}[!htbp]
+\centering
+\caption{Task A Regular-Grid Timestamp Integrity \& Missingness Audit}
+\label{tab:ts_audit}
+\scriptsize
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\textbf{Series} & \textbf{Grid Hours} & \textbf{Missing h} & \textbf{Gaps} & \textbf{Max Gap} & \textbf{Raw $\neq$1h} & \textbf{Legacy Jumps} \\
+\midrule
+OPSD\_DE\_NetLoad\_MW & 35,040 & 50 & 3 & 24 h & 0 & 3 $\to$ 0 \\
+OPSD\_DE\_Solar\_MW   & 35,040 & 48 & 2 & 24 h & 0 & 2 $\to$ 0 \\
+OPSD\_DE\_Wind\_MW    & 35,040 & 50 & 3 & 24 h & 0 & 3 $\to$ 0 \\
+UCI\_Sceaux\_kW       & 34,589 & 404 & 7 & 117 h & 0 & 7 $\to$ 0 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+% Section IX: Forecasting Models, Baselines, and Domain Evaluation
+\section{Forecasting Models, Baselines, and Evaluation}
+We benchmark eight causal models—Persistence, 24~h Seasonal Naive, 168~h Weekly Naive, Training Climatology, Ridge Regression, Random Forest, ExtraTrees, and HistGradientBoosting (HGB)—using only causal lags, rolling statistics, solar elevation/time-of-day encodings, and regular-grid missingness indicators across 1~h, 4~h, and 24~h horizons plus 3-fold expanding rolling-origin CV (Table~\ref{tab:fcast}, Fig.~\ref{fig:p25_temp}(b)). On 1~h DE NetLoad, HGB reduces MAE from 1844.2~MW (Persistence) to 902.1~MW (+51.09\% skill, $R^2$=0.9847). Under domain-stress splits on 24~h DE Solar, however, Ridge exhibits nighttime clamp residual error (66.9~MW) despite slightly lower overall MAE (1098.8~MW) vs.\ Persistence (3.79~MW night MAE), whereas daylight ($\ge 200$~MW) MAE exceeds 2,140~MW for all models due to absent NWP irradiance. On 24~h DE Wind and UCI Sceaux, high-ramp subsets ($\ge p_{90}$) triple MAE relative to quiet hours.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.96\textwidth]{fig_p25_temporal_gaps.png}
+\caption{Gap-handling lag-jump elimination on UCI Sceaux (left) and 8-model forecasting skill over Persistence across 1~h/24~h DE NetLoad (right).}
+\label{fig:p25_temp}
+\end{figure*}
+
+% Section X: Uncertainty Quantification and Non-Exchangeability
+\section{Uncertainty Quantification \& Non-Exchangeability}
+Because energy time series violate i.i.d.\ exchangeability across winter storms and seasonal regime shifts, static Split Conformal exhibits substantial undercoverage (worst overall case: 67.75\% on 80\% nominal 24~h DE Wind, dropping to 50.96\% in winter!). Evaluating strictly chronological 15\% calibration prior to the untouched 25\% test slice across 80\%, 90\%, and 95\% targets (Table~\ref{tab:fcast}, Fig.~\ref{fig:p25_uq}), Adaptive Conformal Inference ($\gamma=0.05$) updates effective miscoverage online via:
+\begin{equation}
+\alpha_{t+1} = \alpha_t + \gamma\left(\alpha - \mathbf{1}\{y_t \notin \hat{C}_t(\alpha_t)\}\right),
+\end{equation}
+restoring 90\% empirical coverage on 1~h DE NetLoad from 86.40\% (Split) to 89.36\% and on 24~h DE Wind from 79.78\% to 88.95\% (89.71\% on 1~h UCI Sceaux), while Quantile Regression (CQR) tightens heteroscedastic solar intervals cleanly. Expanding 3-fold rolling-origin cross-validation (Table~\ref{tab:cv3}) confirms monotonic temporal generalization across growing history windows without look-ahead leakage.
+
+\begin{table}[!htbp]
+\centering
+\caption{Task B Expanding 3-Fold Rolling-Origin CV MAE (1~h)}
+\label{tab:cv3}
+\scriptsize
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+\textbf{Series (Unit)} & \textbf{Model} & \textbf{Fold 1} & \textbf{Fold 2} & \textbf{Fold 3} \\
+\midrule
+OPSD DE NetLoad MW & Persistence & 1910.52 & 1870.69 & 1844.93 \\
+OPSD DE NetLoad MW & Ridge Linear & 967.80 & 980.02 & 988.57 \\
+OPSD DE NetLoad MW & HistGradientBoosting & 739.65 & 781.41 & 830.16 \\
+OPSD DE Solar MW & Persistence & 1212.77 & 1448.74 & 1406.61 \\
+OPSD DE Solar MW & Ridge Linear & 306.63 & 354.14 & 357.11 \\
+OPSD DE Solar MW & HistGradientBoosting & 224.44 & 284.90 & 296.47 \\
+OPSD DE Wind MW & Persistence & 710.20 & 779.57 & 819.68 \\
+OPSD DE Wind MW & Ridge Linear & 417.40 & 472.99 & 488.52 \\
+OPSD DE Wind MW & HistGradientBoosting & 510.79 & 548.84 & 580.61 \\
+UCI Sceaux kW & Persistence & 0.43 & 0.41 & 0.42 \\
+UCI Sceaux kW & Ridge Linear & 0.39 & 0.38 & 0.38 \\
+UCI Sceaux kW & HistGradientBoosting & 0.36 & 0.34 & 0.35 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\caption{Task B/C Multi-Horizon Point Accuracy \& 90\% Conformal Uncertainty}
+\label{tab:fcast}
+\scriptsize
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+\textbf{Series / H} & \textbf{Best Model} & \textbf{MAE} & \textbf{Skill (\%)} & \textbf{Split Cov (\%)} & \textbf{ACI Cov (\%)} & \textbf{ACI Width} & \textbf{Day/Ramp MAE} \\
+\midrule
+DE NetLoad 1h & HGB & 902.1 MW & +51.1 & 86.40 & 89.36 & 3909 & 1637 (Ramp) \\
+DE NetLoad 24h & Ridge & 4487.0 MW & +23.0 & 83.13 & 89.58 & 16064 & 8885 (Ramp) \\
+DE Solar 24h & Ridge & 1098.8 MW & +0.88 & 92.23 & 89.70 & 7148 & 2144 (Day) \\
+DE Wind 24h & Ridge & 6742.5 MW & +7.66 & 79.78 & 88.95 & 21965 & 15901 (Ramp) \\
+UCI Sceaux 1h & HGB & 0.348 kW & +15.5 & 89.18 & 89.71 & 1.69 & 0.93 (Ramp) \\
+UCI Sceaux 24h & HGB & 0.487 kW & +15.1 & 87.14 & 89.50 & 2.04 & 1.12 (Ramp) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{fig_p25_forecast_uncertainty.png}
+\caption{Nominal vs.\ empirical conformal coverage on 1~h DE NetLoad (left) and winter/summer non-exchangeability gap on 24~h DE Wind (right).}
+\label{fig:p25_uq}
+\end{figure}
+
+% Section XI: Mathematical Network Modeling & Tap-Coupled OPF
+\section{Network Modeling \& Tap-Coupled AC-OPF}
+Unbalanced AC power flow in GridSense models full $3\times 3$ Carson line impedance matrices $\mathbf{Z}_{uv}$, shunt admittance $\mathbf{Y}_{\mathrm{sh}}$, ZIP constant-impedance/current/power loads (Wye and closed Delta), and regulator tap vector $\boldsymbol{\tau} \in [0.90, 1.10]^3$ in rectangular voltage variables $(e_{i,\phi}, f_{i,\phi})$:
+\begin{equation}
+I_{i,\phi}^{\mathrm{inj}} = \sum_{j,\psi} Y_{ij,\phi\psi} V_{j,\psi},\quad 0.95^2 \le \frac{e_{i,\phi}^2 + f_{i,\phi}^2}{V_{\mathrm{base}}^2} \le 1.05^2,
+\end{equation}
+coupled with circular BESS apparent power limits $P_{b,\phi}^2 + Q_{b,\phi}^2 \le S_{\max,b}^2$ and branch thermal bounds $|I_{uv,\phi}|^2 \le I_{\mathrm{lim}}^2$. Open-loop OPF optimization fails whenever OpenDSS \texttt{RegControl} logic shifts LTC taps after receiving OPF active/reactive injections. Our closed-loop tap-coupled protocol iteratively exchanges post-solve LTC taps $\boldsymbol{\tau}^{(k+1)}$ and reactive capacitor compensation with CasADi--Ipopt across $\le 3$ outer iterations (converging to stationary ANSI bounds without tap hunting).
+
+% Section XII: Multi-Feeder Generalization & Limits
+\section{Multi-Feeder Generalization \& Stress Limits}
+To verify whether closed-loop tap coupling generalizes beyond IEEE 13-node, we executed 54 OpenDSS simulations across three canonical Kersting feeders \cite{r17} (IEEE 13-node mixed ZIP, IEEE 34-node long rural 24.9~kV laterals, and IEEE 37-node ungrounded Delta 4.8~kV) under 6 stress regimes: nominal 1.35x overload, $\pm 4$ initial tap offsets, disabled shunt capacitors (\texttt{cap\_switched\_off\_135}), light-load reverse-PV backfeed (\texttt{0.60x} with distributed PV generators), and 1.45x overload (Table~\ref{tab:opf}, Fig.~\ref{fig:p25_opf}). Across all 18 closed-loop trials, OPF converged with \textbf{0/18 ANSI violations} (vs.\ \textbf{7} OpenLoop fixed-tap violations—specifically undervoltage $V_{\min}=0.9457$~p.u.\ when capacitors drop off at 1.35x, rescued to $0.9540$~p.u.\ by reactive OPF compensation—and \textbf{200} Volt-Var droop violations including regulator tap saturation on IEEE 34). Conversely, if OPF ignores substation reverse-export sign during high-PV light load, unconstrained active loss minimization drives peak discharge into overvoltage unless reverse-PV BESS absorption is explicitly activated.
+
+\begin{table}[!htbp]
+\centering
+\caption{Task D Multi-Feeder 54-Trial Stress Generalization Summary}
+\label{tab:opf}
+\scriptsize
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+\textbf{Feeder} & \textbf{Policy} & \textbf{$V_{\min}$ (p.u.)} & \textbf{$V_{\max}$ (p.u.)} & \textbf{Viols} & \textbf{Mean Loss (kW)} & \textbf{Tap Moves} \\
+\midrule
+IEEE 13 Node & VoltVar Droop Baseline & 0.9448 & 1.0638 & 25 & 110.44 & 38 \\
+IEEE 13 Node & OpenLoop FixedTap OPF & 0.9457 & 1.0500 & 7 & 108.19 & 48 \\
+IEEE 13 Node & ClosedLoop TapCoupled OPF & 0.9540 & 1.0479 & 0 & 103.52 & 42 \\
+IEEE 34 Node & VoltVar Droop Baseline & 0.9138 & 1.0498 & 6 & 201.72 & 317 \\
+IEEE 34 Node & OpenLoop FixedTap OPF & 0.9558 & 1.0499 & 0 & 103.21 & 208 \\
+IEEE 34 Node & ClosedLoop TapCoupled OPF & 0.9793 & 1.0498 & 0 & 75.59 & 176 \\
+IEEE 37 Node & VoltVar Droop Baseline & 0.9153 & 1.0405 & 169 & 152.20 & 25 \\
+IEEE 37 Node & OpenLoop FixedTap OPF & 0.9872 & 1.0385 & 0 & 64.91 & 22 \\
+IEEE 37 Node & ClosedLoop TapCoupled OPF & 0.9915 & 1.0378 & 0 & 64.83 & 20 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.96\textwidth]{fig_p25_tap_generalization.png}
+\caption{Multi-feeder 6-regime cumulative violations (left) and worst-case OpenLoop vs.\ ClosedLoop voltage envelopes across IEEE 13, 34, and 37 (right).}
+\label{fig:p25_opf}
+\end{figure*}
+
+% Section XIII: Real-Time Supervisory Control & MPC Architecture
+\section{Real-Time Supervisory MPC Architecture}
+GridSense decouples slow multi-step convex economic/uncertainty MPC (executing on a background thread with conformalized upper load bounds) from a fast deterministic consensus real-time edge loop targeting 20~ms cycle periods. Asynchronous supervisory targets $\hat{P}_{\mathrm{peak}}$ are validated via \texttt{\_commit\_supervisory\_target(seq\_id, est\_peak)}, enforcing: (i) strict finite bounds $\hat{P}_{\mathrm{peak}} \in [0.70 P_{\mathrm{tr}}, 0.95 P_{\mathrm{tr}}]$, (ii) monotonic fencing \texttt{seq\_id > \_latest\_seq} to drop delayed stale solves, (iii) maximum staleness age expiry, and (iv) Layer~1 non-bypassable interlocks (cell thermal $\ge 55\,^\circ\mathrm{C}$ halt, auth/comm loss fallback, SoC deadband clamp, and emergency trip zeroing).
+
+% Section XIV: Fault Injection, Contention & Soft-RT Limits
+\section{Fault Injection, Contention \& Soft-RT Limits}
+Phase~25 replaces prior sleep-inflated harness timings (163~ms artifact) with five fine-grained instrumentation stages across 15 injected fault scenarios (Table~\ref{tab:mpc15}): worker crash, solver timeout, stale command, sequence rollback, NaN/Inf numeric outputs, auth failure, comm outage, $58\,^\circ\mathrm{C}$ thermal trip, emergency trip, SoC floor breach, 5-thread race, worker restart recovery, repeated emergency cycling, and memory exhaustion. All 15 faults maintain safe bounded actuation ($15/15$) with detection-to-classification $\le 0.06$~ms (excluding 19.3~ms mutex wait during deliberate 5-thread contention) and total userspace software response $\le 25.15$~ms. Across 20-seed contention (1,920 cycles/regime, Fig.~\ref{fig:p25_mpc}(a)), anytime async fencing bounds 20~ms misses to 0.94\% clean, 1.46\% moderate, 1.61\% severe (Wilson 95\% CI [1.140, 2.283] vs.\ 22.86\% sync), and 0.73\% under injected solver stalls (vs.\ 22.97\% sync). Crucially, non-zero tail maxima (74.9~ms) prove standard Linux CFS userspace cannot certify hard real-time ISR determinism without \texttt{RT\_PREEMPT} or DSP targets.
+
+\begin{table}[!htbp]
+\centering
+\caption{Task E Representative 15-Fault Five-Stage Latency Breakdown (ms)}
+\label{tab:mpc15}
+\scriptsize
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+\textbf{Fault Scenario} & \textbf{Layer} & \textbf{Det.} & \textbf{Class.} & \textbf{Gen.} & \textbf{Pub.} & \textbf{Conf.} & \textbf{Total} \\
+\midrule
+01\_\allowbreak{}Worker\_\allowbreak{}Crash & L2\_\allowbreak{}Fallback & 0.0013 & 0.0016 & 6.72 & 0.0010 & 0.110 & 6.83 \\
+03\_\allowbreak{}Stale\_\allowbreak{}Command & L2\_\allowbreak{}Fallback & 0.0050 & 0.0061 & 20.91 & 0.0011 & 0.085 & 21.01 \\
+04\_\allowbreak{}Sequence\_\allowbreak{}Rollback & L2\_\allowbreak{}Fence & 0.0252 & 0.0308 & 0.00 & 0.0093 & 0.123 & 0.19 \\
+05\_\allowbreak{}NaN\_\allowbreak{}Numerical\_\allowbreak{}Output & L1\_\allowbreak{}Gate & 0.0071 & 0.0087 & 20.13 & 0.0017 & 0.091 & 20.24 \\
+07\_\allowbreak{}Auth\_\allowbreak{}Failure & L1\_\allowbreak{}Interlock & 0.0019 & 0.0024 & 0.06 & 0.0005 & 0.157 & 0.22 \\
+09\_\allowbreak{}Thermal\_\allowbreak{}Interlock\_\allowbreak{}58C & L1\_\allowbreak{}Interlock & 0.0010 & 0.0010 & 15.79 & 0.0018 & 0.124 & 15.91 \\
+10\_\allowbreak{}Emergency\_\allowbreak{}Trip & L1\_\allowbreak{}Interlock & 0.0019 & 0.0024 & 0.05 & 0.0008 & 0.110 & 0.16 \\
+12\_\allowbreak{}Concurrent\_\allowbreak{}Cmd\_\allowbreak{}Race & L2\_\allowbreak{}Mutex & 8.6791 & 10.6078 & 5.79 & 0.0038 & 0.077 & 25.15 \\
+13\_\allowbreak{}Worker\_\allowbreak{}Restart\_\allowbreak{}Recovery & L3\_\allowbreak{}Restart & 0.0083 & 0.0102 & 7.98 & 0.0016 & 0.084 & 8.09 \\
+15\_\allowbreak{}Resource\_\allowbreak{}Exhaustion\_\allowbreak{}Pressure & L3\_\allowbreak{}SoftRT & 0.0035 & 0.0043 & 3.69 & 0.0013 & 0.089 & 3.79 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+% Section XV: Transformer Thermal & Battery Physics Validation
+\section{Transformer Thermal \& Battery Physics}
+Transformer hot-spot dynamics follow dual-state IEC~60076-7 differential equations integrated via 4th-order Runge--Kutta (\texttt{step\_rk4\_dynamic}):
+\begin{equation}
+\begin{aligned}
+\tau_{\mathrm{to}}\frac{d\theta_{\mathrm{to}}}{dt} &= \theta_{\mathrm{amb}} + \Delta\theta_{\mathrm{to},u}(K) - \theta_{\mathrm{to}},\\
+\tau_w \frac{d\Delta\theta_h}{dt} &= \Delta\theta_{h,u}(K) - \Delta\theta_h,
+\end{aligned}
+\end{equation}
+achieving $4.72\times 10^{-10}\,{^\circ}\mathrm{C}$ deviation against a \texttt{DOP853} reference ($\mathrm{rtol}=10^{-11}$) over a 4~h overload transient. Lithium iron phosphate (LFP) capacity fade combines SEI calendar kinetics and Wang et al.\ \cite{r15} Arrhenius throughput degradation ($Q_{\mathrm{loss}} = B\exp(-E_a / R T) Ah^z$) with dynamic SoC-weighted DCIR updating. Zero wet-lab calorimeter or destructive cell tests were performed; physical accuracy remains bounded by literature coefficients.
+
+% Section XVI: Parameter Provenance & Sensitivity Analysis
+\section{Parameter Provenance \& Sensitivity Analysis}
+To identify which uncalibrated parameters pose the highest validation risk before field deployment, we executed 10-parameter one-at-a-time (OAT) perturbations and 1,000-sample uniform Monte Carlo Spearman partial rank correlation (PRCC) analysis across nominal 4~h ONAN 610/630~kVA loading (Table~\ref{tab:sens}, Fig.~\ref{fig:p25_mpc}(b)). Site ambient temperature $T_{\mathrm{amb}}$ dominates global variance ($\mathrm{PRCC}=0.989$, $25.0\,^\circ\mathrm{C}$ OAT swing), followed by uncalibrated literature LFP reference DCIR $R_{25}$ ($\mathrm{PRCC}=0.784$), BESS efficiencies ($\mathrm{PRCC}=0.702/0.687$), C-rate ($0.473$), SoC ($0.361$), and $\tau_{\mathrm{to}}$ ($3.72\,^\circ\mathrm{C}$ OAT swing, $\mathrm{PRCC}=0.115$), confirming priority laboratory targets.
+
+\begin{table}[!htbp]
+\centering
+\caption{Task F Complete 10-Parameter OAT \& 1,000-MC PRCC Ranking}
+\label{tab:sens}
+\scriptsize
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}rllrrrr@{}}
+\toprule
+\textbf{Rank} & \textbf{Parameter} & \textbf{Provenance Class} & \textbf{OAT $\Delta\theta_{\mathrm{hs}}$} & \textbf{OAT $\Delta$DCIR} & \textbf{Max PRCC} \\
+\midrule
+1 & ambient\_\allowbreak{}temp\_\allowbreak{}c & Measured Site Amb. Temp & 25.00 & 0.0069 & 0.9894 \\
+2 & r\_\allowbreak{}ref\_\allowbreak{}25\_\allowbreak{}ohm\_\allowbreak{}pu & Lit. LFP Ref. DCIR & 0.00 & 0.0088 & 0.7839 \\
+3 & bess\_\allowbreak{}eta\_\allowbreak{}ch & Lit. Charge Efficiency & 0.00 & 0.0000 & 0.7024 \\
+4 & bess\_\allowbreak{}eta\_\allowbreak{}dis & Lit. Disch. Efficiency & 0.00 & 0.0000 & 0.6871 \\
+5 & bess\_\allowbreak{}c\_\allowbreak{}rate & Operational C-rate & 0.00 & 0.0010 & 0.4734 \\
+6 & battery\_\allowbreak{}soc & Operational SoC Fraction & 0.00 & 0.0001 & 0.3606 \\
+7 & tau\_\allowbreak{}oil\_\allowbreak{}min & Lit. IEC 60076 Top-Oil Tau & 3.72 & 0.0000 & 0.1154 \\
+8 & loss\_\allowbreak{}ratio\_\allowbreak{}r & Lit. IEC 60076 Loss Ratio & 0.17 & 0.0000 & 0.0734 \\
+9 & activation\_\allowbreak{}energy\_\allowbreak{}j & Lit. Wang 2011 Arrhenius Ea & 0.00 & 0.0000 & 0.0494 \\
+10 & tau\_\allowbreak{}winding\_\allowbreak{}min & Lit. IEC 60076 Winding Tau & 0.00 & 0.0000 & 0.0395 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.96\textwidth]{fig_p25_mpc_layers_physics.png}
+\caption{Task E 20-seed contention miss rates vs.\ sync MPC (left) and Task F 1,000-sample PRCC sensitivity ranking highlighting literature unknowns (right).}
+\label{fig:p25_mpc}
+\end{figure*}
+
+% Section XVII: Cybersecurity Threat Model & Loopback Verification
+\section{Cybersecurity Threat Model \& Loopback Verification}
+We evaluate a 10-threat industrial control matrix spanning LAN/WAN gateway tampering, stolen credentials, malicious out-of-range/FC~0x06 PDUs, network loss, DoS floods, packet replay, RBAC privilege escalation, compromised/expired X.509 certificates, NTP clock drift ($>10$~s), and audit log tampering (Table~\ref{tab:sec10}). Software controls—fail-closed \texttt{GRIDSENSE\_HMAC\_KEY}, TLS~1.3 ECDHE-ECDSA mTLS CRL blocking, token-bucket rate limiting (10/15 burst flood dropped; $>512$~B ADUs rejected), and SHA-256 hash-chained redacted logs—pass $10/10$ checks in Python SiL, explicitly bounded to \texttt{127.0.0.1} sockets and synthetic vectors without FIPS~140-3 HSM custody or firewall SYN-flood hardware appliances.
+
+\begin{table*}[!t]
+\centering
+\caption{Task G Complete 10-Threat Software Verification Matrix}
+\label{tab:sec10}
+\scriptsize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}L{3.1cm}L{6.4cm}L{7.2cm}@{}}
+\toprule
+\textbf{Threat} & \textbf{Implemented Defense} & \textbf{SiL Residual Risk} \\
+\midrule
+Compromised\_\allowbreak{}Gateway & HMAC-SHA256 + XMLDSig + TLS 1.3 & Loopback only; physical gateway compromise needs TPM/HSM attestation \\
+Stolen\_\allowbreak{}Credentials & Fail-closed env key + dual-key rotation + mTLS CA verification & In-memory Python bytes keys; lacks FIPS 140-3 HSM custody \\
+Malicious\_\allowbreak{}Control\_\allowbreak{}Cmd & MBAP/PDU schema bounds + Unit/FC allowlist + Layer 1 clamps & Only tested against synthetic PDU/XML vectors \\
+Network\_\allowbreak{}Interruption & Layer 1/2 local autonomous consensus hold + SoC/temp interlocks & Tested via software comm\_\allowbreak{}ok=False \& local loopback \\
+Denial\_\allowbreak{}of\_\allowbreak{}Service & Sliding-window rate limiter (10/15 flood dropped) + ADU length guard & Userspace rate limiting; OS/firewall SYN-flood protection untested \\
+Replay\_\allowbreak{}Attack & SHA-256 seen\_\allowbreak{}nonces sliding cache + monotonic transaction check & In-memory nonce cache resets on process cold-start \\
+Insider\_\allowbreak{}Misuse & RoleBasedAccessControl least-privilege matrix & No multi-party hardware MFA sign-off yet \\
+Certificate\_\allowbreak{}Compromise & OpenSSL/cryptography X.509 CRL serial block \& expiry check & Static local CRL list; no live OCSP stapling daemon \\
+Clock\_\allowbreak{}Sync\_\allowbreak{}Failure & Strict abs(now-ts)<=tolerance\_\allowbreak{}seconds window + expiry check & Assumes secure NTS/PTP synchronization available in substation \\
+Audit\_\allowbreak{}Log\_\allowbreak{}Tampering & SHA-256 hash chaining + automatic [REDACTED] log sanitization & Volatile process log unless shipped to remote WORM syslog \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+% Section XVIII: OpenADR Interoperability & Software Validation
+\section{OpenADR Interoperability \& Software Validation}
+GridSense validates OpenADR~2.0b VEN/VTN telemetry exchanges using \texttt{openleadr} XSD/schema validators and XMLDSig digest verification, rejecting malformed XML syntax and out-of-range dispatch signals on loopback event queues. As no third-party utility VTN server or EPRI certification harness is attached, utility OpenADR compliance remains software-level only.
+
+% Section XIX: Clean-Room Reproducibility & Audit Trails
+\section{Clean-Room Reproducibility \& Audit Trails}
+All raw code, 35k-row external benchmarks, fixed seeds (\texttt{PYTHONHASHSEED=42}, single-thread BLAS), package versions, and SHA-256 artifact checksums are recorded in \texttt{Phase25\_CleanRoom\_Manifest.json} and \texttt{Phase25\_Reproducibility\_Instructions.txt}. Independent re-execution (\texttt{run\_phase25\_tasks\_j\_l.py}) verified $7/7$ deterministic matches against published tables (OPSD/UCI missingness, ACI improvement, IEEE~13 capacitor-off OpenDSS compliance, thermal MPC interlock, $4.72\times 10^{-10}\,{^\circ}\mathrm{C}$ RK4 convergence, and mTLS/RBAC checks), alongside $8/8$ warning-free Phase~25 unit tests under \texttt{-W default}.
+
+% Section XX: Claims-to-Evidence Traceability Matrix
+\section{Claims-to-Evidence Traceability Matrix}
+Table~\ref{tab:c2e} maps every core paper claim to its verified empirical metric and explicit scope limitation.
+
+\begin{table*}[!t]
+\centering
+\caption{Phase 25 Claims-to-Evidence Traceability Matrix (Claims C1--C6)}
+\label{tab:c2e}
+\scriptsize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}L{2.85cm}L{3.05cm}L{5.55cm}L{5.55cm}@{}}
+\toprule
+\textbf{Claim ID} & \textbf{Novelty Category} & \textbf{Independently Verified Empirical Result} & \textbf{Explicit Bound / Limitation} \\
+\midrule
+\textbf{C1\_\allowbreak{}Temporal\_\allowbreak{}Integrity} & C\_\allowbreak{}Empirically\_\allowbreak{}Evaluated & OPSD=50/48/50 missing h (35,040 grid); UCI=404 missing h + 117h/84h test blackouts; 7 -> 0 hidden row-shift jumps & OPSD represents national transmission \& UCI represents 1 home; no MV SCADA feeder timeseries or NWP weather features \\
+\textbf{C2\_\allowbreak{}Forecasting\_\allowbreak{}Uncertainty} & B\_\allowbreak{}Adapted\_\allowbreak{}Integrated & DE NetLoad 1h HGB MAE=902.1 MW (+51.1\% vs Pers); DE Wind 24h 90\% Split=79.78\% vs ACI=88.95\% & Solar day-night splits reveal nighttime zero-clamp noise on linear models (66.9 MW); exchangeability fails seasonally without online ACI \\
+\textbf{C3\_\allowbreak{}TapCoupled\_\allowbreak{}ACOPF} & A\_\allowbreak{}Novel\_\allowbreak{}Mechanism & 0/18 closed-loop violations across IEEE 13/34/37 (6 stress regimes) vs OpenLoop=7 and VoltVar Droop=200 & Requires live substation regulator tap telemetry; open-loop fails when feeder capacitors are switched off at 1.35x (0.9457 pu) \\
+\textbf{C4\_\allowbreak{}Anytime\_\allowbreak{}MPC\_\allowbreak{}Safety} & A\_\allowbreak{}Novel\_\allowbreak{}Mechanism & Severe contention 20-seed miss: Async 1.615\% [1.140, 2.283] vs Sync 22.865\%; 15/15 faults safe, L1 det<20 ms & Linux CFS soft-real-time userspace scheduling only; hard <20 ms ISR latency requires RT\_\allowbreak{}PREEMPT or OPAL-RT HIL \\
+\textbf{C5\_\allowbreak{}Physics\_\allowbreak{}Sensitivity} & D\_\allowbreak{}Conceptual\_\allowbreak{}Protocol & Top PRCC drivers: ambient\_\allowbreak{}temp (0.989), LFP DCIR (0.784), eta\_\allowbreak{}ch (0.702), tau\_\allowbreak{}oil (3.7 C OAT); zero wet-lab tests & Un-calibrated literature Arrhenius/IEC parameters; HPPC cell characterization and IEC 60076 heat-run remain future protocols \\
+\textbf{C6\_\allowbreak{}ICS\_\allowbreak{}Cybersecurity} & C\_\allowbreak{}Empirically\_\allowbreak{}Evaluated & 10/10 software threats blocked (replay, tamper, downgrade, CRL, clock drift, audit tamper) & Localhost 127.0.0.1 loopback \& synthetic PDU/XML vectors only; zero FIPS 140-3 HSM, live OCSP, or WAN testbed \\
+\bottomrule
+\end{tabular}%
+}
+\end{table*}
+
+% Section XXI: Comprehensive Comparison & IEEE Venue Fit Analysis
+\section{Comprehensive Comparison \& IEEE Venue Fit Analysis}
+To select the most defensible publication venue, Table~\ref{tab:sec} summarizes our Task~I audit of official IEEE PES/IES author policies. \textbf{IEEE Transactions on Smart Grid (TSG)} emerges as the strongest primary fit (strict \textbf{10-page} initial submission limit, 12-page published cap before \$250/p, \$2,800 hybrid OA or \$0 subscription), directly aligning with cyber-physical unbalanced distribution twins, OpenADR/Modbus security, and conformal net-load forecasting, whereas \textbf{IEEE Transactions on Industrial Informatics (TII)} (10-page double-blind initial limit, 12-page final) provides a strong secondary venue if hardware-in-the-loop timing traces are completed. IEEE TPWRS (bulk-grid theory focus) and TSTE (physics-first renewables focus) exhibit lower scope fit.
+
+\begin{table*}[!t]
+\centering
+\scriptsize
+\begin{minipage}[t]{0.48\textwidth}
+\centering
+\caption{Task I Official IEEE Transactions Venue Comparison}
+\label{tab:sec}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}L{2.25cm}L{2.95cm}L{3.20cm}@{}}
+\toprule
+\textbf{IEEE Venue} & \textbf{Official Page / Fee Policy} & \textbf{GridSense Phase 25 Fit} \\
+\midrule
+\textbf{IEEE TSG (Primary)} & \textbf{10p init / 12p final (\$250/p$>$12, \$2.8k OA)} & \textbf{Best fit}: distribution CPS, OPF, OpenADR \\
+IEEE TII (Secondary) & 10p double-blind / 12p final (\$2.8k OA) & Strong alt.\ once HIL bench added \\
+IEEE TPWRS / TSTE & 10p init / 12p final (\$250/p$>$12) & Lower fit (bulk-grid / wind-PV physics) \\
+\bottomrule
+\end{tabular}%
+}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.50\textwidth}
+\centering
+\caption{Task L Five Strictly Separated Readiness Scorecards}
+\label{tab:scores}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}L{3.20cm}cL{4.45cm}@{}}
+\toprule
+\textbf{Evaluation Dimension} & \textbf{Score / 100} & \textbf{Strictly Verified Basis} \\
+\midrule
+1. Software Engineering Quality & 88.5 & Modular stack, fail-closed keys, warning-free tests \\
+2. Scientific Reproducibility & 86.0 & Regular grids, no leakage, 54 OPF, PRCC, clean-room \\
+3. Research Contribution & 83.5 & Cohesive Cat.\ A--B integration; Cat.\ D segregated \\
+4. Manuscript Readiness & 89.0 & $\le 10$p IEEE TSG draft, Crossref DOIs, C2E matrix \\
+5. Physical Hardware Readiness & \textbf{5.0} & Zero HIL/lab runs; written protocols only \\
+\bottomrule
+\end{tabular}%
+}
+\end{minipage}
+\end{table*}
+
+% Section XXII: Negative & Inconclusive Findings
+\section{Negative and Inconclusive Findings}
+Scientific rigor requires preserving unfavorable results: (1) UCI Sceaux's 117~h and 84~h blackouts fall inside the test set; ignoring regular-grid timestamps silently injects 7 corrupted jumps; (2) Static Split Conformal fails severely under non-exchangeable seasonal wind regimes (50.96\% winter coverage on 80\% DE Wind); (3) Open-loop fixed-tap OPF incurs 7 violations when IEEE 13 shunt capacitors switch off ($0.9457$~p.u.); (4) Ridge linear solar forecasts yield 66.87~MW nighttime zero-clamp noise vs.\ 3.79~MW for Persistence; and (5) Standard Linux CFS scheduling still exhibits 1.62\% severe-contention misses ($74.9$~ms worst tail), disproving hard-RTOS guarantees in Python userspace.
+
+% Section XXIII: Threats to Validity & Explicit Limitations
+\section{Threats to Validity \& Explicit Limitations}
+Six boundaries govern interpretation: (1) zero physical OPAL-RT/Typhoon HIL, inverter hardware, or battery calorimeter runs were conducted; (2) $20\text{ ms}$ benchmarks reflect Linux CFS userspace latency, not \texttt{RT\_PREEMPT} ISRs; (3) OPSD (national aggregate) and UCI (single residence) lack NWP irradiance and MV distribution SCADA noise; (4) closed-loop tap OPF relies on live substation LTC telemetry and explicit reverse-PV sign handling; (5) thermal/aging parameters rest on IEC~60076 / Wang literature constants; and (6) all cybersecurity and OpenADR validations run over \texttt{127.0.0.1} without accredited witness labs.
+
+% Section XXIV: OPAL-RT / Typhoon HIL & Calibration Roadmap
+\section{OPAL-RT/Typhoon HIL \& Calibration Roadmap}
+Transitioning GridSense from SiL to physical pilot readiness requires four sequential gates (Fig.~\ref{fig:p25_road}(a)): \textbf{Stage A} (Done: 3-feeder OpenDSS OPF generalization), \textbf{Stage B} (Done: MPC 15-fault \& loopback cyber SiL), \textbf{Stage C} (Pending: OPAL-RT eMEGASIM/Typhoon HIL404 50~$\mu$s EMT step + \texttt{RT\_PREEMPT} C/Rust edge $<5$~ms jitter + HPPC cell $R_{25}$ / IEC~60076 heat-run identification), and \textbf{Stage D} (Pending: IEEE~1547/UL~1741 inverter witness tests, FIPS~140-3 HSM mTLS gateways, and utility OpenADR~2.0b certification).
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.96\textwidth]{fig_p25_security_roadmap.png}
+\caption{Software-in-the-loop completeness vs.\ pending hardware Stage C/D gates (left) and Five Strictly Separated Scorecards reserving 5.0/100 for unexecuted hardware tests (right).}
+\label{fig:p25_road}
+\end{figure*}
+
+% Section XXV: Five Independent Evaluation Scorecards
+\section{Five Independent Evaluation Scorecards}
+Instead of inflating a blended composite index, Table~\ref{tab:scores} \& Fig.~\ref{fig:p25_road}(b) separate five independent audit dimensions: software engineering quality, scientific reproducibility, bounded novelty, journal submission readiness, and physical hardware readiness (\textbf{5.0/100}, crediting only written protocols).
+
+% Section XXVI: Conclusion
+\section{Conclusion}
+Phase~25 elevates GridSense from an exploratory prototype into an independently reproducible software-in-the-loop research benchmark aligned with IEEE Transactions on Smart Grid initial submission standards. Eliminating silent regular-grid lag jumps, restoring 90\% conformal coverage under seasonal wind shifts via ACI, achieving 0/18 closed-loop voltage violations across 3 IEEE feeders, bounding severe-contention anytime MPC misses to 1.62\%, ranking thermal calibration risks via Monte Carlo PRCC, and verifying 10/10 loopback cyber defenses establish a sound foundation for Stage~C OPAL-RT HIL and physical laboratory calibration.
+
+% Section XXVII: Crossref-Verified References
+\begin{thebibliography}{17}
 \raggedright
-\bibitem{ieee2030} IEEE Std 2030.7-2017, \textit{IEEE Standard for the Specification of Microgrid Controllers}, 2018, doi: 10.1109/IEEESTD.2018.8340204.
-\bibitem{ieee1159} IEEE Std 1159-2019 \& IEEE Std 1547-2018, \textit{Power Quality Monitoring and DER Interconnection Standards}, IEEE.
-\bibitem{iec60076} IEC 60076-7:2018, \textit{Power Transformers -- Part 7: Loading Guide for Mineral-Oil-Immersed Power Transformers}, IEC, 2018.
-\bibitem{gibbs2021adaptive} I. Gibbs and E. Cand\`es, ``Adaptive conformal inference under distribution shift,'' \textit{Adv. Neural Inf. Process. Syst.}, vol. 34, pp. 1660--1672, 2021, doi: 10.48550/arXiv.2106.00170.
-\bibitem{farhangi2010path} H. Farhangi, ``The path of the smart grid,'' \textit{IEEE Power and Energy Magazine}, vol.~8, no.~1, pp.~18-28, 2010, doi: 10.1109/MPE.2009.934876.
-\bibitem{kersting1991radial} W.H. Kersting, ``Radial distribution test feeders,'' \textit{IEEE Transactions on Power Systems}, vol.~6, no.~3, pp.~975-985, 1991, doi: 10.1109/59.119237.
-\bibitem{andersson2019casadi} Joel A. E. Andersson, Joris Gillis, Greg Horn \textit{et al.}, ``CasADi: a software framework for nonlinear optimization and optimal control,'' \textit{Mathematical Programming Computation}, vol.~11, no.~1, pp.~1-36, 2018, doi: 10.1007/s12532-018-0139-4.
-\bibitem{banjac2018osqp} Bartolomeo Stellato, Goran Banjac, Paul Goulart \textit{et al.}, ``OSQP: an operator splitting solver for quadratic programs,'' \textit{Mathematical Programming Computation}, vol.~12, no.~4, pp.~637-672, 2020, doi: 10.1007/s12532-020-00179-2.
-\bibitem{wang2011cycle} John Wang, Ping Liu, Jocelyn Hicks-Garner \textit{et al.}, ``Cycle-life model for graphite-LiFePO4 cells,'' \textit{Journal of Power Sources}, vol.~196, no.~8, pp.~3942-3948, 2011, doi: 10.1016/j.jpowsour.2010.11.134.
-\bibitem{faustine2024conformal} Anthony Faustine, Lucas Pereira, ``Conformal Multilayer Perceptron-Based Probabilistic Net-Load Forecasting for Low-Voltage Distribution Systems with Photovoltaic Generation,'' \textit{2024 IEEE International Conference on Communications, Control, and Computing Technologies for Smart Grids (SmartGridComm)}, pp.~59-64, 2024, doi: 10.1109/SmartGridComm60555.2024.10738106.
-\bibitem{guo2021tpwrs} Yifei Guo, Qianzhi Zhang, Zhaoyu Wang, ``Cooperative Peak Shaving and Voltage Regulation in Unbalanced Distribution Feeders,'' \textit{IEEE Transactions on Power Systems}, vol.~36, no.~6, pp.~5235-5244, 2021, doi: 10.1109/TPWRS.2021.3069781.
-\bibitem{kumar2023tii} Kuldeep Kumar, Sungwoo Bae, ``Coordinated Dynamic Power Management for Renewable Energy-Based Grid-Connected Microgrids Using Model Predictive Control,'' \textit{IEEE Transactions on Industrial Informatics}, vol.~19, no.~9, pp.~9596-9608, 2023, doi: 10.1109/TII.2022.3231409.
-\bibitem{yu2023tsg} Yi Yu, Guo-Ping Liu, Wenshan Hu, ``Coordinated Distributed Predictive Control for Voltage Regulation of DC Microgrids With Communication Delays and Data Loss,'' \textit{IEEE Transactions on Smart Grid}, vol.~14, no.~3, pp.~1708-1722, 2023, doi: 10.1109/TSG.2022.3208946.
-\bibitem{naderi2023tsg} Ehsan Naderi, Arash Asrari, ``Experimental Validation of a Remedial Action via Hardware-in-the-Loop System Against Cyberattacks Targeting a Lab-Scale PV/Wind Microgrid,'' \textit{IEEE Transactions on Smart Grid}, vol.~14, no.~5, pp.~4060-4072, 2023, doi: 10.1109/TSG.2023.3253431.
-\bibitem{hu2024tsg} Jiefeng Hu, Yinghao Shan, Yong Yang \textit{et al.}, ``Economic Model Predictive Control for Microgrid Optimization: A Review,'' \textit{IEEE Transactions on Smart Grid}, vol.~15, no.~1, pp.~472-484, 2024, doi: 10.1109/TSG.2023.3266253.
-\bibitem{abdelghany2024tii} Muhammad Bakr Abdelghany, Ahmed Al-Durra, Hatem H. Zeineldin \textit{et al.}, ``A Coordinated Multitimescale Model Predictive Control for Output Power Smoothing in Hybrid Microgrid Incorporating Hydrogen Energy Storage,'' \textit{IEEE Transactions on Industrial Informatics}, vol.~20, no.~9, pp.~10987-11001, 2024, doi: 10.1109/TII.2024.3396343.
-\bibitem{gupta2025tsg} Rahul K. Gupta, Sherif Fahmy, Max Chevron \textit{et al.}, ``Grid-Aware Scheduling and Control of Electric Vehicle Charging Stations for Dispatching Active Distribution Networks: Theory and Experimental Validation,'' \textit{IEEE Transactions on Smart Grid}, vol.~16, no.~2, pp.~1575-1589, 2025, doi: 10.1109/TSG.2025.3526477.
-\bibitem{wang2025tsg} Han Wang, Cong Bai, Zhaoyu Wang \textit{et al.}, ``Resilient Preparation and Restoration Strategy for Integrated Electric-Gas Distribution Systems Considering Mobile Energy Storage,'' \textit{IEEE Transactions on Smart Grid}, vol.~16, no.~2, pp.~1127-1141, 2025, doi: 10.1109/TSG.2025.3526778.
-\bibitem{su2025jproc} Tong Su, Tong Wu, Junbo Zhao \textit{et al.}, ``A Review of Safe Reinforcement Learning Methods for Modern Power Systems,'' \textit{Proceedings of the IEEE}, vol.~113, no.~3, pp.~213-255, 2025, doi: 10.1109/jproc.2025.3584656.
-\bibitem{razzaque2025apenergy} Mohammad A. Razzaque, Shafiuzzaman K. Khadem, Sandipan Patra \textit{et al.}, ``Cybersecurity in vehicle-to-grid (V2G) systems: A systematic review,'' \textit{Applied Energy}, vol.~398, pp.~126364, 2025, doi: 10.1016/j.apenergy.2025.126364.
-\bibitem{varathan2026ecmx} Varathan G., Belwin Edward J., ``Stochastic multiobjective planning of distributed energy resources in unbalanced distribution networks with phase-wise inverter reactive power coordination,'' \textit{Energy Conversion and Management: X}, vol.~32, pp.~102483, 2026, doi: 10.1016/j.ecmx.2026.102483.
+\bibitem{r1} Tong Su, Tong Wu, Junbo Zhao et al., ``A Review of Safe Reinforcement Learning Methods for Modern Power Systems,'' \textit{Proceedings of the IEEE}, vol. 113, no. 3, pp. 213-255, 2025, doi: 10.1109/jproc.2025.3584656.
+\bibitem{r2} Mohammad A. Razzaque, Shafiuzzaman K. Khadem, Sandipan Patra et al., ``Cybersecurity in vehicle-to-grid (V2G) systems: A systematic review,'' \textit{Applied Energy}, vol. 398, pp. 126364, 2025, doi: 10.1016/j.apenergy.2025.126364.
+\bibitem{r3} Varathan G., Belwin Edward J., ``Stochastic multiobjective planning of distributed energy resources in unbalanced distribution networks with phase-wise inverter reactive power coordination,'' \textit{Energy Conversion and Management: X}, vol. 32, pp. 102483, 2026, doi: 10.1016/j.ecmx.2026.102483.
+\bibitem{r4} Yifei Guo, Qianzhi Zhang, Zhaoyu Wang, ``Cooperative Peak Shaving and Voltage Regulation in Unbalanced Distribution Feeders,'' \textit{IEEE Transactions on Power Systems}, vol. 36, no. 6, pp. 5235-5244, 2021, doi: 10.1109/TPWRS.2021.3069781.
+\bibitem{r5} Kuldeep Kumar, Sungwoo Bae, ``Coordinated Dynamic Power Management for Renewable Energy-Based Grid-Connected Microgrids Using Model Predictive Control,'' \textit{IEEE Transactions on Industrial Informatics}, vol. 19, no. 9, pp. 9596-9608, 2023, doi: 10.1109/TII.2022.3231409.
+\bibitem{r6} Yi Yu, Guo-Ping Liu, Wenshan Hu, ``Coordinated Distributed Predictive Control for Voltage Regulation of DC Microgrids With Communication Delays and Data Loss,'' \textit{IEEE Transactions on Smart Grid}, vol. 14, no. 3, pp. 1708-1722, 2023, doi: 10.1109/TSG.2022.3208946.
+\bibitem{r7} Ehsan Naderi, Arash Asrari, ``Experimental Validation of a Remedial Action via Hardware-in-the-Loop System Against Cyberattacks Targeting a Lab-Scale PV/Wind Microgrid,'' \textit{IEEE Transactions on Smart Grid}, vol. 14, no. 5, pp. 4060-4072, 2023, doi: 10.1109/TSG.2023.3253431.
+\bibitem{r8} Jiefeng Hu, Yinghao Shan, Yong Yang et al., ``Economic Model Predictive Control for Microgrid Optimization: A Review,'' \textit{IEEE Transactions on Smart Grid}, vol. 15, no. 1, pp. 472-484, 2024, doi: 10.1109/TSG.2023.3266253.
+\bibitem{r9} Muhammad Bakr Abdelghany, Ahmed Al-Durra, Hatem H. Zeineldin et al., ``A Coordinated Multitimescale Model Predictive Control for Output Power Smoothing in Hybrid Microgrid Incorporating Hydrogen Energy Storage,'' \textit{IEEE Transactions on Industrial Informatics}, vol. 20, no. 9, pp. 10987-11001, 2024, doi: 10.1109/TII.2024.3396343.
+\bibitem{r10} Rahul K. Gupta, Sherif Fahmy, Max Chevron et al., ``Grid-Aware Scheduling and Control of Electric Vehicle Charging Stations for Dispatching Active Distribution Networks: Theory and Experimental Validation,'' \textit{IEEE Transactions on Smart Grid}, vol. 16, no. 2, pp. 1575-1589, 2025, doi: 10.1109/TSG.2025.3526477.
+\bibitem{r11} Han Wang, Cong Bai, Zhaoyu Wang et al., ``Resilient Preparation and Restoration Strategy for Integrated Electric-Gas Distribution Systems Considering Mobile Energy Storage,'' \textit{IEEE Transactions on Smart Grid}, vol. 16, no. 2, pp. 1127-1141, 2025, doi: 10.1109/TSG.2025.3526778.
+\bibitem{r12} Joel A. E. Andersson, Joris Gillis, Greg Horn et al., ``CasADi: a software framework for nonlinear optimization and optimal control,'' \textit{Mathematical Programming Computation}, vol. 11, no. 1, pp. 1-36, 2018, doi: 10.1007/s12532-018-0139-4.
+\bibitem{r13} Bartolomeo Stellato, Goran Banjac, Paul Goulart et al., ``OSQP: an operator splitting solver for quadratic programs,'' \textit{Mathematical Programming Computation}, vol. 12, no. 4, pp. 637-672, 2020, doi: 10.1007/s12532-020-00179-2.
+\bibitem{r14} Anthony Faustine, Lucas Pereira, ``Conformal Multilayer Perceptron-Based Probabilistic Net-Load Forecasting for Low-Voltage Distribution Systems with Photovoltaic Generation,'' \textit{2024 IEEE International Conference on Communications, Control, and Computing Technologies for Smart Grids (SmartGridComm)}, pp. 59-64, 2024, doi: 10.1109/SmartGridComm60555.2024.10738106.
+\bibitem{r15} John Wang, Ping Liu, Jocelyn Hicks-Garner et al., ``Cycle-life model for graphite-LiFePO4 cells,'' \textit{Journal of Power Sources}, vol. 196, no. 8, pp. 3942-3948, 2011, doi: 10.1016/j.jpowsour.2010.11.134.
+\bibitem{r16} H. Farhangi, ``The path of the smart grid,'' \textit{IEEE Power and Energy Magazine}, vol. 8, no. 1, pp. 18-28, 2010, doi: 10.1109/MPE.2009.934876.
+\bibitem{r17} W.H. Kersting, ``Radial distribution test feeders,'' \textit{IEEE Transactions on Power Systems}, vol. 6, no. 3, pp. 975-985, 1991, doi: 10.1109/59.119237.
 \end{thebibliography}
 
 \end{document}

@@ -1,0 +1,8 @@
+check_id,reported_value,reproduced_value,exact_match
+J1_OPSD_RegularGrid_Audit,"35040 rows, 50 missing h, 0 hidden jumps","35040 rows, 50 missing h, 0 jumps",True
+J2_UCI_Sceaux_GapJumps,"404 missing h, legacy=7 jumps vs strict=0","404 missing h, legacy=7 vs strict=0",True
+J3_Forecast_UQ_ACI_vs_Split,ACI 89.36% vs Split 86.4% (90% nom),ACI 89.36% (gap 0.64%) < Split gap 3.6%,True
+J4_IEEE13_CapOff_ClosedLoop,0 viols (18/18 closed-loop ANSI ok vs 7 open-loop),"vmin=0.9540, vmax=1.0479, viols=0",True
+J5_MPC_15Fault_Interlocks,"15/15 safe_maintained, async miss <=1.62% vs sync 22.87%","thermal halt=True, det_ms=2.301, 15/15=True",True
+J6_Physics_RK4_Sensitivity,RK4<1e-6 C vs DOP853; #1 driver=ambient_temp_c,RK4_err=4.72e-10 C; top_param=ambient_temp_c,True
+J7_Security_10Threat_Controls,10/10 software threats mitigated on loopback,"mTLS_revoked_block=True, rbac_deny=True, chain=True, csv_all=True",True

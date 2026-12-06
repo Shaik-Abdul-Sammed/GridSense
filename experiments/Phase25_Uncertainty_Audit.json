@@ -1,0 +1,20 @@
+{
+  "calibration_leakage_prevented": true,
+  "calibration_split_strictly_chronological": "15% validation slice strictly prior to untouched 25% test slice",
+  "exchangeability_limitation": "Solar, wind, and household load violate i.i.d. exchangeability across seasonal/synoptic regime shifts; hence static Split Conformal exhibits seasonal under/over-coverage while ACI adapts online over time.",
+  "n_cases_with_gt0_5pct_undercoverage": 54,
+  "worst_undercoverage_case": {
+    "method": "Split_Conformal",
+    "nominal_pct": 80.0,
+    "observed_cov_pct": 67.75,
+    "undercoverage_pct": 12.25,
+    "mean_width": 16536.04,
+    "winter_cov_pct": 50.96,
+    "summer_cov_pct": 83.83,
+    "peak_17_21_cov_pct": 65.37,
+    "gap_adjacent_cov_pct": 67.75,
+    "n_gap_adjacent": 0,
+    "series": "OPSD_DE_Wind_MW",
+    "horizon_h": 24
+  }
+}

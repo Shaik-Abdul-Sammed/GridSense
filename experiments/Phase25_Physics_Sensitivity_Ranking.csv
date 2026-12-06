@@ -1,0 +1,11 @@
+parameter,nominal,range_min,range_max,provenance,oat_theta_hs_swing_c,oat_fade_swing_pct,oat_dcir_swing_pu,spearman_theta_hs,spearman_lfp_fade,spearman_dcir,max_global_sensitivity,sensitivity_rank
+ambient_temp_c,35.0,20.0,45.0,Measured Site Ambient Temp (degC),25.0,0.00202,0.00685,0.9894,0.7747,-0.5773,0.9894,1
+r_ref_25_ohm_pu,0.0145,0.01,0.022,Literature LFP Pack Reference DCIR (pu),0.0,0.0,0.00879,0.0131,0.0615,0.7839,0.7839,2
+bess_eta_ch,0.95,0.9,0.98,Literature / Spec Charge Efficiency,0.0,0.0,0.0,-0.0025,-0.0053,-0.0043,0.7024,3
+bess_eta_dis,0.94,0.9,0.98,Literature / Spec Discharge Efficiency,0.0,0.0,0.0,-0.0181,-0.0048,0.017,0.6871,4
+bess_c_rate,0.36,0.2,0.7,Operational C-rate,0.0,0.00151,0.00097,-0.0409,0.4734,-0.036,0.4734,5
+battery_soc,0.5,0.25,0.85,Operational Battery SoC Fraction,0.0,0.00108,0.0001,-0.0138,0.3606,0.0526,0.3606,6
+tau_oil_min,120.0,90.0,150.0,Literature IEC 60076 Top-Oil Time Const (min),3.723,0.0,0.0,-0.1154,0.0427,0.0059,0.1154,7
+loss_ratio_r,5.0,3.5,6.5,Literature IEC 60076 Cu/Core Loss Ratio,0.175,0.0,0.0,0.0395,0.0734,-0.0171,0.0734,8
+activation_energy_j,31500.0,25000.0,38000.0,Literature Wang 2011 Arrhenius E_cyc (J/mol),0.0,0.00019,0.0,-0.0203,0.0494,0.0304,0.0494,9
+tau_winding_min,7.0,4.0,10.0,Literature IEC 60076 Winding Time Const (min),0.0,0.0,0.0,0.0103,0.0395,-0.0297,0.0395,10

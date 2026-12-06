@@ -1,0 +1,16 @@
+fault_scenario,layer,fault_detection_ms,fault_classification_ms,cmd_generation_ms,cmd_publication_ms,safe_state_confirm_ms,total_response_ms,safe_maintained
+01_Worker_Crash,L2_Fallback,0.0013,0.0016,6.7186,0.001,0.1104,6.8329,True
+02_Solver_Timeout,L2_Fallback,0.0013,0.0015,5.2539,0.0011,0.0847,5.3425,True
+03_Stale_Command,L2_Fallback,0.005,0.0061,20.9126,0.0011,0.085,21.0097,True
+04_Sequence_Rollback,L2_Fence,0.0252,0.0308,0.0,0.0093,0.1232,0.1886,True
+05_NaN_Numerical_Output,L1_Gate,0.0071,0.0087,20.1306,0.0017,0.0906,20.2388,True
+06_Inf_Numerical_Output,L1_Gate,0.0132,0.0162,13.7028,0.0015,0.0902,13.824,True
+07_Auth_Failure,L1_Interlock,0.0019,0.0024,0.057,0.0005,0.157,0.2189,True
+08_Comm_Interruption,L1_Interlock,0.001,0.0011,0.1869,0.0007,0.0565,0.2461,True
+09_Thermal_Interlock_58C,L1_Interlock,0.001,0.001,15.786,0.0018,0.1243,15.9138,True
+10_Emergency_Trip,L1_Interlock,0.0019,0.0024,0.0502,0.0008,0.1095,0.1648,True
+11_SoC_Boundary_Violation,L1_Clamp,0.001,0.001,11.8422,0.0011,0.1208,11.9658,True
+12_Concurrent_Cmd_Race,L2_Mutex,8.6791,10.6078,5.7869,0.0038,0.0772,25.1548,True
+13_Worker_Restart_Recovery,L3_Restart,0.0083,0.0102,7.9836,0.0016,0.0838,8.0875,True
+14_Repeated_Emergency_Events,L1_Interlock,0.0018,0.0022,0.1069,0.0007,0.0979,0.2094,True
+15_Resource_Exhaustion_Pressure,L3_SoftRT,0.0035,0.0043,3.6926,0.0013,0.0891,3.7908,True
