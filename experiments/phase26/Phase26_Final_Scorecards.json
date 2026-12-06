@@ -1,0 +1,50 @@
+{
+  "policy": "Five completely separate evaluation dimensions (0-100 each). A software-in-the-loop result NEVER receives physical HIL validation credit.",
+  "scorecards": [
+    {
+      "dimension": "1. Software Architecture and Engineering",
+      "score_100": 89.0,
+      "evaluation_criteria": "Modularity, deterministic seeding, fail-closed security hygiene, temporal gap integrity, unit/integration/property test rigor under -W default.",
+      "evidence": "Regular-grid temporal module (core/temporal_forecasting.py); CasADi-OpenDSS closed loop; sequence-fenced AnytimeMPC; 57/57 clean standalone unit+property tests.",
+      "deductions": "-5.0 for loopback-only networking without production daemon supervision; -3.0 for IEEE 34/37 script-level OPF scaling vs automated feeder Ybus builder; -3.0 for Linux CFS non-RT threading.",
+      "remaining_limitations": "Python runtime GIL & CFS scheduler unsuitable for hard real-time ISR control without C/Rust RT_PREEMPT migration.",
+      "reviewer_justification": "Exceeds typical academic research prototypes in test hygiene and fail-closed defaults (+0.5 over Phase 25 for property/fuzz tests) while capped below 90 by single-host Python architecture."
+    },
+    {
+      "dimension": "2. Scientific Validation and Reproducibility",
+      "score_100": 88.5,
+      "evaluation_criteria": "Independent reproduction fidelity, statistical hypothesis testing, multi-comparison correction, cross-dataset validation, negative-result preservation.",
+      "evidence": "16/17 Phase 25 checks reproduced to 0.000 diff (plus honest 22.9 ms CFS variance flagged); 60 HLN-DM + BH-FDR tests; 400x block-bootstrap CIs; DE->FR transfer; marginal vs conditional UQ; 1.65x OPF saturation discovered.",
+      "deductions": "-4.5 for lack of NWP solar/wind weather inputs; -4.0 for scalar synthetic load scaling on IEEE feeders; -3.0 for non-reproducible OS CFS scheduling tails across runs.",
+      "remaining_limitations": "Public transmission/household datasets and static feeder snapshots cannot replace multi-year utility AMI/SCADA feeder telemetry.",
+      "reviewer_justification": "+2.5 over Phase 25 for statistically rigorous HLN-DM, BH-FDR, block bootstrap, cross-country DE->FR audit, and uncovering the 1.65x OPF failure envelope rather than hiding it."
+    },
+    {
+      "dimension": "3. Research Contribution and Novelty",
+      "score_100": 82.5,
+      "evaluation_criteria": "Clarity of central thesis, positioning vs 2023-2026 IEEE TSG literature, honest separation of original system contributions vs existing libraries.",
+      "evidence": "Focused thesis linking tap-coupled 3-phase OPF, sequence-fenced anytime MPC, and regular-grid ACI load bounds; 22 Crossref-verified references (including Wang 2026 TSG, Feng 2026 TSG, Chowdhury 2023 TSG).",
+      "deductions": "-8.0 because underlying mathematical blocks (CasADi NLP, HGB, ACI, IEC 60076, HMAC) are established rather than new convex relaxations or statistical theorems; -5.5 because IEEE 34/37 rely on iterative scaling vs automated multi-feeder NLP; -4.0 for pending physical experimental contribution.",
+      "remaining_limitations": "Systems-integration & empirical envelope contribution rather than foundational optimization theory.",
+      "reviewer_justification": "Candidly adjusted from 83.5 to 82.5 under hostile Task 10-11 scrutiny so novelty claims withstand strict IEEE Transactions associate-editor review without exaggeration."
+    },
+    {
+      "dimension": "4. IEEE Manuscript and Submission Readiness",
+      "score_100": 90.5,
+      "evaluation_criteria": "Compliance with verified 2026 IEEE TSG author guidelines (<=10p initial hard limit), mathematical clarity, claim-to-evidence alignment, visual quality, resolution of Reviewer A/B/C critiques.",
+      "evidence": "Verified live PES TSG 10-page initial ceiling / $250 overlength >12p / $2,800 OA policy; includes Experimental Config, DM Statistical Significance, Conditional UQ, Op-Envelope Limits, Venue Comparison, and Claims-to-Evidence matrices; zero Tectonic overfull warnings.",
+      "deductions": "-5.0 pending inclusion of Stage C OPAL-RT HIL waveform figures expected by some TSG reviewers; -4.5 for SiL-only empirical scope.",
+      "remaining_limitations": "Acceptability at IEEE TSG without physical HIL rests on framing explicitly as a cyber-physical digital-twin SiL methodology & validation benchmark.",
+      "reviewer_justification": "+1.5 over Phase 25 after incorporating statistical significance tables, central thesis tightening, and honest 1.65x / conditional-ramp limitations."
+    },
+    {
+      "dimension": "5. Physical Deployment and Hardware Readiness",
+      "score_100": 5.0,
+      "evaluation_criteria": "Measured OPAL-RT/Typhoon HIL traces, RT_PREEMPT ISR jitter, IEC 60076 factory heat-run identification, LFP HPPC cell curves, IEEE 1547 / UL 1741 / OpenADR 2.0b witness certification, FIPS 140-3 HSM custody.",
+      "evidence": "Complete engineering Stage C/D protocols authored (Phase26_HIL_Implementation_Protocol.json, Phase26_Physical_Calibration_Protocol.json, Phase26_Cybersecurity_Report.json) + Carson Z/CT-PT/cold-DCIR analytical uncertainty propagation.",
+      "deductions": "-95.0 because ZERO physical power hardware, ZERO RT-simulator I/O loops, ZERO laboratory calorimeter/cycler measurements, and ZERO external certification tests have been performed.",
+      "remaining_limitations": "Un-deployed in software simulation environment only.",
+      "reviewer_justification": "Strictly invariant at 5.0/100 per zero-fabrication integrity rules: software-in-the-loop fidelity cannot substitute for physical hardware testing."
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "evaluated_candidates": [
+    "Candidate 1: Tap-coupled AC-OPF & BESS coordination",
+    "Candidate 2: Forecasting with adaptive uncertainty calibration",
+    "Candidate 3: Deadline-aware fault-tolerant MPC",
+    "Candidate 4: Integrated cyber-physical digital-twin architecture"
+  ],
+  "selected_central_thesis": "A Hierarchical Tap-Coupled Three-Phase AC-OPF and Sequence-Fenced Anytime MPC Architecture Grounded in Regular-Grid Conformal Load Envelopes.",
+  "justification": "Rather than pitching cybersecurity or uncalibrated IEC 60076 aging as standalone novelties, the strongest peer-reviewable contribution for IEEE Transactions on Smart Grid centers on the coupled three-timescale control stack: (1) eliminating silent temporal lag corruption & seasonal conformal undercoverage in net-load envelopes, (2) resolving discrete LTC tap/capacitor feedback failures across unbalanced multi-phase feeders via closed-loop AC-OPF, and (3) bounding real-time supervisory overrun risk via sequence-fenced anytime MPC. ICS security and thermal sensitivity audits serve as explicit engineering safety boundaries rather than overclaimed primary breakthroughs.",
+  "verified_references_count": 22
+}

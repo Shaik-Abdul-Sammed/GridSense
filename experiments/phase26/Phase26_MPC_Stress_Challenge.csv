@@ -1,0 +1,13 @@
+scenario,cycles,missed_cycles,miss_prob_pct,median_p50_ms,p95_ms,p99_ms,worst_max_ms,safe_transition_ms,recovery_cycles,recovery_time_ms,actuation_bounds_ok,scheduler_note
+01_Nominal_Baseline,40,0,0.0,0.055,0.127,1.497,2.263,,0,0.0,True,Linux_CFS_SoftRT_Userspace
+02_CPU_Contention_2Thr,40,0,0.0,0.041,0.068,4.104,6.684,,0,0.0,True,Linux_CFS_SoftRT_Userspace
+03_Memory_Pressure_64MB,40,0,0.0,0.048,0.103,2.791,4.359,,0,0.0,True,Linux_CFS_SoftRT_Userspace
+04_Comm_Delay_35ms,40,0,0.0,0.045,0.065,0.263,0.388,,0,0.0,True,Linux_CFS_SoftRT_Userspace
+05_Packet_Loss_30pct,40,0,0.0,0.042,0.086,0.624,0.964,,0,0.0,True,Linux_CFS_SoftRT_Userspace
+06_Sensor_Impulse_Fault,40,0,0.0,0.045,0.126,0.852,1.143,,0,0.0,True,Linux_CFS_SoftRT_Userspace
+07_Actuator_SoC_Clamp,40,0,0.0,0.04,0.068,1.107,1.766,,0,0.0,True,Linux_CFS_SoftRT_Userspace
+08_Solver_Timeout_50ms,40,0,0.0,0.047,0.095,0.478,0.696,,0,0.0,True,Linux_CFS_SoftRT_Userspace
+09_Infeasible_QP_OPF,40,0,0.0,0.052,0.777,1.291,1.597,,0,0.0,True,Linux_CFS_SoftRT_Userspace
+10_Concurrent_8Thr_Race,40,0,0.0,0.05,0.168,0.899,0.92,,0,0.0,True,Linux_CFS_SoftRT_Userspace
+11_Comm_Interruption_Recover,40,0,0.0,0.054,0.078,1.46,2.344,0.04,1,0.539,True,Linux_CFS_SoftRT_Userspace
+12_Thermal_Trip_and_Recover,40,0,0.0,0.051,0.091,0.746,1.162,0.095,1,0.562,True,Linux_CFS_SoftRT_Userspace

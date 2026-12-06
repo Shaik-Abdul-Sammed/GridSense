@@ -1,0 +1,186 @@
+{
+  "phase": "Phase 26 - Independent Scientific Challenge, Physical Validation Readiness & IEEE Transactions Submission Finalization",
+  "generated_utc": "2026-12-06T13:00:07.856501+00:00",
+  "git_branch": "research/phase26-independent-validation",
+  "verified_phase25_commit": "5aeddb9156f6fee5167e0eca66ffa60aabe074be",
+  "python_version": "3.10.12",
+  "os": "Linux-6.8.0-149-generic-x86_64-with-glibc2.35",
+  "packages": {
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "scipy": "1.15.3",
+    "sklearn": "1.7.2",
+    "casadi": "3.8.2",
+    "opendssdirect": "0.9.4",
+    "matplotlib": "3.10.8",
+    "cryptography": "44.0.3"
+  },
+  "manuscript_sync_verification": {
+    "docs_phase26_pdf_sha256": "7c17c2c982a390770d69391025f351cf8d4bdcd9c7d18680fb7a03ff52a0f48f",
+    "docs_latest_pdf_sha256": "7c17c2c982a390770d69391025f351cf8d4bdcd9c7d18680fb7a03ff52a0f48f",
+    "downloads_latest_pdf_sha256": "7c17c2c982a390770d69391025f351cf8d4bdcd9c7d18680fb7a03ff52a0f48f",
+    "all_pdfs_identical": true,
+    "docs_phase26_tex_sha256": "d011e519947b969c8b2942deca24936e28f08a9e792f10775f84223a630c7a61",
+    "docs_latest_tex_sha256": "d011e519947b969c8b2942deca24936e28f08a9e792f10775f84223a630c7a61",
+    "downloads_latest_tex_sha256": "d011e519947b969c8b2942deca24936e28f08a9e792f10775f84223a630c7a61",
+    "all_tex_identical": true
+  },
+  "artifacts": {
+    "experiments/phase26/Phase26_ACOPF_Challenge.csv": {
+      "sha256": "47ff45ce4dbb981cd2374b9f4390d23556f40dba30dede119832e9ae169f9cb0",
+      "bytes": 7322
+    },
+    "experiments/phase26/Phase26_Baseline_Evidence_Inventory.json": {
+      "sha256": "b2f9e4c2e9d2764a1a8b961ec6f48c74e052d74ecf07fadb12e44570ff9f8a10",
+      "bytes": 1525
+    },
+    "experiments/phase26/Phase26_Central_Thesis_Assessment.json": {
+      "sha256": "b440ea0754318ef36753849c7a57dd4d064e61b34531566fba5345750bc6b041",
+      "bytes": 1195
+    },
+    "experiments/phase26/Phase26_Claims_To_Evidence_Matrix.csv": {
+      "sha256": "da3a0e3b4d82014b23700adfb1f5b1b27baf32c99de2b258f5d48247467c51d0",
+      "bytes": 2203
+    },
+    "experiments/phase26/Phase26_Complete_Test_Report.txt": {
+      "sha256": "ba2c84b11485b9ea825e4791c314ef2458b423a4169b0048c1f82d8701a9803f",
+      "bytes": 6591
+    },
+    "experiments/phase26/Phase26_Conformal_Challenge.csv": {
+      "sha256": "c15325f1c4ae175b7d0e0ab6670cc0ab269eb6e43018c498e6d4b4a805591884",
+      "bytes": 13965
+    },
+    "experiments/phase26/Phase26_CrossDataset_Transfer.csv": {
+      "sha256": "ae2256d54b381a04bf04d331a209de52f0138dcfb303ff6cbbfce384ad8f938f",
+      "bytes": 291
+    },
+    "experiments/phase26/Phase26_Cybersecurity_Report.json": {
+      "sha256": "f58aa34192d2075be3361f8767115cd8b9bb2c01499031032d7be783544dc1e1",
+      "bytes": 759
+    },
+    "experiments/phase26/Phase26_Cybersecurity_Validation.csv": {
+      "sha256": "3b0a226df06a98cb569c7d481099cfe8fee1797228ce8a006317dd4132f33d81",
+      "bytes": 954
+    },
+    "experiments/phase26/Phase26_Diebold_Mariano_Tests.csv": {
+      "sha256": "6d4f63d0513d9faf2a4b93c0f03b02957d7435636f15dfb83a565f513f65e7f4",
+      "bytes": 7282
+    },
+    "experiments/phase26/Phase26_Experimental_Config_Table.csv": {
+      "sha256": "a408516259b0b447f990d22837693ebb656bb0109462aa8e8772c2651f7a2cf7",
+      "bytes": 1405
+    },
+    "experiments/phase26/Phase26_Final_Scorecards.json": {
+      "sha256": "f858274af84e236915f0d5103a13ae00c4c51e3cef2c55ca40f58e544ab7f29a",
+      "bytes": 5675
+    },
+    "experiments/phase26/Phase26_Forecasting_Extended.csv": {
+      "sha256": "b6353a5e8bdf4f7356cc6044048d1a9f4ee89468d7e00a90e274d58fadb6b6fe",
+      "bytes": 13521
+    },
+    "experiments/phase26/Phase26_HIL_Implementation_Protocol.json": {
+      "sha256": "861ca2c7124900d2afa6bbd14a4209dd046bf00a9ebb1a0d976e05e3570db5a6",
+      "bytes": 2588
+    },
+    "experiments/phase26/Phase26_Independent_Reviewer_Reports.json": {
+      "sha256": "a1cc2ebd0597717a4eedf4a1b361ea60096319994c70460d3bf5760ef27dc071",
+      "bytes": 6171
+    },
+    "experiments/phase26/Phase26_MPC_Stress_Challenge.csv": {
+      "sha256": "50aa738b9d116caac860ef8e492341bea68fe907fef80fb746470df1b43db71a",
+      "bytes": 1323
+    },
+    "experiments/phase26/Phase26_Physical_Calibration_Protocol.json": {
+      "sha256": "8e35bdbef79bedfc749ddedb7c6d0e2cc4a7e9478097c35e0290370489e734c4",
+      "bytes": 1467
+    },
+    "experiments/phase26/Phase26_Physical_Uncertainty_Analysis.csv": {
+      "sha256": "d7127aa36512d663e0b2abd1f182d26cf8520c099ab0bc9d198b6e18563e4bd1",
+      "bytes": 1094
+    },
+    "experiments/phase26/Phase26_PreChange_Test_Report.txt": {
+      "sha256": "dd137e204cb36666d633e31b36527de11bd71df0b358462c2410e9b7bc601391",
+      "bytes": 6161
+    },
+    "experiments/phase26/Phase26_Regime_Shift_Forecasts.csv": {
+      "sha256": "a87f4eb3a1ae27ae1f2f59f7f469a9f208eb44e610e7fdb8f6e5e2bc2d0b35cd",
+      "bytes": 4592
+    },
+    "experiments/phase26/Phase26_RelatedWork_Novelty_Matrix.json": {
+      "sha256": "326836e43f8416adb013a98798ce845856fe1f58f0785c716d19906865fdf045",
+      "bytes": 13608
+    },
+    "experiments/phase26/Phase26_Reproduction_Audit.json": {
+      "sha256": "f4cd4ece283c16cdbc97dcff8fe9e0a2dfb488fb931c2d882ba3eb5d0da47275",
+      "bytes": 274
+    },
+    "experiments/phase26/Phase26_Reproduction_Report.csv": {
+      "sha256": "74201b8626ff52307bc52dde9b1fac0df3d700a3e7841771d3678be33a9b3633",
+      "bytes": 5501
+    },
+    "docs/phase26/GridSense_Phase26_IEEE_TSG_Manuscript.pdf": {
+      "sha256": "7c17c2c982a390770d69391025f351cf8d4bdcd9c7d18680fb7a03ff52a0f48f",
+      "bytes": 738373
+    },
+    "docs/phase26/GridSense_Phase26_IEEE_TSG_Manuscript.tex": {
+      "sha256": "d011e519947b969c8b2942deca24936e28f08a9e792f10775f84223a630c7a61",
+      "bytes": 36369
+    },
+    "docs/phase26/fig_p26_acopf_envelope_limits.png": {
+      "sha256": "6c42294122727d63b7a78aef3c6db2e627760c447ce791082184d8e0e6488855",
+      "bytes": 171836
+    },
+    "docs/phase26/fig_p26_arch_repro.png": {
+      "sha256": "45f1692616603c5415ac7fed5e0f2fde16a7a3e90f06741db8b7c5efb06a59d5",
+      "bytes": 194502
+    },
+    "docs/phase26/fig_p26_conformal_marginal_cond.png": {
+      "sha256": "d41010915564ee68914db1bc63fb46d57c764d6fded33e8c5d30eb553f1e3bb7",
+      "bytes": 123227
+    },
+    "docs/phase26/fig_p26_forecast_dm_transfer.png": {
+      "sha256": "2b256df6dc282238e5584eb303b11624ff365f30edc16aa3b697ac1bbad63e81",
+      "bytes": 101505
+    },
+    "docs/phase26/fig_p26_mpc_physics_scores.png": {
+      "sha256": "7cc9f46033f95949c7042229ae0916f053eda9ba40cf30c593e183c83d9012be",
+      "bytes": 125407
+    },
+    "docs/phase26/generate_phase26_paper.py": {
+      "sha256": "18cccc03aa951e14a130520a03831208b07be0554a32b426faedbfd829f2367f",
+      "bytes": 45622
+    },
+    "experiments/run_phase26_reproduction.py": {
+      "sha256": "db7adde08d8abee5308a16a6d2c167ab03ced4de7cc1049496126d1d606ae994",
+      "bytes": 13551
+    },
+    "experiments/run_phase26_forecasting_uq.py": {
+      "sha256": "47870e005b7ca5ec3eef88fcf96c43da408204bbca6df19684678bea04391533",
+      "bytes": 19816
+    },
+    "experiments/run_phase26_opf_mpc_challenge.py": {
+      "sha256": "b367d08fbad935170cc37ba0fe07413256340ba1b5bae377197a09d9ca1ece80",
+      "bytes": 29688
+    },
+    "experiments/run_phase26_audit_protocols.py": {
+      "sha256": "d4c64da8283434bd637c1bc50d3475b72b8a3749869cad730b52b4893f8073de",
+      "bytes": 19120
+    },
+    "experiments/run_phase26_tasks_15_17.py": {
+      "sha256": "c94ab59fdc4e788018e9591220c281da772a1db5c490af185dc7f63a5cf99bf6",
+      "bytes": 22011
+    },
+    "tests/test_phase26_validation.py": {
+      "sha256": "bb48d6cb08d27b25c045a9b1740667c6d5ee4133275d0b13689bea444628cb41",
+      "bytes": 5312
+    },
+    "docs/GridSense_Latest_Research_Paper.pdf": {
+      "sha256": "7c17c2c982a390770d69391025f351cf8d4bdcd9c7d18680fb7a03ff52a0f48f",
+      "bytes": 738373
+    },
+    "docs/GridSense_Latest_Research_Paper.tex": {
+      "sha256": "d011e519947b969c8b2942deca24936e28f08a9e792f10775f84223a630c7a61",
+      "bytes": 36369
+    }
+  }
+}

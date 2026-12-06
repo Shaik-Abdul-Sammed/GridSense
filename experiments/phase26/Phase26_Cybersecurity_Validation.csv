@@ -1,0 +1,9 @@
+check,passed,scope,remaining_certification_gap
+01_FailClosed_Missing_EnvKey,True,Python software process only,Needs FIPS 140-3 HSM custody in field
+02_HMAC_Tamper_and_Replay,True,Loopback/in-memory SHA-256 seen_nonces,In-memory nonce cache resets on cold reboot
+03_NTP_ClockDrift_15s_Reject,True,10s tolerance window verified,Assumes authenticated NTP/NTS or IEEE 1588 PTP
+04_RBAC_LeastPrivilege_Fuzz,True,Software RBAC matrix verified,Lacks hardware MFA / X.509 client role binding
+05_MBAP_Length_and_FC_Guard,True,Synthetic PDU boundary & DoS burst passed,No kernel/firewall XDP or SYN-flood protection
+06_mTLS_CRL_and_TLS_Downgrade,True,Localhost Python ssl CA/CRL verified,Static local CRL list; no live OCSP stapling responder
+07_OpenADR_XMLDSig_Malformed,True,Loopback OpenLEADR parser verified,Not EPRI / utility VTN witness certified
+08_HashChained_Audit_Log,True,In-memory SHA-256 log detects mutation,Needs remote WORM syslog / SIEM forwarding

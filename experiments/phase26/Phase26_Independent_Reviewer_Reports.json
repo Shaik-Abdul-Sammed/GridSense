@@ -1,0 +1,59 @@
+{
+  "Reviewer_A_Power_Systems_OPF": {
+    "persona": "Senior Power Systems & AC-OPF Specialist (IEEE TPWRS/TSG)",
+    "major_weaknesses": [
+      "1. Closed-loop IEEE 34/37 dispatch uses structured sensitivity scaling rather than an automated multi-feeder CasADi/Ipopt Ybus parser matching IEEE 13's full NLP model.",
+      "2. Under extreme overload + switched-off capacitors (1.65x beyond_cap_overload_165) & combined cap_off+high_pv_080, IEEE 13 physically saturates BESS headroom (Vmin=0.9380 pu, 7 total ClosedLoop viols).",
+      "3. Class 0.5 PT ratio error (+/-0.005 pu -> 11.8 mV/pu) & +/-5% Carson Z uncertainty (17.2 mV/pu) exceed Phase 25's 0.005 pu OPF margin unless widened to >=0.010 pu."
+    ],
+    "minor_weaknesses": [
+      "1. Static OpenDSS snapshot sequences omit sub-second inverter PLL inner current dynamics.",
+      "2. IEEE 37 Delta regulator tap constraints saturate early across nearly all policies without LTC deadband retuning.",
+      "3. Feeder-to-feeder load profiles rely on scalar scaling of Kersting nominal spot loads rather than metered AMI spatial correlation."
+    ],
+    "unsupported_claims_audited": "Phase 25's unqualified 'zero ANSI violations across all regimes' was disproven at 1.65x cap_off and corrected in Phase 26 to state the exact <=1.50x physical BESS capacity ceiling.",
+    "missing_baselines": "SOCP/linearized 3-phase OPF (Chowdhury 2023, Wang 2026) directly benchmarked inside the identical OpenDSS loop.",
+    "novelty_concerns": "Individual AC-OPF formulations are standard; scientific novelty rests on characterizing tap-feedback disequilibrium & real feeder boundary failures.",
+    "reproducibility_problems": "Deterministic OpenDSS/CasADi checks reproduced identically (0.0000 diff across all 3 feeders).",
+    "required_revisions": "State physical 1.50x capacity limit in Abstract/Results, explain IEEE 34/37 controller scaling candidly, and cite 2023/2026 TSG SOCP/LPF baselines.",
+    "status_after_phase26": "RESOLVED in Phase 26 text/CSVs except item (1) structural feeder-agnostic NLP auto-builder & physical substation verification (preserved honestly)."
+  },
+  "Reviewer_B_Control_RealTime_MPC": {
+    "persona": "Control Systems & Real-Time Embedded Engineer (IEEE TII/TCST)",
+    "major_weaknesses": [
+      "1. All execution times come from non-real-time Linux CFS Python threads; Task 2 literally exposed a 22.9 ms inter-run variance (25.15 ms Phase 25 vs 2.23 ms Phase 26), and Phase 24 hit 20.54 ms under I/O load.",
+      "2. No physical OPAL-RT eMEGASIM or Typhoon HIL404 execution has been conducted (Stage C remains unexecuted).",
+      "3. Transformer thermal (IEC 60076) and LFP Arrhenius/DCIR curves rely strictly on literature parameters despite showing 4.67x DCIR swing (-10 to +45 C)."
+    ],
+    "minor_weaknesses": [
+      "1. Infeasible OPF & timeout fault injection hooks simulate internal worker exceptions/sleeps rather than external hardware bus stalls.",
+      "2. Recovery checks test step-wise recovery (1 cycle / 0.56 ms) in-memory rather than closed-loop physical PLL resynchronization.",
+      "3. Short 40-cycle stress tests yielded 0% misses, requiring explicit reliance on Phase 25's 1,920-cycle runs to expose 1.62% CFS tails."
+    ],
+    "unsupported_claims_audited": "Any implication that 20 ms Python execution guarantees hard real-time safety has been explicitly stripped and reframed as soft-RT SiL validation.",
+    "missing_baselines": "Compiled C/Rust RT_PREEMPT baseline on physical hardware.",
+    "novelty_concerns": "Monotonic sequence numbers & consensus fallbacks are classical fault-tolerant systems techniques; value lies in dual-timescale microgrid integration.",
+    "reproducibility_problems": "OS scheduling latency is non-deterministic across runs (logged candidly in Phase26_Reproduction_Report.csv).",
+    "required_revisions": "Highlight CSF vs RT_PREEMPT distinction prominently, keep 20 ms test failure history transparent, and move OPAL-RT plan cleanly to Roadmap.",
+    "status_after_phase26": "RESOLVED in Phase 26 framing/tables; physical RTOS/HIL execution remains open Stage C work (scorecard 5 = 5.0/100)."
+  },
+  "Reviewer_C_Methodology_IEEE_Publishing": {
+    "persona": "Statistics, Empirical Methodology & IEEE TSG Associate Editor",
+    "major_weaknesses": [
+      "1. Previous Phase 25 benchmarks lacked formal Harvey-Leybourne-Newbold Diebold-Mariano hypothesis tests, multiple-comparison FDR control, and cross-dataset zero-shot generalization.",
+      "2. Marginal 90% ACI coverage masked conditional ramp undercoverage (52.5-70.2% across 1h load/wind >=p90 hours) and non-significant 24h solar gain without NWP inputs.",
+      "3. Phase 25 manuscript blurred central contribution thesis by treating ICS loopback utilities and uncalibrated physics alongside core control results."
+    ],
+    "minor_weaknesses": [
+      "1. Block-bootstrap ignores multi-week synoptic autocorrelation beyond 24h blocks.",
+      "2. Static Split Conformal vs ACI width comparisons depend on calibration-slice seasonal mix (15% slice).",
+      "3. Cross-country DE->FR transfer shows +75% to +150% error inflation due to French electric heating load dynamics."
+    ],
+    "unsupported_claims_audited": "Any hint of universal ML forecasting superiority disproven: Ridge/AR24 statistically beat HGB at 1h Wind (q=1.32e-111) and 24h NetLoad (q=0.039).",
+    "missing_baselines": "AR(24)+Fourier linear baseline, GradientBoostingRegressor, and EWC online quantile baseline (all added in Phase 26 Tasks 3 & 4).",
+    "novelty_concerns": "Manuscript must isolate one sharp central thesis rather than listing every module as a breakthrough.",
+    "reproducibility_problems": "All forecasting splits, DM stats, and checksums verified 0.0000 discrepancy on Task 2 clean-room reproduction.",
+    "required_revisions": "Adopt Task 11 central thesis, report HLN-DM + BH-FDR table, separate marginal vs conditional coverage, and confirm compliance with TSG 10-page initial limit.",
+    "status_after_phase26": "RESOLVED in Phase 26 Tasks 3, 4, 10, 11, and revised TSG manuscript; lack of NWP meteorological inputs preserved as explicit limitation."
+  }
+}

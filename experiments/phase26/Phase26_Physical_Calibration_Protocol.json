@@ -1,0 +1,23 @@
+{
+  "status": "PROTOCOL_ONLY_NO_LAB_DATA_FABRICATED",
+  "disclaimer": "All GridSense physical models currently rely on IEEE standard feeders and peer-reviewed literature parameters. ZERO factory heat-run, calorimeter, or HPPC cycler measurements have been executed.",
+  "protocols": {
+    "1_transformer_heat_run": {
+      "standard": "IEC 60076-2",
+      "sensors": "Top-oil Pt100 (Class AA +/-0.1C), fiber-optic winding probes (+/-0.5C), ambient thermistor array",
+      "procedure": "Short-circuit rated loss test until dTheta/dt < 1 K/h, then 4h 1.25x step + natural cooling regression for tau_to, tau_w, loss ratio R"
+    },
+    "2_battery_hppc_and_thermal": {
+      "equipment": "Bidirectional cycler (+/-0.1% V, +/-0.2% I, <=1 ms log), thermal chamber (-10 to +45C)",
+      "procedure": "C/3 CCCV reference capacity, then 10%-SoC grid HPPC (10s 2C disch, 40s rest, 10s 1.5C ch) at {-10,0,15,25,35,45}C extracting R_int(T, SoC, SOH) & Arrhenius E_a"
+    },
+    "3_feeder_impedance_verification": {
+      "procedure": "Substation switch-in known reactive step / PMU sag injection comparing deltaV/deltaI phasors against OpenDSS Carson R/X matrices; flag >3% discrepancy for geometry audit"
+    },
+    "4_sensor_uncertainty_budget": {
+      "pt_ct_class": "ANSI C57.13 Class 0.3/0.5 (+/-0.3-0.5% V/I)",
+      "bms_temp_accuracy": "+/-1.0 C",
+      "soc_kalman_error": "+/-2.5% SoC; handled by 0.005 pu AC-OPF robust margin & [0.15, 0.90] SoC deadband"
+    }
+  }
+}

@@ -1,0 +1,75 @@
+test_baseline_convergence (test_multinode_feeder.TestIEEE33BusFeeder) ... ok
+test_baseline_losses (test_multinode_feeder.TestIEEE33BusFeeder) ... ok
+test_baseline_voltage_profile (test_multinode_feeder.TestIEEE33BusFeeder) ... ok
+test_bess_discharge_and_charge (test_multinode_feeder.TestIEEE33BusFeeder) ... ok
+test_independent_newton_raphson_agreement (test_multinode_feeder.TestIEEE33BusFeeder) ... ok
+test_pv_voltage_support (test_multinode_feeder.TestIEEE33BusFeeder) ... ok
+test_acopf_feasibility_and_opendss_parity (test_phase21_acopf_hil_ltc.TestPhase21Validation) ... ok
+test_dynamic_regulator_wear_reduction (test_phase21_acopf_hil_ltc.TestPhase21Validation) ... ok
+test_hil_harness_fault_injection (test_phase21_acopf_hil_ltc.TestPhase21Validation) ... ok
+test_openleadr_http_loopback_lifecycle (test_phase21_acopf_hil_ltc.TestPhase21Validation) ... ok
+test_security_rbac_ratelimit_and_redaction (test_phase21_acopf_hil_ltc.TestPhase21Validation) ... ok
+test_priority_a_banded_and_anytime_mpc_invariants (test_phase22_robustness_validation.TestPhase22Robustness) ... ok
+test_priority_b_hybrid_acopf_145x_ansi_compliance (test_phase22_robustness_validation.TestPhase22Robustness) ... ok
+test_priority_c_6mode_ltc_bess (test_phase22_robustness_validation.TestPhase22Robustness) ... ok
+test_priority_f_and_h_security_and_hil_adapters (test_phase22_robustness_validation.TestPhase22Robustness) ... ok
+test_stage1_ieee34_and_37_root_cause_fix_compliance (test_phase23_scientific_audit.TestPhase23ScientificAudit) ... ok
+test_stage2_hardened_async_mpc_safety_fencing (test_phase23_scientific_audit.TestPhase23ScientificAudit) ... ok
+test_stage5_fortescue_invariance_and_rk4_dop853 (test_phase23_scientific_audit.TestPhase23ScientificAudit) ... ok
+test_stage6_audit_chain_and_openadr_malformed (test_phase23_scientific_audit.TestPhase23ScientificAudit) ... ok
+test_task_b_ieee13_seed8_closed_loop_tap_coupling (test_phase24_adversarial_audit.TestPhase24AdversarialAudit) ... ok
+test_task_c_layer1_single_cycle_det_to_cmd_latency (test_phase24_adversarial_audit.TestPhase24AdversarialAudit) ... ok
+test_task_e_substep_rk4_precision_and_infeasible_acopf_fallback (test_phase24_adversarial_audit.TestPhase24AdversarialAudit) ... ok
+test_task_g_rbac_and_oversized_adu_rejection (test_phase24_adversarial_audit.TestPhase24AdversarialAudit) ... ok
+test_01_timestamp_gaps_duplicates_and_irregular_sampling (test_phase25_journal_validation.TestPhase25JournalValidation) ... ok
+test_02_timezone_utc_vs_europe_paris_dst (test_phase25_journal_validation.TestPhase25JournalValidation) ... ok
+test_03_leakage_prevention_and_window_continuity (test_phase25_journal_validation.TestPhase25JournalValidation) ... ok
+test_04_imputation_boundaries_and_conformal_width_ordering (test_phase25_journal_validation.TestPhase25JournalValidation) ... ok
+test_05_tap_coupled_opf_multi_feeder_compliance (test_phase25_journal_validation.TestPhase25JournalValidation) ... ok
+test_06_mpc_fault_gates_and_monotonic_sequence_fence (test_phase25_journal_validation.TestPhase25JournalValidation) ... ok
+test_07_physics_invariants_and_bess_constraints (test_phase25_journal_validation.TestPhase25JournalValidation) ... ok
+test_08_security_threat_failure_behaviors (test_phase25_journal_validation.TestPhase25JournalValidation) ... ok
+test_01_dm_test_symmetry_and_bh_fdr_properties (test_phase26_validation.TestPhase26Validation) ... ok
+test_02_mpc_fault_transition_and_recovery (test_phase26_validation.TestPhase26Validation) ... ok
+test_03_physical_feeder_z_and_lfp_cold_resistance_invariants (test_phase26_validation.TestPhase26Validation) ... ok
+test_04_fail_closed_security_and_mbap_length_spoof_rejected (test_phase26_validation.TestPhase26Validation) ... ok
+test_line_voltage_scaling (test_physics_and_control.TestACNetworkPhysics) ... ok
+test_symmetrical_components_balanced (test_physics_and_control.TestACNetworkPhysics) ... ok
+test_symmetrical_components_unbalanced (test_physics_and_control.TestACNetworkPhysics) ... ok
+test_5_mode_ablation_consistency (test_physics_and_control.TestBESSController) ... ok
+test_charge_discharge_efficiency (test_physics_and_control.TestBESSController) ... ok
+test_non_simultaneity_assertion (test_physics_and_control.TestBESSController) ... ok
+test_forecast_strict_causality_no_future_leakage (test_physics_and_control.TestModbusSecurity) ... ok
+test_hmac_replay_and_tampering (test_physics_and_control.TestModbusSecurity) ... ok
+test_literature_battery_sensitivity (test_physics_and_control.TestModbusSecurity) ... ok
+test_mbap_framing_and_security_vectors (test_physics_and_control.TestModbusSecurity) ... ok
+test_modbus_codec_roundtrip (test_physics_and_control.TestModbusSecurity) ... ok
+test_mtls_crl_and_openleadr_xmldsig (test_physics_and_control.TestModbusSecurity) ... ok
+test_realtime_mpc_and_fallback_safety (test_physics_and_control.TestModbusSecurity) ... ok
+test_rated_steady_state (test_physics_and_control.TestTransformerThermalModel) ... ok
+test_rk4_dynamic_integration (test_physics_and_control.TestTransformerThermalModel) ... ok
+test_thermal_overload_aging (test_physics_and_control.TestTransformerThermalModel) ... ok
+test_canonical_zip_delta_13node_and_ieee34_validation (test_three_phase_unbalanced.TestIEEE13NodeUnbalanced) ... ok
+test_convergence_and_power_balance (test_three_phase_unbalanced.TestIEEE13NodeUnbalanced) ... ok
+test_independent_3phase_ybus_newton_raphson (test_three_phase_unbalanced.TestIEEE13NodeUnbalanced) ... ok
+test_initial_voltage_convergence_invariance (test_three_phase_unbalanced.TestIEEE13NodeUnbalanced) ... ok
+test_openadr_sil_lifecycle_and_recovery (test_three_phase_unbalanced.TestIEEE13NodeUnbalanced) ... ok
+test_phase_specific_bess_reduces_vuf (test_three_phase_unbalanced.TestIEEE13NodeUnbalanced) ... ok
+
+----------------------------------------------------------------------
+Ran 57 tests in 30.714s
+
+OK
+
+******************************************************************************
+This program contains Ipopt, a library for large-scale nonlinear optimization.
+ Ipopt is released as open source code under the Eclipse Public License (EPL).
+         For more information visit https://github.com/coin-or/Ipopt
+******************************************************************************
+
+
+********************************************************************************
+                       Your VTN Server is now running at                        
+                  http://127.0.0.1:34861/OpenADR2/Simple/2.0b                   
+********************************************************************************
+

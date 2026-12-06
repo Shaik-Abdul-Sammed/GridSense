@@ -1,0 +1,15 @@
+GRIDSENSE PHASE 26 EXECUTION SUMMARY
+====================================
+Generated UTC: 2026-12-06T13:00:07.856501+00:00
+Branch: research/phase26-independent-validation (branched from verified Phase 25 commit 5aeddb9156f6fee5167e0eca66ffa60aabe074be)
+Python: 3.10.12 | OS: Linux-6.8.0-149-generic-x86_64-with-glibc2.35
+Packages: numpy=2.2.6, pandas=2.3.3, scipy=1.15.3, sklearn=1.7.2, casadi=3.8.2, opendssdirect=0.9.4, matplotlib=3.10.8, cryptography=44.0.3
+
+1. Reproduction & Baselines: 16/17 Phase 25 checks matched to 0.0000; Max_Userspace_Response_ms varied by 22.9293 ms (25.1548 vs 2.2255 ms), exposing CFS non-determinism.
+2. Forecasting & UQ: 8 models x 5 series x 3 horizons + HLN-DM/BH-FDR + 400x 24h block bootstrap + DE->FR transfer (+74.67% to +149.87% degradation). ACI restored ~90% marginal coverage (88.87% 24h Wind vs 79.78% Split) but ramp>=p90 conditional coverage fell to 52.53%-70.24% (non-solar 1h ACI g=0.05).
+3. OPF & MPC Stress: 54 adversarial trials (ClosedLoop=7 vs OpenLoop=30 vs Droop=220 violations; BESS saturates past 1.50x at 1.65x cap_off -> 0.9380 pu). 12/12 MPC fault scenarios bounded (0.040-0.095 ms safe fallback, 1-cycle recovery 0.539-0.562 ms).
+4. Physics & Protocols: +/-5% Carson Z -> 17.20 mV/pu, Class 0.5 PT -> 11.80 mV/pu, -10..45C LFP DCIR -> 4.67x. Zero lab/HIL tests executed; calibration & OPAL-RT protocols documented.
+5. Cybersecurity & Tests: 8/8 loopback protocol tests passed (localhost 127.0.0.1 only). Complete test suite: 57/57 PASS in 30.714s.
+6. Manuscript: 7-page IEEEtran TSG paper synced (SHA-256: 7c17c2c982a390770d69391025f351cf8d4bdcd9c7d18680fb7a03ff52a0f48f).
+7. Scorecards: SwEng=89.0 | SciVal=88.5 | Contrib=82.5 | TSG=90.5 | PhysDeploy=5.0 (/100).
+8. Manifest SHA-256: 138400cb3803f930fd6df7ca261bcab5b6e0b890b37e2955f630b07bcdc182fa

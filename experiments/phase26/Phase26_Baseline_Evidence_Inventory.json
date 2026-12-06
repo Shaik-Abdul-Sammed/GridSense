@@ -1,0 +1,25 @@
+{
+  "phase": 26,
+  "branch": "research/phase26-independent-validation",
+  "phase25_base_commit": "5aeddb9156f6fee5167e0eca66ffa60aabe074be",
+  "phase24_parent_commit": "0ed310e4659f1acaa049e35a360440d536dc6221",
+  "phase25_manifest_count": 25,
+  "phase25_manifest_mismatches": 0,
+  "phase25_pdf_sha256": "fc7719b6dc8d33269eca32e42e3d4ba4e9cc04f9cc65a3d66c4e8453a8373dc8",
+  "phase25_tex_sha256": "59c0170af28382e7a4c924740cc972ff502f5a457c2c7f79fc6faee662ffd10c",
+  "datasets": {
+    "opsd_entsoe_de_fr_hourly.csv": "2300daf5fbcc3b17b33243314a068c1e01812fb72d4444a36dadcefdeaf26c13",
+    "uci_sceaux_hourly.csv": "c58bc8925490647d1d9ce2c0f774b6852cf708fecbf34c111976779714cfe253"
+  },
+  "protected_branches": {
+    "main": "ec2ab87a88f002775fc984a21fed798e40cd9424",
+    "research/phase15-multinode-validation": "7b6c576d485bf9527e33ab87564fa8ff677d2076",
+    "research/phase19-independent-validation": "b4e244db108f1b497a075b174501f9ee156231f0",
+    "research/phase20-external-validation": "b747335744480d3490e36af4729532c603582ad6",
+    "research/phase21-hil-acopf-validation": "a26226fc82006cf08fcf3d29dd8fb86a1ba7a6a8",
+    "research/phase22-realtime-robustness-validation": "e48c0c33e1eefde4744eea16a29848ab18169f3d",
+    "research/phase23-independent-scientific-audit": "5add7ece5b9f33700eac698732c1a1765e9de57c",
+    "research/phase24-adversarial-review-submission-readiness": "0ed310e4659f1acaa049e35a360440d536dc6221",
+    "research/phase25-journal-grade-validation": "5aeddb9156f6fee5167e0eca66ffa60aabe074be"
+  }
+}

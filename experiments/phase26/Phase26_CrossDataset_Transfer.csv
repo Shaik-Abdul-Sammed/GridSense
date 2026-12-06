@@ -1,0 +1,4 @@
+horizon_h,n_test,fr_persistence_mae_mw,fr_indomain_hgb_mae_mw,de_to_fr_raw_zeroshot_mae_mw,de_to_fr_zscore_zeroshot_mae_mw,zscore_transfer_degradation_pct
+1,8651,1771.54,733.16,1464.78,1385.45,88.97
+4,8644,4917.24,1543.54,3476.62,3856.91,149.87
+24,8651,2785.64,2194.23,2898.11,3832.55,74.67

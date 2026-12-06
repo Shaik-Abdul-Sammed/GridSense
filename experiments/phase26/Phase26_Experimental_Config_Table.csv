@@ -1,0 +1,7 @@
+module,dataset_or_model,split_or_trials,seeds_and_runtime,hardware_or_solver
+Forecasting & Gap Integrity,"OPSD (DE NetLoad/Solar/Wind, FR Load) + UCI Sceaux","35,040h / 34,589h; 60/15/25% chrono + 3-fold CV",seed=42; BLAS=1 thread; 400x 24h block bootstrap; HLN-DM + BH-FDR,sklearn HGB/GB/RF/ET/Ridge/AR24 (CPU SiL)
+Conformal Uncertainty,"Split, ACI (gamma=0.05/0.02), EWC (decay=0.985)",15% strict chrono cal vs 25% untouched test; 80/90/95%,causal online update (~87-1345 us/step),Python numpy percentile / rolling quantile
+Multi-Feeder AC-OPF,"IEEE 13, IEEE 34, IEEE 37 vs Droop & OpenLoop OPF",54 trials (6 adversarial regimes x 3 feeders x 3 policies),deterministic OpenDSS STATIC + <=3 outer tap iters,CasADi 3.8.2 + Ipopt + opendssdirect 0.9.4
+Anytime MPC & Safety,12 adversarial stress/recovery + 15-fault + 20-seed CFS,"40 cycles/scenario + 1,920 cycles/regime contention",seeds 0..19 & 26; 20 ms deadline; 50 ms stale age,Linux CFS userspace threads + LP/consensus
+Physics & Sensor Uncertainty,"IEC 60076-7 RK4, Wang LFP Arrhenius, Carson Z +/-5%","1,000-MC PRCC + OAT +/-5% Z & Class 0.5 PT sweeps",seed=2506; DOP853 rtol=1e-11 ODE check,SciPy DOP853 & forward/backward sweep
+ICS Cybersecurity Loopback,8 adversarial protocol checks + 10-threat matrix,"127.0.0.1 loopback mTLS, HMAC, RBAC, CRL, OpenADR",deterministic vector checks; TLS 1.3 + OpenLEADR,cryptography 44.0.3 & local sockets only

@@ -1,0 +1,6 @@
+subsystem,uncertainty_source,baseline_value,perturbed_range,impact_metric,calibration_method
+Feeder_Impedance_Z,Carson spacing / earth rho (+/-5% Z),Vmin=0.9241 pu,"[0.9154, 0.9326] pu",17.20 mV/pu,Staged load-step PT/CT synchrophasor sag identification
+Regulator_CT_PT_Metering,Class 0.5 PT ratio & R/X LDC error (+/-0.005 pu),Vmin=0.9241 pu,"[0.9182, 0.9300] pu",11.80 mV/pu,IEC 61869 / ANSI C57.13 reference ratio bridge & 1 tap deadband guard
+Transformer_Thermal_IEC,"Ambient T [20..45C], tau_to [90..150m], R [3.5..6.5]","PRCC=0.989 (Tamb), 0.115 (tau_to)","25.0 C (Tamb), 3.72 C (tau_to) OAT",Hot-spot uncertainty +-4.2 C uncalibrated,IEC 60076-2 heat run w/ Pt100 top-oil & fiber-optic probes
+BESS_LFP_Resistance_SoC,"Literature R25 [0.010..0.022], T [-10..45C], SoC [15..85%]",DCIR@25C/50%=0.01452 pu,"[0.00904, 0.04221] pu",4.67x DCIR ratio cold vs warm,Multi-temperature HPPC pulse grid + EIS R0/R1 fit
+BESS_Inverter_Efficiency,Charge/discharge efficiency [0.90..0.98],0.95 / 0.94 nominal,Round-trip 81.0%..96.0%,PRCC=0.7024,IEEE 1547 / CEC weighted efficiency bench characterization

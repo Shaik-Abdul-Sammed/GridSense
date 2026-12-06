@@ -1,0 +1,43 @@
+{
+  "status": "HIL_PREPARATION_ONLY_NO_PHYSICAL_TESTS_EXECUTED",
+  "hardware_availability_statement": "Compatible physical OPAL-RT / Typhoon HIL hardware is NOT attached in this environment; zero simulation measurements are presented as hardware measurements.",
+  "architecture": {
+    "plant_simulator": "OPAL-RT OP5707XG (eMEGASIM + Artemis) or Typhoon HIL404 FPGA real-time EMT solver simulating IEEE 13/34/37 unbalanced feeder + 3-phase inverter bridge + IEC 60076 thermal observer.",
+    "external_controller_target": "Dedicated C/Rust real-time controller running Linux RT_PREEMPT kernel (SCHED_FIFO priority 85, locked pages mlockall) separated over physical I/O from plant simulator.",
+    "sampling_and_control_periods": {
+      "emt_plant_step_us": 50,
+      "analog_digital_io_scan_ms": 1,
+      "edge_mpc_consensus_period_ms": 20,
+      "supervisory_lp_refresh_ms": 5000,
+      "three_phase_acopf_period_s": 900
+    },
+    "io_interfaces_and_protocols": {
+      "analog_signals": "+/-10 V scaled three-phase PCC Vabc, Iabc, transformer oil temp Pt100 transmitter",
+      "digital_interlocks": "24 V DC dry-contact hardware E-Stop & BMS overtemp trip line (<100 us hardware bypass)",
+      "digital_protocols": "IEC 61850 SV/GOOSE or Gigabit Ethernet Modbus TCP/TLS 1.3 + OpenADR 2.0b VEN client"
+    },
+    "time_synchronization_daq": "IEEE 1588v2 PTP grandmaster clock (<1 us alignment across OPAL-RT, RT_PREEMPT controller, and mixed-signal oscilloscope trigger channels)."
+  },
+  "fault_injection_and_acceptance_criteria": [
+    {
+      "test_id": "HIL_01_Deadline_Determinism",
+      "fault": "100% synthetic RT-Linux non-RT background stress + periodic supervisory solves",
+      "acceptance_criterion": "Edge 20 ms GPIO toggle jitter <= +/-0.5 ms; 0/10,000 missed cycles on oscilloscope"
+    },
+    {
+      "test_id": "HIL_02_ClosedLoop_LTC_Step",
+      "fault": "Switched-off feeder shunt bank + 1.35x load ramp on real-time RegControl",
+      "acceptance_criterion": "Closed-loop settling within 3 LTC cycles with ANSI V in [0.950, 1.050] pu"
+    },
+    {
+      "test_id": "HIL_03_Cable_Sever_SafeHold",
+      "fault": "Physical Ethernet patch disconnection between AC-OPF supervisor and edge PLC",
+      "acceptance_criterion": "Hardware/edge fallback engaged <= 50 ms; zero out-of-bounds PWM/BESS command"
+    },
+    {
+      "test_id": "HIL_04_Hardware_Thermal_Trip",
+      "fault": "Injected >55 C RTD analog voltage into BMS hardwire trip input",
+      "acceptance_criterion": "Dry-contact contactor opening + P_bess=0 within <2.0 ms verified on scope"
+    }
+  ]
+}

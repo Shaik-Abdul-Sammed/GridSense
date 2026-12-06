@@ -1,0 +1,11 @@
+{
+  "all_software_checks_passed": true,
+  "verified_environment": "127.0.0.1 loopback sockets and synthetic PDU/XML fault vectors",
+  "certification_claim": "NONE \u2014 software-in-the-loop verification does NOT constitute FIPS 140-3, IEC 62443, or utility OpenADR 2.0b certification.",
+  "field_certification_requirements": [
+    "1. FIPS 140-3 Level 2/3 validated cryptographic module / HSM for HMAC and ECDSA private key custody.",
+    "2. Automated PKI with live OCSP stapling / EST enrollment replacing static Python CRLs.",
+    "3. Industrial unidirectional / stateful OT firewall (IEC 62443-3-3) for L2-L4 flood & ARP isolation.",
+    "4. Utility penetration test, NTS/PTP authenticated clock verification, and EPRI OpenADR VTN witness testing."
+  ]
+}

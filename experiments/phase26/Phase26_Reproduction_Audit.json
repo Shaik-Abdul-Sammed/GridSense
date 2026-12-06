@@ -1,0 +1,12 @@
+{
+  "total_checks": 17,
+  "passed_checks": 16,
+  "discrepancies": 1,
+  "runtime_s": 3.0,
+  "exact_deterministic_matches": 16,
+  "stochastic_os_cfs_checks": [
+    "Max_Userspace_Response_ms",
+    "Severe_Contention_Async_Miss_pct"
+  ],
+  "immutable_phase25_preserved": true
+}
